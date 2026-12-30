@@ -24,7 +24,7 @@
 | NHS (UK)                                        | https://www.nhs.uk/         | To be reviewed in Phase 2.                                                     |
 | CDC (US)                                        | https://www.cdc.gov/        | To be reviewed in Phase 2.                                                     |
 | American Heart Association                      | https://cpr.heart.org/      | To be reviewed in Phase 2.                                                     |
-| American Red Cross                              | https://www.redcross.org/   | Used as a placeholder source in the US infant file. To be reviewed in Phase 2. |
+| American Red Cross                              | https://www.redcross.org/   | To be reviewed in Phase 2. |
 | European Resuscitation Council (ERC) guidelines | https://www.erc.edu/        | Tie-breaker candidate. To be reviewed in Phase 2.                              |
 | ILCOR CoSTR                                     | https://www.ilcor.org/      | Tie-breaker candidate. To be reviewed in Phase 2.                              |
 | Ministerio de Sanidad (Spain)                   | https://www.sanidad.gob.es/ | To be reviewed in Phase 2.                                                     |
