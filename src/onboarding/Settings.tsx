@@ -1,0 +1,204 @@
+import { useRef, useState } from 'react';
+import { ageInMonths, ageInYears, isValidBirth } from '../domain/age';
+import {
+  COUNTRIES,
+  COUNTRY_INFO,
+  languageFor,
+  type Country,
+} from '../domain/countries';
+import { translate, type TranslationKey } from '../i18n/dictionary';
+import { useT } from '../i18n/useT';
+import {
+  downloadBackup,
+  importBackup,
+  type BackupError,
+} from '../storage/backup';
+import type { Profile } from '../storage/schema';
+import { useStore } from '../storage/store';
+import ProfileForm from './ProfileForm';
+
+const COUNTRY_KEYS: Record<Country, TranslationKey> = {
+  US: 'countryUS',
+  UK: 'countryUK',
+  ES: 'countryES',
+};
+
+const IMPORT_ERRORS: Record<BackupError, TranslationKey> = {
+  'invalid-json': 'importErrorInvalidJson',
+  'not-an-object': 'importErrorNotObject',
+  'unsupported-version': 'importErrorVersion',
+  'invalid-data': 'importErrorData',
+};
+
+export default function Settings({
+  onClose,
+  now,
+}: {
+  onClose: () => void;
+  now?: Date;
+}) {
+  const store = useStore();
+  const { data } = store;
+  const t = useT();
+  const [editing, setEditing] = useState<string | 'new' | null>(null);
+  const [confirming, setConfirming] = useState<string | null>(null);
+  const [message, setMessage] = useState<{
+    kind: 'error' | 'ok';
+    text: string;
+  } | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const current = now ?? new Date();
+
+  const ageText = (p: Profile) => {
+    const birth = { year: p.birthYear, month: p.birthMonth };
+    if (!isValidBirth(birth, current)) return '';
+    const months = ageInMonths(birth, current);
+    return months < 24
+      ? t('ageMonths', { n: months })
+      : t('ageYears', { n: ageInYears(birth, current) });
+  };
+
+  const onFile = async (file: File | undefined) => {
+    if (!file) return;
+    let text: string;
+    try {
+      text = await file.text();
+    } catch {
+      setMessage({ kind: 'error', text: t('importErrorRead') });
+      return;
+    }
+    const result = importBackup(text);
+    if (!result.ok) {
+      setMessage({ kind: 'error', text: t(IMPORT_ERRORS[result.error]) });
+      return;
+    }
+    store.replaceAll(result.value);
+    setMessage({
+      kind: 'ok',
+      text: translate(
+        result.value.country ? languageFor(result.value.country) : 'en',
+        'importSuccess',
+      ),
+    });
+  };
+
+  const editingProfile = data.profiles.find((p) => p.id === editing);
+
+  return (
+    <section aria-labelledby="settings-title">
+      <h2 id="settings-title">{t('settingsTitle')}</h2>
+
+      <label>
+        {t('countrySetting')}
+        <select
+          value={data.country ?? ''}
+          onChange={(e) => store.setCountry(e.target.value as Country)}
+        >
+          {COUNTRIES.map((c) => (
+            <option key={c} value={c}>
+              {COUNTRY_INFO[c].flag}{' '}
+              {translate(languageFor(c), COUNTRY_KEYS[c])}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <h3>{t('profilesTitle')}</h3>
+      {data.profiles.length === 0 && <p>{t('noProfiles')}</p>}
+      <ul>
+        {data.profiles.map((p) => (
+          <li key={p.id}>
+            <span>
+              {p.name || t('unnamed')} {ageText(p)}
+            </span>{' '}
+            <button type="button" onClick={() => setEditing(p.id)}>
+              {t('editProfile')}
+            </button>
+            {confirming === p.id ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    store.deleteProfile(p.id);
+                    setConfirming(null);
+                  }}
+                >
+                  {t('confirmDelete')}
+                </button>
+                <button type="button" onClick={() => setConfirming(null)}>
+                  {t('cancel')}
+                </button>
+              </>
+            ) : (
+              <button type="button" onClick={() => setConfirming(p.id)}>
+                {t('deleteProfile')}
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      {editing === null && (
+        <button type="button" onClick={() => setEditing('new')}>
+          {t('addProfile')}
+        </button>
+      )}
+      {editing !== null && (editing === 'new' || editingProfile) && (
+        <ProfileForm
+          key={editing}
+          now={now}
+          initial={
+            editingProfile
+              ? {
+                  name: editingProfile.name,
+                  birthYear: editingProfile.birthYear,
+                  birthMonth: editingProfile.birthMonth,
+                }
+              : undefined
+          }
+          submitLabel={t('save')}
+          onSubmit={(input) => {
+            if (editingProfile) store.updateProfile(editingProfile.id, input);
+            else store.addProfile(input);
+            setEditing(null);
+          }}
+          secondary={
+            <button type="button" onClick={() => setEditing(null)}>
+              {t('cancel')}
+            </button>
+          }
+        />
+      )}
+
+      <h3>{t('backupTitle')}</h3>
+      <div className="button-row">
+        <button type="button" onClick={() => downloadBackup(data)}>
+          {t('exportBackup')}
+        </button>
+        <button type="button" onClick={() => fileRef.current?.click()}>
+          {t('importBackup')}
+        </button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          data-testid="import-input"
+          onChange={(e) => {
+            void onFile(e.target.files?.[0]);
+            e.target.value = '';
+          }}
+        />
+      </div>
+      {message && (
+        <p role={message.kind === 'error' ? 'alert' : 'status'}>
+          {message.text}
+        </p>
+      )}
+
+      <button type="button" onClick={onClose}>
+        {t('closeSettings')}
+      </button>
+    </section>
+  );
+}
