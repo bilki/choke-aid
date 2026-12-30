@@ -29,6 +29,7 @@ describe('onboarding', () => {
       screen.getByRole('button', { name: 'Guardar y continuar' }),
     );
 
+    await user.click(screen.getByRole('link', { name: /Protocolo/ }));
     expect(screen.getByRole('link', { name: /112/ })).toHaveAttribute(
       'href',
       'tel:112',
@@ -46,6 +47,7 @@ describe('onboarding', () => {
     render(<App />);
     await user.click(screen.getByRole('button', { name: /United States/ }));
     await user.click(screen.getByRole('button', { name: 'Skip for now' }));
+    await user.click(screen.getByRole('link', { name: /Protocol/ }));
     expect(screen.getByRole('link', { name: /911/ })).toHaveAttribute(
       'href',
       'tel:911',
@@ -65,11 +67,21 @@ describe('onboarding', () => {
   });
 
   it('rejects a birth month in the future', async () => {
+    // Only Date is faked, so the test does not depend on the real month
+    // (in December no future month exists in the current year).
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2025, 5, 15) });
+    try {
+      await rejectsFutureMonth();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  async function rejectsFutureMonth() {
     const user = userEvent.setup();
     render(<App />);
     await user.click(screen.getByRole('button', { name: /United Kingdom/ }));
     const now = new Date();
-    if (now.getMonth() === 11) return; // no future month exists in the current year
     await user.selectOptions(
       screen.getByLabelText('Birth month'),
       String(now.getMonth() + 2),
@@ -81,7 +93,7 @@ describe('onboarding', () => {
     await user.click(screen.getByRole('button', { name: 'Save and continue' }));
     expect(screen.getByRole('alert')).toHaveTextContent(/future/);
     expect(stored().profiles).toEqual([]);
-  });
+  }
 
   it('does not crash on corrupt localStorage', () => {
     localStorage.setItem(STORAGE_KEY, '{{{ corrupt');
@@ -112,7 +124,7 @@ describe('settings import', () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole('button', { name: 'Settings' }));
+    await user.click(screen.getByRole('link', { name: 'Settings' }));
     return user;
   }
 

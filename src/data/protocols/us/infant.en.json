@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "country": "US",
+  "language": "en",
+  "ageBand": "infant",
+  "status": "placeholder",
+  "title": "Infant choking (PLACEHOLDER, not verified)",
+  "sources": [
+    {
+      "title": "Sacramento County infant choking page (exact URL to be supplied; county site root linked for now)",
+      "url": "https://www.saccounty.gov/",
+      "publisher": "Sacramento County",
+      "accessed": "not yet reviewed (Phase 2)"
+    },
+    {
+      "title": "American Red Cross first aid information (specific page to be selected in Phase 2)",
+      "url": "https://www.redcross.org/",
+      "publisher": "American Red Cross",
+      "accessed": "not yet reviewed (Phase 2)"
+    }
+  ],
+  "steps": [
+    {
+      "id": "check",
+      "text": "PLACEHOLDER. Check if the baby cannot cry, cough or breathe.",
+      "type": "action",
+      "sourceRefs": [0]
+    },
+    {
+      "id": "call",
+      "text": "PLACEHOLDER. Call 911 now, or ask someone else to call.",
+      "type": "action",
+      "sourceRefs": [0, 1]
+    },
+    {
+      "id": "blows-thrusts",
+      "text": "PLACEHOLDER. Give 5 back blows, then 5 chest thrusts.",
+      "type": "action",
+      "sourceRefs": [0, 1]
+    },
+    {
+      "id": "repeat",
+      "text": "PLACEHOLDER. What is happening now?",
+      "type": "question",
+      "options": [
+        { "label": "Still choking, repeat", "next": "blows-thrusts" },
+        { "label": "Baby is not responding", "next": "cpr" },
+        { "label": "Object is out", "next": "recovered" }
+      ],
+      "sourceRefs": [0, 1]
+    },
+    {
+      "id": "cpr",
+      "text": "PLACEHOLDER. Start CPR and keep going until help arrives.",
+      "type": "action",
+      "sourceRefs": [1]
+    },
+    {
+      "id": "recovered",
+      "text": "PLACEHOLDER. Stay with the baby and tell the emergency services what happened.",
+      "type": "action",
+      "sourceRefs": [0]
+    }
+  ]
+}

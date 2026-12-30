@@ -51,7 +51,40 @@ const en = {
   importErrorRead: 'The file could not be read. Your data was not changed.',
   emergencyNumber: 'Emergency number: {n}',
   home: 'Home',
-  homeBody: 'The guided help screens arrive in a later step.',
+  homePrompt: 'What do you need?',
+  protocolButton: 'Protocol',
+  protocolSub: 'Step by step help now',
+  guideButton: 'Guide',
+  guideSub: 'Learn before an emergency',
+  disclaimerTitle: 'Before you continue',
+  disclaimerBody:
+    'This app is not a substitute for first aid training or emergency services. The content in this version is placeholder content and has not been medically verified.',
+  disclaimerContinue: 'I understand, continue',
+  placeholderBanner: 'PLACEHOLDER CONTENT, NOT VERIFIED MEDICAL GUIDANCE',
+  showing: 'Showing: {who}',
+  groupInfant: 'Baby (under 1)',
+  groupChild: 'Child (1 to 7)',
+  groupOlder: 'Older child or adult (8+)',
+  chooseGroup: 'Choose an age group',
+  ageGroupsLabel: 'Age group',
+  profilesLabel: 'Child',
+  callEmergency: 'Call {n}',
+  emergencyBarLabel: 'Emergency',
+  unavailableTitle: 'Not available yet',
+  unavailableBody:
+    'Step by step help for this age group is not available yet. Call the emergency number now.',
+  next: 'Next',
+  startOver: 'Start over',
+  stepCount: 'Step {i} of {n}',
+  backHome: 'Home',
+  guideTitle: 'Guide',
+  guideIntro: 'The illustrated guide arrives in a later phase.',
+  guideDisclaimersTitle: 'Disclaimers',
+  guideDisclaimer1:
+    'This app is not a substitute for first aid training or emergency services.',
+  guideDisclaimer2:
+    'All medical content in this version is placeholder content and has not been verified.',
+  guideDocsLink: 'Project documentation (roadmap, methodology, sources)',
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -107,7 +140,41 @@ const es: Record<TranslationKey, string> = {
   importErrorRead: 'No se pudo leer el archivo. Sus datos no se han cambiado.',
   emergencyNumber: 'Número de emergencias: {n}',
   home: 'Inicio',
-  homeBody: 'Las pantallas de ayuda guiada llegarán en un paso posterior.',
+  homePrompt: '¿Qué necesita?',
+  protocolButton: 'Protocolo',
+  protocolSub: 'Ayuda paso a paso ahora',
+  guideButton: 'Guía',
+  guideSub: 'Aprenda antes de una emergencia',
+  disclaimerTitle: 'Antes de continuar',
+  disclaimerBody:
+    'Esta app no sustituye la formación en primeros auxilios ni a los servicios de emergencia. El contenido de esta versión es provisional y no ha sido verificado médicamente.',
+  disclaimerContinue: 'Lo entiendo, continuar',
+  placeholderBanner: 'CONTENIDO PROVISIONAL, NO ES UNA GUÍA MÉDICA VERIFICADA',
+  showing: 'Mostrando: {who}',
+  groupInfant: 'Bebé (menos de 1 año)',
+  groupChild: 'Niño (1 a 7 años)',
+  groupOlder: 'Niño mayor o adulto (8+)',
+  chooseGroup: 'Elija un grupo de edad',
+  ageGroupsLabel: 'Grupo de edad',
+  profilesLabel: 'Niño',
+  callEmergency: 'Llamar al {n}',
+  emergencyBarLabel: 'Emergencias',
+  unavailableTitle: 'Aún no disponible',
+  unavailableBody:
+    'La ayuda paso a paso para este grupo de edad aún no está disponible. Llame ahora al número de emergencias.',
+  next: 'Siguiente',
+  startOver: 'Volver a empezar',
+  stepCount: 'Paso {i} de {n}',
+  backHome: 'Inicio',
+  guideTitle: 'Guía',
+  guideIntro: 'La guía ilustrada llegará en una fase posterior.',
+  guideDisclaimersTitle: 'Avisos',
+  guideDisclaimer1:
+    'Esta app no sustituye la formación en primeros auxilios ni a los servicios de emergencia.',
+  guideDisclaimer2:
+    'Todo el contenido médico de esta versión es provisional y no ha sido verificado.',
+  guideDocsLink:
+    'Documentación del proyecto (hoja de ruta, metodología, fuentes)',
 };
 
 export const dictionaries: Record<Language, Record<TranslationKey, string>> = {

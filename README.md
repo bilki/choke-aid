@@ -4,6 +4,10 @@ Offline-first choking first aid guide, built as an installable PWA (React, TypeS
 
 > **Placeholder content, not medical advice.** This app does not yet contain verified medical guidance. Do not rely on it in an emergency. Call your local emergency number.
 
+## Status
+
+Phase 1 (walking skeleton) is implemented: installable offline PWA, country and language selection, child profiles on the device with backup export and import, Guide and Protocol modes, a launch disclaimer, an always visible emergency call button in Protocol mode, a protocol data schema and one thin **placeholder** US infant protocol. The Guide is a stub. There is no verified medical content, no voice and no animations yet. See [docs/ROADMAP.md](docs/ROADMAP.md).
+
 ## Development
 
 Requires Node 24 (see `.nvmrc`).
@@ -29,4 +33,8 @@ Deployed to GitHub Pages by `.github/workflows/deploy.yml` on push to `main`. In
 
 ## Docs
 
-See [docs/](docs/) for the roadmap, methodology and sources.
+- [Roadmap](docs/ROADMAP.md)
+- [Methodology](docs/METHODOLOGY.md) (skeleton)
+- [Sources](docs/SOURCES.md) (all to be reviewed in Phase 2)
+- [Differences log](docs/DIFFERENCES.md) and [conflict log](docs/CONFLICTS.md) (empty templates)
+- Design: [protocol selection](docs/design/protocol-selection.md), [palette and contrast](docs/design/palette.md)

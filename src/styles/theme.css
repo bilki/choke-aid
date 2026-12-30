@@ -1,0 +1,164 @@
+/* Palette and sizing. Contrast ratios are documented in docs/design/palette.md. */
+:root {
+  --font-size-base: 1.125rem;
+  --touch-min: 44px;
+  --protocol-bg: #ffffff;
+  --protocol-fg: #000000;
+  --protocol-emergency: #b00020;
+  --protocol-on-emergency: #ffffff;
+  --guide-bg: #fff8f1;
+  --guide-fg: #111111;
+  --guide-teal: #0f766e;
+  --guide-on-teal: #ffffff;
+  --guide-coral: #e4572e;
+  --guide-on-coral: #111111;
+}
+
+body {
+  font-size: var(--font-size-base);
+  line-height: 1.4;
+}
+
+body.mode-protocol {
+  --touch-min: 64px;
+  --font-size-base: 1.375rem;
+  background: var(--protocol-bg);
+  color: var(--protocol-fg);
+}
+
+body.mode-guide {
+  background: var(--guide-bg);
+  color: var(--guide-fg);
+}
+
+button,
+select,
+input,
+.big-button {
+  min-height: var(--touch-min);
+  font-size: inherit;
+}
+
+.big-buttons {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.big-button {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: max(var(--touch-min), 4.5rem);
+  padding: 0.75rem 1rem;
+  border: 3px solid currentColor;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.big-button[aria-pressed='true'] {
+  background: var(--protocol-fg);
+  color: var(--protocol-bg);
+}
+
+.big-button-protocol {
+  background: var(--protocol-emergency);
+  border-color: var(--protocol-emergency);
+  color: var(--protocol-on-emergency);
+  min-height: 7rem;
+  font-size: 1.5rem;
+}
+
+.big-button-guide {
+  background: var(--guide-teal);
+  border-color: var(--guide-teal);
+  color: var(--guide-on-teal);
+  min-height: 7rem;
+  font-size: 1.5rem;
+}
+
+.emergency-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 1rem;
+  background: var(--protocol-emergency);
+  color: var(--protocol-on-emergency);
+  font-weight: 700;
+}
+
+.emergency-call {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-min);
+  padding: 0 1.25rem;
+  border-radius: 0.5rem;
+  background: var(--protocol-on-emergency);
+  color: var(--protocol-emergency);
+  font-size: 1.5rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.placeholder-banner {
+  margin: 0.75rem 0;
+  padding: 0.75rem;
+  border: 3px solid var(--protocol-emergency);
+  border-radius: 0.5rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.showing {
+  font-weight: 700;
+}
+
+.step-text {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.step-count {
+  margin: 0;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgb(0 0 0 / 0.7);
+}
+
+.modal {
+  max-width: 32rem;
+  padding: 1.5rem;
+  border-radius: 0.75rem;
+  background: #ffffff;
+  color: #000000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

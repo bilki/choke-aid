@@ -1,39 +1,107 @@
-import { useState } from 'react';
-import { emergencyNumberFor, emergencyTelLink } from './domain/countries';
+import { useEffect, useState } from 'react';
+import {
+  HashRouter,
+  Link,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom';
+import DisclaimerModal from './DisclaimerModal';
 import { useT } from './i18n/useT';
+import GuideView from './modes/guide/GuideView';
+import PlaceholderBanner from './modes/PlaceholderBanner';
+import ProtocolView from './modes/protocol/ProtocolView';
 import Onboarding from './onboarding/Onboarding';
 import Settings from './onboarding/Settings';
 import InstallHint from './pwa/InstallHint';
 import { StoreProvider, useStore } from './storage/store';
 
-function Shell() {
-  const { data } = useStore();
+export const DISCLAIMER_SESSION_KEY = 'choke-aid:disclaimer-seen';
+
+function disclaimerSeen(): boolean {
+  try {
+    return sessionStorage.getItem(DISCLAIMER_SESSION_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function Home() {
   const t = useT();
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  return (
+    <>
+      <PlaceholderBanner />
+      <h2>{t('homePrompt')}</h2>
+      <div className="big-buttons">
+        <Link className="big-button big-button-protocol" to="/protocol">
+          <strong>{t('protocolButton')}</strong>
+          <span>{t('protocolSub')}</span>
+        </Link>
+        <Link className="big-button big-button-guide" to="/guide">
+          <strong>{t('guideButton')}</strong>
+          <span>{t('guideSub')}</span>
+        </Link>
+      </div>
+      <p>
+        <Link to="/settings">{t('openSettings')}</Link>
+      </p>
+    </>
+  );
+}
+
+function Shell() {
+  const { data, acceptDisclaimer } = useStore();
+  const t = useT();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [onboarded, setOnboarded] = useState(data.country !== null);
+  const [accepted, setAccepted] = useState(disclaimerSeen);
+
+  const mode = location.pathname.startsWith('/protocol') ? 'protocol' : 'guide';
+  useEffect(() => {
+    document.body.classList.remove('mode-protocol', 'mode-guide');
+    document.body.classList.add(`mode-${mode}`);
+  }, [mode]);
+
+  const accept = () => {
+    try {
+      sessionStorage.setItem(DISCLAIMER_SESSION_KEY, '1');
+    } catch {
+      // Session storage unavailable: the disclaimer shows again next launch.
+    }
+    acceptDisclaimer();
+    setAccepted(true);
+  };
+
+  const country = data.country;
 
   return (
     <main className="app">
+      {!accepted && <DisclaimerModal onAccept={accept} />}
       <h1>{t('appTitle')}</h1>
-      <p role="note" className="placeholder-note">
-        {t('placeholderNote')}
-      </p>
-      {!onboarded || !data.country ? (
+      {!onboarded || !country ? (
         <Onboarding onDone={() => setOnboarded(true)} />
-      ) : settingsOpen ? (
-        <Settings onClose={() => setSettingsOpen(false)} />
       ) : (
-        <>
-          <p>
-            <a href={emergencyTelLink(data.country)}>
-              {t('emergencyNumber', { n: emergencyNumberFor(data.country) })}
-            </a>
-          </p>
-          <p>{t('homeBody')}</p>
-          <button type="button" onClick={() => setSettingsOpen(true)}>
-            {t('openSettings')}
-          </button>
-        </>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route
+            path="/protocol"
+            element={<ProtocolView country={country} />}
+          />
+          <Route path="/guide" element={<GuideView />} />
+          <Route
+            path="/settings"
+            element={<Settings onClose={() => navigate('/')} />}
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      )}
+      {location.pathname !== '/' && onboarded && country && (
+        <p>
+          <Link to="/">{t('backHome')}</Link>
+        </p>
       )}
       <InstallHint />
     </main>
@@ -43,7 +111,9 @@ function Shell() {
 export default function App() {
   return (
     <StoreProvider>
-      <Shell />
+      <HashRouter>
+        <Shell />
+      </HashRouter>
     </StoreProvider>
   );
 }
