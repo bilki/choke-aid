@@ -95,10 +95,11 @@
 }
 
 .guide-hero-number {
-  font-size: 2.5rem;
+  font-size: 2.25rem;
   font-weight: 800;
   line-height: 1;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
 .guide-hero-call-label {
@@ -291,7 +292,7 @@
 /* Signs */
 .guide-signs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
   gap: var(--space-3);
 }
 
@@ -498,7 +499,7 @@
 
 .guide-numerals {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
   gap: var(--space-3);
   margin: 0;
   padding: 0;
@@ -507,6 +508,7 @@
 
 .guide-numerals li {
   display: grid;
+  min-width: 0;
   gap: var(--space-1);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-card);
@@ -517,10 +519,11 @@
 
 .guide-numeral {
   color: var(--tint);
-  font-size: 2.5rem;
+  font-size: 2.25rem;
   font-weight: 800;
   line-height: 1;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
 /* Do not */
