@@ -1,10 +1,9 @@
 import { act, render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { useReducer } from 'react';
 import type { CprNode } from '../../data/schema';
 import { StoreProvider } from '../../storage/store';
 import CprAid from './CprAid';
-import { INITIAL_CPR, cprBeat, cprBreathsDone } from './player';
+import { INITIAL_CPR, cprBeat } from './player';
 
 const node = (over: Partial<CprNode> = {}): CprNode => ({
   id: 'c',
@@ -24,60 +23,27 @@ const node = (over: Partial<CprNode> = {}): CprNode => ({
 
 function Harness({ n }: { n: CprNode }) {
   const [c, dispatch] = useReducer(
-    (s: typeof INITIAL_CPR, a: 'beat' | 'done') =>
-      a === 'beat' ? cprBeat(s, n) : cprBreathsDone(s),
+    (s: typeof INITIAL_CPR) => cprBeat(s, n),
     INITIAL_CPR,
   );
-  return (
-    <CprAid
-      node={n}
-      counter={c}
-      onBeat={() => dispatch('beat')}
-      onBreathsDone={() => dispatch('done')}
-    />
-  );
+  return <CprAid node={n} counter={c} onBeat={() => dispatch()} />;
 }
+
+const renderAid = (n: CprNode) =>
+  render(
+    <StoreProvider>
+      <Harness n={n} />
+    </StoreProvider>,
+  );
 
 describe('CprAid', () => {
   beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: false }));
   afterEach(() => vi.useRealTimers());
 
-  it('counts at the midpoint rate, prompts for breaths and starts the next cycle', () => {
-    render(
-      <StoreProvider>
-        <Harness n={node()} />
-      </StoreProvider>,
-    );
-    expect(
-      screen.getByText('Beat about 110 per minute (range 100 to 120). Cycle 1'),
-    ).toBeInTheDocument();
+  it('starts by itself, counts at the midpoint rate and stops at the count', () => {
+    renderAid(node());
     expect(screen.getByText('0 of 5')).toBeInTheDocument();
-    act(() => screen.getByRole('button', { name: 'Start' }).click());
-    // No compression is counted at the moment of the tap.
-    expect(screen.getByText('0 of 5')).toBeInTheDocument();
-    act(() => {
-      vi.advanceTimersByTime(60000 / 110 + 1);
-    });
-    expect(screen.getByText('1 of 5')).toBeInTheDocument();
-    act(() => {
-      vi.advanceTimersByTime(60000 / 110);
-    });
-    expect(screen.getByText('2 of 5')).toBeInTheDocument();
-    act(() => {
-      vi.advanceTimersByTime((60000 / 110) * 3 + 5);
-    });
-    expect(screen.getByText('Give 2 breaths')).toBeInTheDocument();
-    // No further counting while waiting for breaths.
-    act(() => {
-      vi.advanceTimersByTime(5000);
-    });
-    expect(screen.getByText('Give 2 breaths')).toBeInTheDocument();
-    act(() =>
-      screen.getByRole('button', { name: 'Breaths given, continue' }).click(),
-    );
-    expect(screen.getByText(/Cycle 2/)).toBeInTheDocument();
-    // Breaths done does not count a compression at once either.
-    expect(screen.getByText('0 of 5')).toBeInTheDocument();
+    // No compression is counted before the first full period.
     act(() => {
       vi.advanceTimersByTime(60000 / 110 - 5);
     });
@@ -86,63 +52,31 @@ describe('CprAid', () => {
       vi.advanceTimersByTime(10);
     });
     expect(screen.getByText('1 of 5')).toBeInTheDocument();
-  });
-
-  it('pauses and resumes', () => {
-    render(
-      <StoreProvider>
-        <Harness n={node()} />
-      </StoreProvider>,
-    );
-    act(() => screen.getByRole('button', { name: 'Start' }).click());
     act(() => {
-      vi.advanceTimersByTime(60000 / 110 + 1);
+      vi.advanceTimersByTime((60000 / 110) * 10);
     });
-    expect(screen.getByText('1 of 5')).toBeInTheDocument();
-    act(() => screen.getByRole('button', { name: 'Pause' }).click());
+    expect(screen.getByText('5 of 5')).toBeInTheDocument();
     act(() => {
       vi.advanceTimersByTime(5000);
     });
-    expect(screen.getByText('1 of 5')).toBeInTheDocument();
-    act(() => screen.getByRole('button', { name: 'Resume' }).click());
-    // Resume gives one full interval before the next count.
-    expect(screen.getByText('1 of 5')).toBeInTheDocument();
-    act(() => {
-      vi.advanceTimersByTime(60000 / 110 - 5);
-    });
-    expect(screen.getByText('1 of 5')).toBeInTheDocument();
-    act(() => {
-      vi.advanceTimersByTime(10);
-    });
-    expect(screen.getByText('2 of 5')).toBeInTheDocument();
+    expect(screen.getByText('5 of 5')).toBeInTheDocument();
   });
 
-  it('skips the breaths prompt for compression only', () => {
-    render(
-      <StoreProvider>
-        <Harness n={node({ breaths: 0, compressions: 2 })} />
-      </StoreProvider>,
-    );
-    act(() => screen.getByRole('button', { name: 'Start' }).click());
-    act(() => {
-      vi.advanceTimersByTime((60000 / 110) * 2 + 5);
-    });
-    expect(screen.queryByText(/Give/)).not.toBeInTheDocument();
-    expect(screen.getByText(/Cycle 2/)).toBeInTheDocument();
+  it('renders one counter and no controls, rate line, cycle or breaths UI', () => {
+    const { container } = renderAid(node());
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(container.querySelectorAll('.cpr-count')).toHaveLength(1);
+    expect(container.querySelectorAll('.cpr-pulse')).toHaveLength(1);
+    expect(container.textContent).toBe('0 of 5');
   });
 
-  it('keeps the tick mute separate and pressed state exposed', async () => {
-    vi.useRealTimers();
-    const user = userEvent.setup();
-    render(
-      <StoreProvider>
-        <Harness n={node()} />
-      </StoreProvider>,
-    );
-    const mute = screen.getByRole('button', { name: 'Mute ticks' });
-    expect(mute).toHaveAttribute('aria-pressed', 'false');
-    await user.click(mute);
-    expect(mute).toHaveAttribute('aria-pressed', 'true');
+  it('stops the pulse when the compressions are done', () => {
+    const { container } = renderAid(node({ compressions: 1 }));
+    expect(container.querySelector('.cpr-pulse-on')).not.toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(60000 / 110 + 5);
+    });
+    expect(container.querySelector('.cpr-pulse-on')).toBeNull();
   });
 
   it('shows the static number and no pulse with reduced motion', () => {
@@ -155,13 +89,13 @@ describe('CprAid', () => {
           removeEventListener: () => {},
         }) as unknown as MediaQueryList,
     );
-    const { container } = render(
-      <StoreProvider>
-        <Harness n={node()} />
-      </StoreProvider>,
-    );
+    const { container } = renderAid(node());
     expect(container.querySelector('.cpr-pulse')).toBeNull();
     expect(screen.getByText('0 of 5')).toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(60000 / 110 + 5);
+    });
+    expect(screen.getByText('1 of 5')).toBeInTheDocument();
     vi.unstubAllGlobals();
   });
 });

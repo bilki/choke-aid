@@ -7,38 +7,18 @@ import {
 
 /** Counter of a CPR aid for one `cpr` node. All numbers come from the node. */
 export interface CprCounter {
-  /** `compress` counts pushes, `breathe` waits for the helper to give breaths. */
-  phase: 'compress' | 'breathe';
-  /** Compressions done in the current cycle, 0 to `compressions`. */
+  /** Compressions counted, 0 to `compressions`. It stops at the top. */
   count: number;
-  /** Finished cycles (compressions plus breaths). */
-  cycles: number;
 }
 
-export const INITIAL_CPR: CprCounter = {
-  phase: 'compress',
-  count: 0,
-  cycles: 0,
-};
+export const INITIAL_CPR: CprCounter = { count: 0 };
 
-/** One compression beat. Ignored while waiting for breaths. */
+/** One compression beat. Ignored once the compressions are all counted. */
 export function cprBeat(
   c: CprCounter,
-  node: Pick<CprNode, 'compressions' | 'breaths'>,
+  node: Pick<CprNode, 'compressions'>,
 ): CprCounter {
-  if (c.phase !== 'compress') return c;
-  const count = c.count + 1;
-  if (count < node.compressions) return { ...c, count };
-  // Cycle of compressions complete.
-  if (node.breaths > 0) return { phase: 'breathe', count, cycles: c.cycles };
-  // Compression only: the next cycle starts at once.
-  return { phase: 'compress', count: 0, cycles: c.cycles + 1 };
-}
-
-/** The helper gave the breaths: next cycle. */
-export function cprBreathsDone(c: CprCounter): CprCounter {
-  if (c.phase !== 'breathe') return c;
-  return { phase: 'compress', count: 0, cycles: c.cycles + 1 };
+  return c.count >= node.compressions ? c : { count: c.count + 1 };
 }
 
 /**
@@ -71,8 +51,7 @@ export type PlayerAction =
   | { type: 'next' }
   | { type: 'back' }
   | { type: 'restart' }
-  | { type: 'cprBeat' }
-  | { type: 'cprBreathsDone' };
+  | { type: 'cprBeat' };
 
 export interface Player {
   nodes: Map<string, ProtocolNode>;
@@ -152,10 +131,6 @@ export function createPlayer(file: ProtocolFile): Player {
       case 'cprBeat':
         return node.kind === 'cpr'
           ? { ...state, cpr: cprBeat(state.cpr, node) }
-          : state;
-      case 'cprBreathsDone':
-        return node.kind === 'cpr'
-          ? { ...state, cpr: cprBreathsDone(state.cpr) }
           : state;
     }
   };

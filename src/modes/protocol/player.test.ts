@@ -3,7 +3,6 @@ import type { ProtocolFile } from '../../data/schema';
 import {
   INITIAL_CPR,
   cprBeat,
-  cprBreathsDone,
   cprRate,
   createPlayer,
   type PlayerAction,
@@ -195,34 +194,17 @@ describe('player phone precondition (when)', () => {
 });
 
 describe('cpr counter', () => {
-  it('counts 30 compressions then asks for 2 breaths (from data)', () => {
+  it('counts the node compressions (30 in the data) and stops there', () => {
     const f = file('US', 'older');
     const node = f.graph.nodes.find((n) => n.kind === 'cpr');
     if (node?.kind !== 'cpr') throw new Error('no cpr node');
     expect([node.compressions, node.breaths]).toEqual([30, 2]);
     let c = INITIAL_CPR;
-    for (let i = 1; i < node.compressions; i++) {
+    for (let i = 1; i <= node.compressions; i++) {
       c = cprBeat(c, node);
-      expect(c).toEqual({ phase: 'compress', count: i, cycles: 0 });
+      expect(c).toEqual({ count: i });
     }
-    c = cprBeat(c, node);
-    expect(c).toEqual({ phase: 'breathe', count: 30, cycles: 0 });
     expect(cprBeat(c, node)).toBe(c);
-    c = cprBreathsDone(c);
-    expect(c).toEqual({ phase: 'compress', count: 0, cycles: 1 });
-    expect(cprBreathsDone(c)).toBe(c);
-  });
-
-  it('works for 15 and 2 and for compression only', () => {
-    let c = INITIAL_CPR;
-    for (let i = 0; i < 15; i++)
-      c = cprBeat(c, { compressions: 15, breaths: 2 });
-    expect(c.phase).toBe('breathe');
-    let only = INITIAL_CPR;
-    for (let i = 0; i < 31; i++) {
-      only = cprBeat(only, { compressions: 30, breaths: 0 });
-    }
-    expect(only).toEqual({ phase: 'compress', count: 1, cycles: 1 });
   });
 
   it('uses the midpoint of the node rate range', () => {

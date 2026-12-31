@@ -1,11 +1,6 @@
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-} from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { resetVoicePlayer } from '../../audio/voice';
 import App from '../../App';
 import { STORAGE_KEY } from '../../storage/persist';
 import type { StoreData } from '../../storage/schema';
@@ -32,14 +27,24 @@ function seed(country: Country, profiles: StoreData['profiles'] = []) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 }
 
-async function openProtocol() {
+/** Opens the protocol start screen. */
+async function openStart() {
   const user = userEvent.setup();
   render(<App />);
   await user.click(screen.getByRole('link', { name: /Protocol|Protocolo/ }));
   return user;
 }
 
-describe('protocol mode', () => {
+/** Opens the protocol and taps the primary (last used) start button. */
+async function openProtocol() {
+  const user = await openStart();
+  await user.click(
+    screen.getAllByRole('button', { name: /^(Start|Empezar):/ })[0],
+  );
+  return user;
+}
+
+describe('start screen', () => {
   beforeEach(() => localStorage.clear());
 
   it.each([
@@ -48,15 +53,26 @@ describe('protocol mode', () => {
     ['ES', '112'],
   ] as const)('shows %s emergency number with a tel: link', async (c, n) => {
     seed(c);
-    await openProtocol();
+    await openStart();
     const link = screen.getByRole('link', { name: new RegExp(n) });
     expect(link).toHaveAttribute('href', `tel:${n}`);
   });
 
-  it('with no profile asks for an age group and still shows the emergency call', async () => {
+  it('with no profile offers the three age groups and the phone question with Yes preselected', async () => {
     seed('US');
-    const user = await openProtocol();
-    expect(screen.getByText('Choose an age group')).toBeInTheDocument();
+    const user = await openStart();
+    expect(
+      screen.getByText('Can you call emergency services from this phone?'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Yes' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: 'No' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    expect(screen.getAllByRole('button', { name: /^Start:/ })).toHaveLength(3);
     expect(
       screen.queryByText(/coughing hard or crying/),
     ).not.toBeInTheDocument();
@@ -64,40 +80,87 @@ describe('protocol mode', () => {
     expect(screen.getByText(/coughing hard or crying/)).toBeInTheDocument();
   });
 
-  it('starts at once for a stored infant profile with zero selection taps', async () => {
-    seed('US', [profile('a', 'Mia', 0)]);
-    await openProtocol();
-    expect(screen.getByText(/Showing: Mia, Baby/)).toBeInTheDocument();
-    expect(screen.getByText(/coughing hard or crying/)).toBeInTheDocument();
-  });
-
-  it('switches age group with one tap and shows that group flow', async () => {
-    seed('US', [profile('a', 'Mia', 0)]);
-    const user = await openProtocol();
-    await user.click(screen.getByRole('button', { name: /^Child/ }));
-    expect(screen.getByText(/Showing: Child \(1 to 7\)/)).toBeInTheDocument();
-    expect(screen.getByText(/Can the child cough/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /^Older/ }));
-    expect(screen.getByText(/Can the person cough/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /911/ })).toBeInTheDocument();
-  });
-
-  it('switches between profiles with one tap', async () => {
+  it('one tap on the primary button starts with the last used profile and can call', async () => {
     seed('US', [profile('a', 'Mia', 0), profile('b', 'Leo', 4)]);
-    const user = await openProtocol();
-    expect(screen.getByText(/Showing: Leo, Child/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Mia' }));
-    expect(screen.getByText(/Showing: Mia, Baby/)).toBeInTheDocument();
+    const user = await openStart();
+    const starts = screen.getAllByRole('button', { name: /^Start:/ });
+    expect(starts[0]).toHaveTextContent('Start: Leo, Child (1 to 7)');
+    await user.click(starts[0]);
+    expect(screen.getByText(/Can the child cough/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^No, silent/ }));
+    expect(screen.getByText(/put it on speaker/)).toBeInTheDocument();
   });
 
-  it('walks the graph with back and restart, keeps the emergency bar and shows the review banner', async () => {
+  it('another profile starts its own group and becomes the last used', async () => {
+    seed('US', [profile('a', 'Mia', 0), profile('b', 'Leo', 4)]);
+    const user = await openStart();
+    await user.click(
+      screen.getByRole('button', { name: 'Start: Mia, Baby (under 1)' }),
+    );
+    expect(screen.getByText(/coughing hard or crying/)).toBeInTheDocument();
+    expect(
+      JSON.parse(localStorage.getItem(STORAGE_KEY)!).lastUsedProfileId,
+    ).toBe('a');
+  });
+
+  it('an age group button starts that group directly', async () => {
+    seed('US', [profile('a', 'Mia', 0)]);
+    const user = await openStart();
+    await user.click(
+      screen.getByRole('button', { name: 'Start: Child (1 to 7)' }),
+    );
+    expect(screen.getByText(/Can the child cough/)).toBeInTheDocument();
+  });
+
+  it('the phone answer changes the flow and is not stored', async () => {
+    seed('US', [profile('a', 'Mia', 0)]);
+    const user = await openStart();
+    await user.click(screen.getByRole('button', { name: 'No' }));
+    expect(screen.getByRole('button', { name: 'No' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await user.click(screen.getAllByRole('button', { name: /^Start:/ })[0]);
+    await user.click(screen.getByRole('button', { name: /^No, silent/ }));
+    expect(
+      screen.getByText(/Shout for help and send someone to call 911/),
+    ).toBeInTheDocument();
+    expect(localStorage.getItem(STORAGE_KEY)).not.toMatch(/canCall|phone/i);
+    // Start over returns to the start screen with Yes preselected again.
+    await user.click(screen.getByRole('button', { name: 'Start over' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, start over' }));
+    expect(screen.getByRole('button', { name: 'Yes' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+});
+
+describe('protocol mode', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('shows no profile, title, switcher, voice or review controls on a step', async () => {
+    seed('US', [profile('a', 'Mia', 0), profile('b', 'Leo', 4)]);
+    await openProtocol();
+    const text = document.body.textContent ?? '';
+    expect(text).not.toMatch(/Showing|Mia|Leo/);
+    expect(text).not.toMatch(/PENDING|not a substitute|substitute/i);
+    expect(document.querySelector('h2')).toBeNull();
+    expect(
+      screen.queryByRole('button', {
+        name: /Repeat|Mute|Play voice|Pause|Resume|Mute ticks|^Start$/,
+      }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /911/ })).toBeInTheDocument();
+    // The app title stays in the DOM, visually hidden.
+    expect(screen.getByRole('heading', { level: 1 })).toHaveClass('sr-only');
+  });
+
+  it('walks the graph with back and start over, keeps the emergency bar', async () => {
     seed('US', [profile('a', 'Mia', 0)]);
     const user = await openProtocol();
-    const banner = () =>
-      expect(screen.getByRole('note')).toHaveTextContent(
-        'CONTENT PENDING CLINICIAN REVIEW',
-      );
-    banner();
     expect(
       screen.queryByRole('button', { name: 'Back' }),
     ).not.toBeInTheDocument();
@@ -112,17 +175,17 @@ describe('protocol mode', () => {
     );
     expect(screen.getByText(/Lay the baby on the back/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /911/ })).toBeInTheDocument();
-    banner();
     await user.click(screen.getByRole('button', { name: 'Back' }));
     expect(screen.getByText(/Is the object out/)).toBeInTheDocument();
-    // Restart is deliberate: a second tap confirms, Cancel keeps the step.
+    // Start over is deliberate: a second tap confirms, Cancel keeps the step.
     await user.click(screen.getByRole('button', { name: 'Start over' }));
     expect(screen.getByText(/Is the object out/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.getByText(/Is the object out/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Start over' }));
     await user.click(screen.getByRole('button', { name: 'Yes, start over' }));
-    expect(screen.getByText(/coughing hard or crying/)).toBeInTheDocument();
+    expect(screen.getByText('Who needs help?')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /911/ })).toBeInTheDocument();
     expect(document.body).not.toHaveTextContent(/not a substitute/i);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
@@ -139,9 +202,8 @@ describe('protocol mode', () => {
     expect(
       screen.queryByRole('button', { name: 'Next' }),
     ).not.toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Start over' }),
-    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Start over' }));
+    expect(screen.getByText('Who needs help?')).toBeInTheDocument();
   });
 
   it('shows the UK flow with 999 and two thumbs for a baby', async () => {
@@ -173,9 +235,7 @@ describe('protocol mode', () => {
     await user.click(screen.getByRole('button', { name: 'Siguiente' }));
     expect(screen.getByText(/los dos pulgares/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /112/ })).toBeInTheDocument();
-    expect(
-      screen.getByText(/CONTENIDO PENDIENTE DE REVISIÓN CLÍNICA/),
-    ).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent(/PENDIENTE DE REVISIÓN/i);
   });
 });
 
@@ -259,8 +319,12 @@ describe('child or adult question on the older flows', () => {
     '$country: the anonymous age group button still asks',
     async (c) => {
       seed(c.country);
-      const user = await openProtocol();
-      await user.click(screen.getByRole('button', { name: /(8\+)/ }));
+      const user = await openStart();
+      await user.click(
+        screen.getByRole('button', {
+          name: /^(Start|Empezar): (Older|Niño mayor)/,
+        }),
+      );
       await toUnconscious(user, c);
       expect(screen.getByText(c.question)).toBeInTheDocument();
     },
@@ -270,8 +334,12 @@ describe('child or adult question on the older flows', () => {
     '$country: choosing the older group over a profile asks the question',
     async (c) => {
       seed(c.country, [profileMonths('a', 'Teen', 215)]);
-      const user = await openProtocol();
-      await user.click(screen.getByRole('button', { name: /(8\+)/ }));
+      const user = await openStart();
+      await user.click(
+        screen.getByRole('button', {
+          name: /^(Start|Empezar): (Older|Niño mayor)/,
+        }),
+      );
       await toUnconscious(user, c);
       expect(screen.getByText(c.question)).toBeInTheDocument();
     },
@@ -286,22 +354,23 @@ describe('child or adult question on the older flows', () => {
 });
 
 describe('guide mode', () => {
-  it('shows the pending review banner and disclaimers', async () => {
+  it('shows no disclaimer copy or review banner', async () => {
     seed('US');
     const user = userEvent.setup();
+    sessionStorage.setItem('choke-aid:disclaimer-seen', '1');
     render(<App />);
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
     await user.click(screen.getByRole('link', { name: /Guide/ }));
-    expect(screen.getByRole('note')).toHaveTextContent(
-      /PENDING CLINICIAN REVIEW/,
-    );
-    expect(screen.getByText('Disclaimers')).toBeInTheDocument();
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
+    expect(screen.queryByText('Disclaimers')).not.toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent(/substitute|pending/i);
     expect(
       screen.getByRole('link', { name: /documentation/ }),
     ).toBeInTheDocument();
   });
 });
 
-describe('age band recompute', () => {
+describe('run snapshot', () => {
   const born = {
     id: 'a',
     name: 'Mia',
@@ -321,6 +390,7 @@ describe('age band recompute', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('link', { name: /Protocol/ }));
   };
+  const primary = () => screen.getAllByRole('button', { name: /^Start:/ })[0];
   const later = (fire: () => void) => {
     vi.setSystemTime(new Date(2025, 8, 1, 12, 0, 0)); // 13 months old
     act(fire);
@@ -333,60 +403,54 @@ describe('age band recompute', () => {
     ],
     ['focus', () => window.dispatchEvent(new Event('focus'))],
     ['pageshow', () => window.dispatchEvent(new Event('pageshow'))],
-  ])('switches at once at the first step on %s', (_n, fire) => {
+  ])('the start screen follows the date on %s', (_n, fire) => {
     open();
-    expect(screen.getByText(/Showing: Mia, Baby/)).toBeInTheDocument();
+    expect(primary()).toHaveTextContent('Start: Mia, Baby (under 1)');
     later(fire);
-    expect(screen.getByText(/Showing: Mia, Child/)).toBeInTheDocument();
-    expect(screen.getByText(/Can the child cough/)).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: /Age group changed/ }),
-    ).not.toBeInTheDocument();
+    expect(primary()).toHaveTextContent('Start: Mia, Child (1 to 7)');
   });
 
-  it('recomputes at local midnight', () => {
+  it('the start screen recomputes at local midnight', () => {
     vi.setSystemTime(new Date(2025, 7, 31, 23, 59, 0)); // 12 months old on 1 Sep
     seed('US', [{ ...born, birthYear: 2024, birthMonth: 9 }]);
     render(<App />);
     fireEvent.click(screen.getByRole('link', { name: /Protocol/ }));
-    expect(screen.getByText(/Showing: Mia, Baby/)).toBeInTheDocument();
+    expect(primary()).toHaveTextContent('Baby (under 1)');
     act(() => {
       vi.advanceTimersByTime(61_000);
     });
-    expect(screen.getByText(/Showing: Mia, Child/)).toBeInTheDocument();
+    expect(primary()).toHaveTextContent('Child (1 to 7)');
   });
 
-  it('keeps the flow mid way and offers a banner button to switch', () => {
+  it('keeps the group of a run through a month rollover, with no banner', () => {
     open();
+    fireEvent.click(primary());
     fireEvent.click(screen.getByRole('button', { name: /^No, silent/ }));
     expect(screen.getByText(/put it on speaker/)).toBeInTheDocument();
     later(() => window.dispatchEvent(new Event('focus')));
     expect(screen.getByText(/put it on speaker/)).toBeInTheDocument();
-    const banner = screen.getByRole('button', {
-      name: /Age group changed to Child \(1 to 7\), switch/,
-    });
-    fireEvent.click(banner);
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Age group changed/ }),
+    ).not.toBeInTheDocument();
+    // The next run uses the new group.
+    fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, start over' }));
+    fireEvent.click(primary());
     expect(screen.getByText(/Can the child cough/)).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: /Age group changed/ }),
-    ).not.toBeInTheDocument();
-  });
-
-  it('shows no banner after the user picks a group by hand', () => {
-    open();
-    fireEvent.click(screen.getByRole('button', { name: /^No, silent/ }));
-    fireEvent.click(screen.getByRole('button', { name: /^Older/ }));
-    later(() => window.dispatchEvent(new Event('focus')));
-    expect(screen.getByText(/Can the person cough/)).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: /Age group changed/ }),
-    ).not.toBeInTheDocument();
   });
 });
 
 describe('voice', () => {
-  beforeEach(() => localStorage.clear());
-  afterEach(() => vi.unstubAllGlobals());
+  beforeEach(() => {
+    localStorage.clear();
+    resetVoicePlayer();
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    resetVoicePlayer();
+  });
 
   function mockAudio() {
     const fetchMock = vi.fn<(url: string) => Promise<Response>>(() =>
@@ -399,63 +463,49 @@ describe('voice', () => {
     vi.stubGlobal('fetch', fetchMock);
     URL.createObjectURL = vi.fn(() => 'blob:clip');
     URL.revokeObjectURL = vi.fn();
-    const play = vi.spyOn(HTMLMediaElement.prototype, 'play');
-    return { fetchMock, play };
+    const play = vi
+      .spyOn(HTMLMediaElement.prototype, 'play')
+      .mockResolvedValue(undefined);
+    const pause = vi
+      .spyOn(HTMLMediaElement.prototype, 'pause')
+      .mockImplementation(() => {});
+    return { fetchMock, play, pause };
   }
 
-  it('does not play before a tap, shows Play, then autoplays on each step', async () => {
-    const { fetchMock } = mockAudio();
+  it('plays the first step right after the Start tap and each later step on its own', async () => {
+    const { fetchMock, play, pause } = mockAudio();
     seed('US', [profile('a', 'Mia', 0)]);
-    const user = await openProtocol();
-    expect(fetchMock).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: 'Play voice' })).toBeVisible();
-    await user.click(screen.getByRole('button', { name: /^No, silent/ }));
-    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    const user = await openStart();
+    expect(play).not.toHaveBeenCalled();
+    await user.click(screen.getAllByRole('button', { name: /^Start:/ })[0]);
+    // The unlock clip plus the first step clip, with no other tap.
+    await vi.waitFor(() => expect(play).toHaveBeenCalledTimes(2));
     expect(fetchMock.mock.calls[0][0]).toMatch(/audio\/[0-9a-f]{16}\.mp3$/);
-    expect(screen.getByRole('button', { name: 'Repeat' })).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Next' }));
-    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
-  });
-
-  it('Repeat plays the current clip again', async () => {
-    const { fetchMock } = mockAudio();
-    seed('US', [profile('a', 'Mia', 0)]);
-    const user = await openProtocol();
-    await user.click(screen.getByRole('button', { name: 'Play voice' }));
-    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    await user.click(screen.getByRole('button', { name: 'Repeat' }));
-    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
-    expect(fetchMock.mock.calls[1][0]).toBe(fetchMock.mock.calls[0][0]);
-  });
-
-  it('Mute stops autoplay, is aria-pressed and persists', async () => {
-    const { fetchMock } = mockAudio();
-    seed('US', [profile('a', 'Mia', 0)]);
-    const user = await openProtocol();
-    const mute = screen.getByRole('button', { name: 'Mute' });
-    expect(mute).toHaveAttribute('aria-pressed', 'false');
-    await user.click(mute);
-    expect(mute).toHaveAttribute('aria-pressed', 'true');
-    expect(localStorage.getItem('choke-aid:v1:audio-muted')).toBe('1');
+    const firstSrc = fetchMock.mock.calls[0][0];
+    const before = pause.mock.calls.length;
     await user.click(screen.getByRole('button', { name: /^No, silent/ }));
-    await user.click(screen.getByRole('button', { name: 'Next' }));
-    expect(fetchMock).not.toHaveBeenCalled();
-    // A later visit starts muted.
-    cleanup();
-    window.location.hash = '';
-    await openProtocol();
-    expect(screen.getByRole('button', { name: 'Mute' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    // The previous clip is stopped and the next one plays.
+    await vi.waitFor(() => expect(play).toHaveBeenCalledTimes(3));
+    expect(pause.mock.calls.length).toBeGreaterThan(before);
+    expect(fetchMock.mock.calls.some(([u]) => u !== firstSrc)).toBe(true);
   });
 
-  it('stays fully usable when the clip cannot be loaded', async () => {
+  it('has no repeat, mute or play controls', async () => {
+    mockAudio();
+    seed('US', [profile('a', 'Mia', 0)]);
+    await openProtocol();
+    expect(
+      screen.queryByRole('button', { name: /Repeat|Mute|Play voice/ }),
+    ).not.toBeInTheDocument();
+    expect(localStorage.getItem('choke-aid:v1:audio-muted')).toBeNull();
+  });
+
+  it('stays fully usable and silent when the clip cannot be loaded', async () => {
     vi.stubGlobal('fetch', () => Promise.reject(new TypeError('offline')));
     seed('US', [profile('a', 'Mia', 0)]);
     const user = await openProtocol();
     await user.click(screen.getByRole('button', { name: /^No, silent/ }));
-    expect(await screen.findByText(/Voice not available/)).toBeVisible();
+    expect(screen.queryByText(/not available/i)).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Next' }));
     await user.click(screen.getByRole('button', { name: 'Next' }));
     expect(screen.getByText(/5 firm blows/)).toBeInTheDocument();
@@ -465,7 +515,7 @@ describe('voice', () => {
 describe('cpr step and keyboard', () => {
   beforeEach(() => localStorage.clear());
 
-  it('shows the rhythm aid with node numbers on the compressions step', async () => {
+  it('shows one counter on the compressions step, with no controls of its own', async () => {
     seed('UK', [profileMonths('a', 'Adult', 300)]);
     const user = await openProtocol();
     await user.click(screen.getByRole('button', { name: /^No, silent/ }));
@@ -479,10 +529,11 @@ describe('cpr step and keyboard', () => {
       await user.click(screen.getByRole('button', { name: 'Next' }));
     }
     expect(screen.getByText('0 of 30')).toBeInTheDocument();
+    expect(screen.queryByText(/Beat about|Cycle/)).not.toBeInTheDocument();
     expect(
-      screen.getByText(/Beat about 110 per minute \(range 100 to 120\)/),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
+      screen.queryByRole('button', { name: /^(Start|Pause|Resume)$/ }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Next' })).toBeInTheDocument();
   });
 
   it('moves focus to the step text on a step change and completes by keyboard', async () => {
@@ -494,6 +545,6 @@ describe('cpr step and keyboard', () => {
     const heading = screen.getByRole('heading', { name: /Call 911/ });
     expect(heading).toHaveFocus();
     await user.tab();
-    expect(screen.getByRole('button', { name: 'Repeat' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Next' })).toHaveFocus();
   });
 });
