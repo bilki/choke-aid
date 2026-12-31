@@ -195,7 +195,7 @@ describe('retained safety content', () => {
       expect(shout?.kind === 'step' && shout.when).toBe('cannot-call');
     });
 
-    it('infant and child files keep the lone rescuer step and the 1 minute cue', () => {
+    it('infant and child files keep the lone rescuer step and a cue timed per country', () => {
       const n = byId('u-alone');
       if (!young) {
         expect(n).toBeUndefined();
@@ -203,9 +203,14 @@ describe('retained safety content', () => {
         return;
       }
       expect(n?.kind === 'step' && n.when).toBe('cannot-call');
-      // Sourced rule (docs/research/time-limits.md): 1 minute, same wording.
-      expect(cpr.cue?.afterSeconds).toBe(60);
+      // Sourced rule (docs/research/time-limits.md): ERC, UK and ES say
+      // 1 minute, the US sources say about 2 minutes (owner decision M26).
+      const seconds = f.country === 'US' ? 120 : 60;
+      expect(cpr.cue?.afterSeconds).toBe(seconds);
       expect(cpr.cue?.text).toBe(n?.text);
+      // The wording states the same number of minutes as the data.
+      const minutes = String(seconds / 60);
+      expect(cpr.cue?.text).toMatch(new RegExp(`\\b${minutes} minut`));
     });
 
     it('maneuver loops count 5 repetitions per action and leave only by exits', () => {

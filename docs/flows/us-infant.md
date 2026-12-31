@@ -4,7 +4,7 @@
 
 - Country: US (en)
 - Age band: infant (0 to under 12 months)
-- Content version: 0.3.0 (2026-12-31)
+- Content version: 0.3.1 (2026-12-31)
 - Review status: pending-clinician-review
 
 ```mermaid
@@ -18,7 +18,7 @@ flowchart TD
   n_maneuver{{"Repeat until an exit: 5 x Give 5 firm blows between the shoulder blades with your palm. then 5 x Give 5 sharp chest thrusts."}}
   n_u_lay["Lay the baby on the back on a firm, flat surface."]
   n_u_aed["If someone else is there, send them for an AED."]
-  n_u_alone["If alone, do CPR for 1 minute, then go for help. (no phone)"]
+  n_u_alone["If alone, do CPR for 2 minutes, then go for help. (no phone)"]
   n_u_look["Look in the mouth and remove an object only if you see it."]
   n_u_airway["Tilt the baby's head to a neutral position."]
   n_u_breaths["Cover the baby's mouth and nose and give 5 one-second breaths."]
@@ -57,11 +57,11 @@ Legend: rectangle = step, diamond = decision, hexagon = maneuver loop (runs unti
 - `maneuver`: [1] [2] [4] [5] [6]
 - `u-lay`: [1] [4] [6] [7]
 - `u-aed`: [1] [4] [6] [7]
-- `u-alone`: [1] [4] [6] [7]
+- `u-alone`: [1] [7] [11]
 - `u-look`: [1] [2] [4] [6]
 - `u-airway`: [4] [7] [8] [9]
 - `u-breaths`: [4] [7] [8] [9]
-- `u-cpr`: [1] [4] [6] [7] [9]
+- `u-cpr`: [1] [4] [6] [7] [9] [11]
 - `recovered`: [1] [5] [10]
 - `emergency-services`: [4]
 
@@ -77,3 +77,4 @@ Legend: rectangle = step, diamond = decision, hexagon = maneuver loop (runs unti
 8. [ERC Guidelines 2021: Paediatric Life Support](https://doi.org/10.1016/j.resuscitation.2021.02.015) (European Resuscitation Council, professional)
 9. [American Red Cross: Child and baby CPR](https://www.redcross.org/take-a-class/cpr/performing-cpr/child-baby-cpr) (American Red Cross, ngo)
 10. [ERC Guidelines 2025: First Aid](https://doi.org/10.1016/j.resuscitation.2025.110752) (European Resuscitation Council, professional)
+11. [Sacramento County: CPR for infants](https://sacramentoready.saccounty.gov/us/en/are-you-prepared/first-aid-and-cpr/cpr-infants.html) (Sacramento County, government)

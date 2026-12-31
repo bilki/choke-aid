@@ -3,7 +3,7 @@
   "country": "US",
   "language": "en",
   "ageBand": "child",
-  "contentVersion": "0.3.0",
+  "contentVersion": "0.3.1",
   "contentDate": "2026-12-31",
   "reviewStatus": "pending-clinician-review",
   "ageCoverage": {
@@ -106,6 +106,14 @@
       "publisher": "Resuscitation (Elsevier)",
       "issuer": "European Resuscitation Council",
       "type": "professional",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "Sacramento County: CPR for children 1 to 8",
+      "url": "https://sacramentoready.saccounty.gov/us/en/are-you-prepared/first-aid-and-cpr/cpr-children-1-to-8.html",
+      "publisher": "Sacramento Ready",
+      "issuer": "Sacramento County",
+      "type": "government",
       "accessed": "2026-12-31"
     }
   ],
@@ -258,10 +266,10 @@
       {
         "id": "u-alone",
         "kind": "step",
-        "text": "If alone, do CPR for 1 minute, then go for help.",
-        "spoken": "If alone, do CPR for 1 minute, then go for help.",
+        "text": "If alone, do CPR for 2 minutes, then go for help.",
+        "spoken": "If alone, do CPR for 2 minutes, then go for help.",
         "animation": "call-emergency",
-        "sourceRefs": [0, 3, 6, 8],
+        "sourceRefs": [8, 12],
         "next": "u-look",
         "when": "cannot-call"
       },
@@ -323,10 +331,10 @@
           "spoken": "Remove an object only if you see it."
         },
         "cue": {
-          "afterSeconds": 60,
-          "text": "If alone, do CPR for 1 minute, then go for help.",
-          "spoken": "If alone, do CPR for 1 minute, then go for help.",
-          "sourceRefs": [0, 3, 6, 8]
+          "afterSeconds": 120,
+          "text": "If alone, do CPR for 2 minutes, then go for help.",
+          "spoken": "If alone, do CPR for 2 minutes, then go for help.",
+          "sourceRefs": [8, 12]
         },
         "exits": {
           "recovered": {
