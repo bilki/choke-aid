@@ -21,6 +21,7 @@ import SaveWarning from '../storage/SaveWarning';
 import { useStore } from '../storage/store';
 import DisclaimerModal from '../DisclaimerModal';
 import { DOCS_URL } from '../modes/guide/GuideView';
+import Icon from '../ui/Icon';
 import ProfileForm from './ProfileForm';
 
 const COUNTRY_KEYS: Record<Country, TranslationKey> = {
@@ -118,63 +119,93 @@ export default function Settings({
 
   return (
     <section aria-labelledby="settings-title">
-      <h2 id="settings-title">{t('settingsTitle')}</h2>
+      <h2 id="settings-title" className="large-title">
+        {t('settingsTitle')}
+      </h2>
       <SaveWarning />
 
-      <label>
-        {t('countrySetting')}
-        <select
-          value={data.country ?? ''}
-          onChange={(e) => store.setCountry(e.target.value as Country)}
-        >
-          {COUNTRIES.map((c) => (
-            <option key={c} value={c}>
-              {COUNTRY_INFO[c].flag}{' '}
-              {translate(languageFor(c), COUNTRY_KEYS[c])}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="list">
+        <label className="list-row field">
+          <span className="field-label">{t('countrySetting')}</span>
+          <select
+            value={data.country ?? ''}
+            onChange={(e) => store.setCountry(e.target.value as Country)}
+          >
+            {COUNTRIES.map((c) => (
+              <option key={c} value={c}>
+                {COUNTRY_INFO[c].flag}{' '}
+                {translate(languageFor(c), COUNTRY_KEYS[c])}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
 
-      <h3>{t('profilesTitle')}</h3>
-      {data.profiles.length === 0 && <p>{t('noProfiles')}</p>}
-      <ul>
-        {data.profiles.map((p) => (
-          <li key={p.id}>
-            <span>
-              {p.name || t('unnamed')} {ageText(p)}
-            </span>{' '}
-            <button type="button" onClick={() => setEditing(p.id)}>
-              {t('editProfile')}
-            </button>
-            {confirming === p.id ? (
-              <>
+      <h3 className="list-header">{t('profilesTitle')}</h3>
+      {data.profiles.length === 0 && (
+        <p className="list-footer">{t('noProfiles')}</p>
+      )}
+      {data.profiles.length > 0 && (
+        <ul className="list">
+          {data.profiles.map((p) => (
+            <li key={p.id} className="list-row profile-row">
+              <span className="list-row-label">
+                {p.name || t('unnamed')}{' '}
+                <span className="secondary">{ageText(p)}</span>
+              </span>
+              <span className="row-actions">
                 <button
                   type="button"
-                  onClick={() => {
-                    store.deleteProfile(p.id);
-                    setConfirming(null);
-                  }}
+                  className="btn btn-small btn-plain"
+                  onClick={() => setEditing(p.id)}
                 >
-                  {t('confirmDelete')}
+                  {t('editProfile')}
                 </button>
-                <button type="button" onClick={() => setConfirming(null)}>
-                  {t('cancel')}
-                </button>
-              </>
-            ) : (
-              <button type="button" onClick={() => setConfirming(p.id)}>
-                {t('deleteProfile')}
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
+                {confirming === p.id ? (
+                  <>
+                    <button
+                      type="button"
+                      className="btn btn-small btn-destructive-fill"
+                      onClick={() => {
+                        store.deleteProfile(p.id);
+                        setConfirming(null);
+                      }}
+                    >
+                      {t('confirmDelete')}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-small btn-plain"
+                      onClick={() => setConfirming(null)}
+                    >
+                      {t('cancel')}
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn btn-small btn-plain btn-destructive"
+                    onClick={() => setConfirming(p.id)}
+                  >
+                    {t('deleteProfile')}
+                  </button>
+                )}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {editing === null && (
-        <button type="button" onClick={() => setEditing('new')}>
-          {t('addProfile')}
-        </button>
+        <div className="list">
+          <button
+            type="button"
+            className="list-row list-row-button"
+            onClick={() => setEditing('new')}
+          >
+            <span className="list-row-label tinted">{t('addProfile')}</span>
+          </button>
+        </div>
       )}
       {editing !== null && (editing === 'new' || editingProfile) && (
         <ProfileForm
@@ -196,20 +227,32 @@ export default function Settings({
             setEditing(null);
           }}
           secondary={
-            <button type="button" onClick={() => setEditing(null)}>
+            <button
+              type="button"
+              className="btn btn-plain"
+              onClick={() => setEditing(null)}
+            >
               {t('cancel')}
             </button>
           }
         />
       )}
 
-      <h3>{t('backupTitle')}</h3>
-      <div className="button-row">
-        <button type="button" onClick={() => downloadBackup(data)}>
-          {t('exportBackup')}
+      <h3 className="list-header">{t('backupTitle')}</h3>
+      <div className="list">
+        <button
+          type="button"
+          className="list-row list-row-button"
+          onClick={() => downloadBackup(data)}
+        >
+          <span className="list-row-label tinted">{t('exportBackup')}</span>
         </button>
-        <button type="button" onClick={() => fileRef.current?.click()}>
-          {t('importBackup')}
+        <button
+          type="button"
+          className="list-row list-row-button"
+          onClick={() => fileRef.current?.click()}
+        >
+          <span className="list-row-label tinted">{t('importBackup')}</span>
         </button>
         <input
           ref={fileRef}
@@ -228,7 +271,7 @@ export default function Settings({
           role="alertdialog"
           aria-labelledby="import-confirm-title"
           aria-describedby="import-confirm-body"
-          className="import-confirm"
+          className="card import-confirm"
         >
           <h4 id="import-confirm-title">{t('importConfirmTitle')}</h4>
           <div id="import-confirm-body">
@@ -247,59 +290,95 @@ export default function Settings({
             </p>
           </div>
           <div className="button-row">
-            <button type="button" ref={cancelImportRef} onClick={cancelImport}>
+            <button
+              type="button"
+              className="btn"
+              ref={cancelImportRef}
+              onClick={cancelImport}
+            >
               {t('cancel')}
             </button>
-            <button type="button" onClick={confirmImport}>
+            <button
+              type="button"
+              className="btn btn-destructive-fill"
+              onClick={confirmImport}
+            >
               {t('importConfirmAction')}
             </button>
           </div>
         </div>
       )}
       {message && (
-        <p role={message.kind === 'error' ? 'alert' : 'status'}>
+        <p
+          role={message.kind === 'error' ? 'alert' : 'status'}
+          className={message.kind === 'error' ? 'form-error' : 'list-footer'}
+        >
           {message.text}
         </p>
       )}
 
-      <h3>{t('updateSettingsLabel')}</h3>
-      <p>
-        {t('appVersionLabel')}: {__APP_VERSION__}
-      </p>
-      <p>
-        {t('contentVersionLabel')}:{' '}
-        {content
-          ? `${content.version} (${content.date})`
-          : t('contentVersionUnknown')}
-      </p>
-      {update.needRefresh && (
-        <button type="button" onClick={applyUpdate}>
-          {t('updateAction')}
-        </button>
-      )}
+      <h3 className="list-header">{t('updateSettingsLabel')}</h3>
+      <div className="list">
+        <p className="list-row">
+          {t('appVersionLabel')}: {__APP_VERSION__}
+        </p>
+        <p className="list-row">
+          {t('contentVersionLabel')}:{' '}
+          {content
+            ? `${content.version} (${content.date})`
+            : t('contentVersionUnknown')}
+        </p>
+        {update.needRefresh && (
+          <button
+            type="button"
+            className="list-row list-row-button"
+            onClick={applyUpdate}
+          >
+            <span className="list-row-label tinted">{t('updateAction')}</span>
+          </button>
+        )}
+      </div>
 
-      <h3>{t('aboutTitle')}</h3>
-      <p>{t('aboutReview')}</p>
-      <div className="button-row">
-        <button type="button" onClick={() => setShowAbout(true)}>
-          {t('aboutShow')}
+      <h3 className="list-header">{t('aboutTitle')}</h3>
+      <p className="list-footer list-footer-top">{t('aboutReview')}</p>
+      <div className="list">
+        <button
+          type="button"
+          className="list-row list-row-button"
+          onClick={() => setShowAbout(true)}
+        >
+          <span className="list-row-label tinted">{t('aboutShow')}</span>
         </button>
-        <a href={DOCS_URL} target="_blank" rel="noreferrer">
-          {t('guideDocsLink')}
+        <a
+          className="list-row list-row-link"
+          href={DOCS_URL}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <span>{t('guideDocsLink')}</span>
+          <Icon name="chevronRight" size={18} />
         </a>
       </div>
       {showAbout && <DisclaimerModal onAccept={() => setShowAbout(false)} />}
 
       {credits.length > 0 && (
         <>
-          <h3>{t('creditsTitle')}</h3>
-          {credits.map((c) => (
-            <p key={c}>{c}</p>
-          ))}
+          <h3 className="list-header">{t('creditsTitle')}</h3>
+          <div className="list">
+            {credits.map((c) => (
+              <p key={c} className="list-row">
+                {c}
+              </p>
+            ))}
+          </div>
         </>
       )}
 
-      <button type="button" onClick={onClose}>
+      <button
+        type="button"
+        className="btn btn-primary btn-block"
+        onClick={onClose}
+      >
         {t('closeSettings')}
       </button>
     </section>

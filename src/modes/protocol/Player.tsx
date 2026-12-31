@@ -5,6 +5,7 @@ import { getVoicePlayer } from '../../audio/voice';
 import type { ProtocolAgeGroup, ProtocolFile } from '../../data/schema';
 import type { Country } from '../../domain/countries';
 import { useT } from '../../i18n/useT';
+import Icon from '../../ui/Icon';
 import BackConfirm from './BackConfirm';
 import CprScreen from './CprScreen';
 import Frame from './Frame';
@@ -114,7 +115,9 @@ export default function Player({
             loopNode ? setBackAt(state.history) : dispatch({ type: 'back' })
           }
         >
-          <span aria-hidden="true">&larr; </span>
+          <span aria-hidden="true" className="icon-slot">
+            <Icon name="chevronLeft" size={18} />
+          </span>
           {t('back')}
         </button>
       )}

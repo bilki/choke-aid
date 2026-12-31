@@ -39,8 +39,12 @@ export default function InstallHint() {
 
   if (canInstall) {
     return (
-      <div className="install-hint">
-        <button type="button" onClick={() => void prompt()}>
+      <div className="banner install-hint">
+        <button
+          type="button"
+          className="btn btn-small"
+          onClick={() => void prompt()}
+        >
           {t('installApp')}
         </button>
       </div>
@@ -49,9 +53,13 @@ export default function InstallHint() {
 
   if (showIos) {
     return (
-      <div className="install-hint">
-        <p>{t('installIosHint')}</p>
-        <button type="button" onClick={dismiss}>
+      <div className="banner install-hint">
+        <p className="banner-text">{t('installIosHint')}</p>
+        <button
+          type="button"
+          className="btn btn-small btn-plain"
+          onClick={dismiss}
+        >
           {t('installDismiss')}
         </button>
       </div>

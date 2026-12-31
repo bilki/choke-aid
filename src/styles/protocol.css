@@ -1,71 +1,19 @@
-/* Palette and sizing. Contrast ratios are documented in docs/design/palette.md. */
-:root {
-  --font-size-base: 1.125rem;
-  --touch-min: 44px;
-  --protocol-bg: #ffffff;
-  --protocol-fg: #000000;
-  --protocol-emergency: #b00020;
-  /* Accent for borders, pulse and animations: needs 3:1 or more on the bg. */
-  --protocol-accent: #b00020;
-  --protocol-on-emergency: #ffffff;
-  --guide-bg: #fff8f1;
-  --guide-fg: #111111;
-  --guide-teal: #0f766e;
-  --guide-on-teal: #ffffff;
-  --guide-coral: #e4572e;
-  --guide-on-coral: #111111;
-  /* Step animations (src/animation). Redefine for a dark theme. */
-  --anim-accent: var(--protocol-accent);
-  color-scheme: light dark;
-}
+/*
+ * Protocol mode: the one viewport player, the start screen, the emergency bar
+ * and the hands free loops. The layout rules (container queries in rem) are
+ * documented in docs/design/layout.md and guarded by e2e/layout.spec.ts and
+ * e2e/loop.spec.ts. Visual values come from tokens.css.
+ */
 
-/* Dark theme follows the OS. The emergency bar keeps white on #b00020. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --protocol-bg: #000000;
-    --protocol-fg: #ffffff;
-    --protocol-accent: #ff8a9b;
-    --guide-bg: #1a1512;
-    --guide-fg: #f3ece5;
-    color: #f3ece5;
-    background: #000000;
-  }
-  .app .install-hint {
-    background: #2a2420;
-  }
-}
-
-body {
-  font-size: var(--font-size-base);
-  line-height: 1.4;
-}
-
-body.mode-protocol {
-  --touch-min: 64px;
-  --font-size-base: 1.375rem;
-  background: var(--protocol-bg);
-  color: var(--protocol-fg);
-}
-
-body.mode-guide {
-  background: var(--guide-bg);
-  color: var(--guide-fg);
-}
-
-button,
-select,
-input,
-.big-button {
+/* Every protocol button is at least --touch-min (64px) tall. Zero
+   specificity, so any rule below can set its own minimum. */
+:where(.protocol) button {
   min-height: var(--touch-min);
-  font-size: inherit;
 }
 
-.big-buttons {
-  display: grid;
-  gap: 0.75rem;
-  margin: 1rem 0;
-}
-
+/* Answer and action buttons. Touch targets stay large: 64px minimum in
+   protocol mode, 72px for answers, Next, start and exit buttons. Default =
+   neutral fill, primary = filled, start = tinted, secondary = plain text. */
 .big-button {
   display: flex;
   flex-direction: column;
@@ -74,14 +22,22 @@ input,
   gap: 0.25rem;
   min-height: max(var(--touch-min), 4.5rem);
   padding: 0.75rem 1rem;
-  border: 3px solid currentColor;
-  border-radius: 0.75rem;
-  background: transparent;
-  color: inherit;
-  font-weight: 700;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: var(--fill);
+  color: var(--label-on-fill);
+  font-weight: 600;
   text-align: center;
   text-decoration: none;
-  cursor: pointer;
+  transition:
+    background-color var(--press-time) var(--ease),
+    transform var(--press-time) var(--ease),
+    filter var(--press-time) var(--ease);
+}
+
+.big-button:active {
+  background: var(--fill-pressed);
+  transform: scale(0.985);
 }
 
 .big-button[aria-pressed],
@@ -92,46 +48,101 @@ input,
   gap: 0.4rem;
 }
 
+/* Pressed toggle: filled, and a check mark so colour is not the only cue. */
 .big-button[aria-pressed='true'] {
-  background: var(--protocol-fg);
-  color: var(--protocol-bg);
+  background: var(--tint-fill);
+  color: var(--on-tint-fill);
 }
 
-/* A check mark so the pressed state is not carried by colour alone. */
 .big-button[aria-pressed='true']::before {
   content: '\2713';
+}
+
+.big-button-primary {
+  background: var(--tint-fill);
+  color: var(--on-tint-fill);
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.big-button-primary:active {
+  background: var(--tint-fill);
+  filter: brightness(0.88);
+}
+
+/* Second and later answers are neutral, so the first one reads as the lead. */
+.player-actions .big-button-primary:not(:first-child) {
+  background: var(--fill);
+  color: var(--label-on-fill);
+}
+
+.player-actions .big-button-primary:not(:first-child):active {
+  background: var(--fill-pressed);
+  filter: none;
+}
+
+.big-button-start {
+  background: var(--tint-soft);
+  color: var(--tint);
+}
+
+.big-button-start:active {
+  background: var(--tint-soft-pressed);
+}
+
+.big-button-secondary {
+  background: transparent;
+  color: var(--tint);
+  font-weight: 600;
+}
+
+.big-button-secondary:active {
+  background: var(--fill-pressed);
+}
+
+.start-yesno {
+  overflow: hidden;
+  border-radius: var(--radius-button);
+  background: var(--fill);
+}
+
+/* Phone question as a segmented control: the chosen half is filled and has
+   a check mark. */
+.app .start-yesno .big-button {
+  border-radius: 0;
+  background: transparent;
+  color: var(--label);
+}
+
+.app .start-yesno .big-button + .big-button {
+  box-shadow: inset 1px 0 0 var(--separator);
+}
+
+.app .start-yesno .big-button[aria-pressed='true'] {
+  background: var(--tint-fill);
+  color: var(--on-tint-fill);
+}
+
+.start-home a {
+  color: var(--tint);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.icon-slot {
+  display: inline-flex;
 }
 
 .big-button:focus-visible,
 .restart-button:focus-visible,
 .emergency-call:focus-visible,
 .step-text:focus-visible {
-  outline: 4px solid var(--protocol-accent);
+  outline: 4px solid var(--tint);
   outline-offset: 3px;
 }
 
-html {
-  /* Keeps focused or scrolled-to controls clear of the sticky bars. */
-  scroll-padding-top: 5rem;
-  scroll-padding-bottom: 1rem;
-}
-
-.big-button-protocol {
-  background: var(--protocol-emergency);
-  border-color: var(--protocol-emergency);
-  color: var(--protocol-on-emergency);
-  min-height: 7rem;
-  font-size: 1.5rem;
-}
-
-.big-button-guide {
-  background: var(--guide-teal);
-  border-color: var(--guide-teal);
-  color: var(--guide-on-teal);
-  min-height: 7rem;
-  font-size: 1.5rem;
-}
-
+/* The emergency bar: solid red, white text (7.33:1 in both schemes), and a
+   white pill call button. */
 .emergency-bar {
   position: sticky;
   top: 0;
@@ -140,11 +151,10 @@ html {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  min-height: 56px;
-  padding: 0.25rem 0.75rem;
-  box-sizing: border-box;
-  background: var(--protocol-emergency);
-  color: var(--protocol-on-emergency);
+  min-height: calc(56px + env(safe-area-inset-top));
+  padding: calc(0.25rem + env(safe-area-inset-top)) 0.75rem 0.25rem 1rem;
+  background: var(--emergency);
+  color: var(--on-emergency);
   font-size: 1rem;
   font-weight: 700;
 }
@@ -157,66 +167,39 @@ html {
   min-width: 0;
   align-items: center;
   justify-content: center;
+  gap: 0.5rem;
   min-height: 48px;
   padding: 0 1.25rem;
   text-align: center;
-  border-radius: 0.5rem;
-  background: var(--protocol-on-emergency);
-  color: var(--protocol-emergency);
+  border-radius: 999px;
+  background: var(--on-emergency);
+  color: var(--emergency);
   font-size: 1.125rem;
   font-weight: 800;
   text-decoration: none;
+  transition: filter var(--press-time) var(--ease);
+}
+
+.emergency-call:active {
+  filter: brightness(0.9);
+}
+
+.emergency-call span {
+  min-width: 0;
 }
 
 .step-text {
   font-size: 1.5rem;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .step-note {
+  color: var(--label-secondary);
   font-size: 1.125rem;
 }
 
-.big-button-secondary {
-  font-weight: 500;
-}
-
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
-  background: rgb(0 0 0 / 0.7);
-}
-
-.modal {
-  max-width: 32rem;
-  padding: 1.5rem;
-  border-radius: 0.75rem;
-  background: #ffffff;
-  color: #000000;
-}
-
-/* Protocol: one viewport, no document scroll ------------------------- */
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-body.mode-protocol .app {
-  max-width: 64rem;
-}
+/* Layout ------------------------------------------------------------- */
 
 /* The protocol route is a fixed column as tall as the screen. Only the
    animation shrinks first. If text and buttons still do not fit (huge OS font
@@ -225,8 +208,11 @@ body.mode-protocol .app-protocol {
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  padding: 0;
+  height: 100dvh;
+  /* The insets live here, not on the body. The emergency bar adds the top one
+     itself, so its red reaches under the status bar. */
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
   overflow: hidden;
 }
 
@@ -306,8 +292,9 @@ body.mode-protocol .app-protocol {
 .player-controls {
   display: grid;
   flex: none;
+  /* Answers sit at the bottom, where the thumb is. */
+  margin-top: auto;
   gap: 0.5rem;
-  padding-bottom: env(safe-area-inset-bottom);
 }
 
 .player-actions {
@@ -319,14 +306,6 @@ body.mode-protocol .app-protocol {
 .app .big-button-primary,
 .app .big-button-start {
   min-height: 72px;
-}
-
-.big-button-primary {
-  background: var(--protocol-fg);
-  border-color: var(--protocol-fg);
-  color: var(--protocol-bg);
-  font-size: 1.25rem;
-  line-height: 1.2;
 }
 
 .player-actions .big-button,
@@ -353,12 +332,27 @@ body.mode-protocol .app-protocol {
 .app .restart-button {
   min-height: 48px;
   padding: 0.25rem 0.75rem;
-  border: 2px dashed currentColor;
-  border-radius: 0.5rem;
+  border: 0;
+  border-radius: var(--radius-button);
   background: transparent;
-  color: inherit;
+  color: var(--label-secondary);
   font-size: 1rem;
-  cursor: pointer;
+  font-weight: 600;
+}
+
+.app .restart-button:active {
+  background: var(--fill-pressed);
+}
+
+/* The final confirm of Start over is the one red fill. */
+.app .restart-confirm .restart-button:nth-of-type(1) {
+  background: var(--tint-fill);
+  color: var(--on-tint-fill);
+}
+
+.app .restart-confirm .restart-button:nth-of-type(1):active {
+  background: var(--tint-fill);
+  filter: brightness(0.88);
 }
 
 .restart-confirm {
@@ -427,7 +421,7 @@ body.mode-protocol .app-protocol {
 .start-yesno {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
+  gap: 0;
 }
 
 .app .start-yesno .big-button {
@@ -500,7 +494,7 @@ body.mode-protocol .app-protocol {
   box-sizing: border-box;
   align-self: stretch;
   justify-self: stretch;
-  border: 5px solid var(--protocol-accent);
+  border: 5px solid var(--tint);
   border-radius: 999px;
 }
 
@@ -539,19 +533,27 @@ body.mode-protocol .app-protocol {
   min-height: 44px;
   place-items: center;
   padding: 0;
-  border: 2px solid var(--protocol-fg);
+  border: 0;
   border-radius: 50%;
-  background: var(--protocol-bg);
-  color: var(--protocol-fg);
-  cursor: pointer;
+  background: color-mix(in srgb, var(--label) 9%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--label);
+  transition: background-color var(--press-time) var(--ease);
 }
 
+.app .mute-toggle:active {
+  background: color-mix(in srgb, var(--label) 18%, transparent);
+}
+
+/* Muted: the cross in the icon says it, the tint backs it up. */
 .app .mute-toggle[aria-pressed='true'] {
-  border-style: dashed;
+  background: var(--tint-soft);
+  color: var(--tint);
 }
 
 .app .mute-toggle:focus-visible {
-  outline: 4px solid var(--protocol-accent);
+  outline: 4px solid var(--tint);
   outline-offset: 2px;
 }
 
@@ -574,12 +576,6 @@ body.mode-protocol .app-protocol {
   min-height: 72px;
 }
 
-.app .player .exit-other {
-  border: 4px solid var(--protocol-fg);
-  background: var(--protocol-bg);
-  color: var(--protocol-fg);
-}
-
 .app .player .exit-button {
   padding: 0.25rem 0.5rem;
   font-size: 1.25rem;
@@ -595,6 +591,26 @@ body.mode-protocol .app-protocol {
   to {
     transform: scale(1);
     opacity: 0.6;
+  }
+}
+
+/* Roomy tier: a tall portrait screen (390x844 at 100% is 52rem) gets more
+   air. A 640px phone at 130% is 31rem and never lands here. */
+@container proto (min-height: 44rem) and (orientation: portrait) {
+  .player,
+  .start-screen {
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-4) var(--space-3);
+  }
+  .player-controls,
+  .player-actions {
+    gap: var(--space-3);
+  }
+  .player .step-text {
+    margin: var(--space-2) 0;
+  }
+  .player .step-note {
+    margin: var(--space-2) 0;
   }
 }
 
@@ -962,15 +978,5 @@ body.mode-protocol .app-protocol {
 @container proto (max-height: 14.5rem) and (orientation: landscape) {
   .player-media {
     display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-    scroll-behavior: auto !important;
   }
 }

@@ -20,12 +20,16 @@ export default function UpdateToast() {
   );
   if (!toastVisible) return null;
   return (
-    <div className="update-toast" role="status">
-      <span>{t('updateAvailable')}</span>
-      <button type="button" onClick={applyUpdate}>
+    <div className="banner update-toast" role="status">
+      <span className="banner-text">{t('updateAvailable')}</span>
+      <button type="button" className="btn btn-small" onClick={applyUpdate}>
         {t('updateAction')}
       </button>
-      <button type="button" onClick={dismissUpdate}>
+      <button
+        type="button"
+        className="btn btn-small btn-plain"
+        onClick={dismissUpdate}
+      >
         {t('updateDismiss')}
       </button>
     </div>

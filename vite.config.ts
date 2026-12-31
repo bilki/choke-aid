@@ -16,6 +16,8 @@ export default defineConfig({
       includeAssets: ['icons/apple-touch-icon.png', 'icons/icon.svg'],
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,json,mp3,woff2}'],
+        // iOS fetches launch images itself, they never need the cache.
+        globIgnores: ['splash/**'],
         navigateFallback: `${base}index.html`,
         cleanupOutdatedCaches: true,
       },
@@ -27,8 +29,8 @@ export default defineConfig({
         start_url: base,
         scope: base,
         display: 'standalone',
-        theme_color: '#b91c1c',
-        background_color: '#ffffff',
+        theme_color: '#b00020',
+        background_color: '#f2f2f7',
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },

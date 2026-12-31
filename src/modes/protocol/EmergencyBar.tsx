@@ -4,6 +4,7 @@ import {
   type Country,
 } from '../../domain/countries';
 import { useT } from '../../i18n/useT';
+import Icon from '../../ui/Icon';
 
 /** Sticky bar on every protocol screen. Always shows the number and a tel: link. */
 export default function EmergencyBar({
@@ -31,7 +32,8 @@ export default function EmergencyBar({
         href={emergencyTelLink(country)}
         onClick={onCall}
       >
-        {t('callEmergency', { n })}
+        <Icon name="phone" size={22} />
+        <span>{t('callEmergency', { n })}</span>
       </a>
     </div>
   );

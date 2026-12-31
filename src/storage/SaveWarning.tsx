@@ -11,9 +11,16 @@ export default function SaveWarning() {
   const { saveError, saveErrorDismissed, dismissSaveError } = useStore();
   if (!saveError || saveErrorDismissed) return null;
   return (
-    <div className="update-toast save-warning" role="status">
-      <span>{t('saveErrorMessage')}</span>
-      <button type="button" onClick={dismissSaveError}>
+    <div
+      className="banner banner-warning update-toast save-warning"
+      role="status"
+    >
+      <span className="banner-text">{t('saveErrorMessage')}</span>
+      <button
+        type="button"
+        className="btn btn-small btn-plain"
+        onClick={dismissSaveError}
+      >
         {t('saveErrorDismiss')}
       </button>
     </div>
