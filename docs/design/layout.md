@@ -47,7 +47,7 @@ Portrait: at most 30dvh and the first thing to give up space. Landscape: at most
 
 ### Wide font
 
-Spanish strings are longer than English ones, and CI runners (ubuntu) have wider fonts than a developer machine. Both specs therefore force `font-family: 'DejaVu Sans', Verdana, sans-serif` (`WIDE_FONT_CSS` in `e2e/layoutKit.ts`) on every run, through an injected stylesheet next to the font scale. DejaVu Sans is one of the widest common fonts and is installed on the ubuntu runners (`fonts-dejavu-core`). Where it is not installed the fallback applies and the check is weaker. To check that locally, `fc-match "DejaVu Sans"` must print DejaVu Sans, otherwise install the font or point `FONTCONFIG_FILE` at a fontconfig file that lists a directory with it. Set `WIDE_FONT=0` to keep the default font.
+Spanish strings are longer than English ones, and CI runners (ubuntu) have wider fonts than a developer machine. Both specs therefore force `font-family: 'DejaVu Sans', Verdana, sans-serif` (`WIDE_FONT_CSS` in `e2e/layoutKit.ts`) on every run, through an injected stylesheet next to the font scale. DejaVu Sans is one of the widest common fonts and is not installed by CI now that e2e is disabled there (on ubuntu, package `fonts-dejavu-core`). Where it is not installed the fallback applies and the check is weaker. To check that locally, `fc-match "DejaVu Sans"` must print DejaVu Sans, otherwise install the font or point `FONTCONFIG_FILE` at a fontconfig file that lists a directory with it. Set `WIDE_FONT=0` to keep the default font.
 
 ## Not covered
 

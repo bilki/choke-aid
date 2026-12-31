@@ -13,8 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Same gates as pull requests: lint, typecheck, unit tests, build, size
-  # budget and e2e.
+  # Lint, typecheck, unit tests, build and size budget (no e2e).
   check:
     uses: ./.github/workflows/ci.yml
 

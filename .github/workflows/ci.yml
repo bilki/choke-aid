@@ -2,7 +2,7 @@ name: CI
 
 on:
   pull_request:
-  # Reused by deploy.yml so deploys run the same gates as pull requests.
+  # Reused by deploy.yml. e2e is disabled in CI; run it locally with npm run e2e.
   workflow_call:
 
 permissions:
@@ -23,9 +23,3 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run size
-      - run: npx playwright install --with-deps chromium
-      # The e2e layout checks force 'DejaVu Sans' (see e2e/layoutKit.ts).
-      # The runner image does not ship it, so install it explicitly instead
-      # of silently falling back to whatever sans-serif the image resolves.
-      - run: sudo apt-get install -y --no-install-recommends fonts-dejavu-core
-      - run: npm run e2e

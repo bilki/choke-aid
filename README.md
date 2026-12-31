@@ -51,7 +51,7 @@ The service worker precaches the whole app, voice included (3396.4 KiB, most of 
 
 ## Deployment
 
-Deployed to GitHub Pages by `.github/workflows/deploy.yml` on push to `main`. In the repository settings, set Pages source to **GitHub Actions**. Pull requests run `.github/workflows/ci.yml`.
+Deployed to GitHub Pages by `.github/workflows/deploy.yml` on push to `main`. In the repository settings, set Pages source to **GitHub Actions**. Pull requests run `.github/workflows/ci.yml`, and deploys call the same workflow first. Both run lint, typecheck, unit tests, build and the size budget. e2e is disabled in CI and can still be run locally with `npm run e2e`.
 
 This repository uses the SHA-256 git object format, so the workflows require `actions/checkout` v6 or newer (CI uses v7). Older versions fail with "couldn't find remote ref".
 
