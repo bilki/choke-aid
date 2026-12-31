@@ -36,7 +36,7 @@ Decision (US, FEAT-003 part A): the provisional bands from Phase 1 are kept. Rea
 - ERC defines "child" as 1 to 12 and "adolescent" as 13 to 18, and MedlinePlus uses the onset of puberty. These cutoffs are not used because the choking technique for a child and for an adult is the same (5 back blows, 5 abdominal thrusts), and CPR differs only in the number of hands and the depth, where the older flow uses the adult depth.
 - The open question for 8 to 12 year olds (ERC still treats them as children, with 5 initial breaths) is recorded in [research/decisions-us.md](research/decisions-us.md).
 
-The thresholds live in one place, `AGE_BAND_THRESHOLDS_MONTHS` in `src/domain/age.ts`. A country can override them in `COUNTRY_AGE_BAND_THRESHOLDS_MONTHS` in the same file. No country overrides exist yet. UK (FEAT-003 part B): no UK source demands different thresholds, so the shared bands are used, see [research/decisions-uk.md](research/decisions-uk.md). ES is recorded when its files are written.
+The thresholds live in one place, `AGE_BAND_THRESHOLDS_MONTHS` in `src/domain/age.ts`. A country can override them in `COUNTRY_AGE_BAND_THRESHOLDS_MONTHS` in the same file. No country overrides exist yet. UK (FEAT-003 part B): no UK source demands different thresholds, so the shared bands are used, see [research/decisions-uk.md](research/decisions-uk.md). ES (FEAT-003 part C): no Spanish source gives an upper age for "niño" or demands different thresholds, so the shared bands are used, see [research/decisions-es.md](research/decisions-es.md).
 
 ## Review process
 
