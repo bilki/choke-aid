@@ -4,7 +4,7 @@
 
 - Country: UK (en)
 - Age band: older (96 to under 216 months)
-- Content version: 0.1.0 (2026-12-31)
+- Content version: 0.2.0 (2026-12-31)
 - Review status: pending-clinician-review
 
 ```mermaid
@@ -56,9 +56,11 @@ flowchart TD
   n_u_check -->|"No, keep going"| n_u_cpr
   n_u_check -->|"Yes"| n_recovered
   n_u_check -->|"Help has arrived"| n_emergency_services
+  classDef auto stroke-dasharray: 5 5
+  class n_u_age auto
 ```
 
-Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = end.
+Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = end. Dashed diamond = answered automatically from a stored profile age, asked when no profile is used.
 
 ## Node sources
 

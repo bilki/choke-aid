@@ -42,6 +42,26 @@ function edgeLines(node) {
   return [`  ${from} --> ${mermaidId(node.next)}`];
 }
 
+/** Decisions the app answers itself from a stored profile's age (dashed). */
+function autoNodes(nodes) {
+  return nodes.filter((n) => n.kind === 'decision' && n.autoAnswer);
+}
+
+function autoLines(nodes) {
+  const auto = autoNodes(nodes);
+  if (auto.length === 0) return [];
+  return [
+    '  classDef auto stroke-dasharray: 5 5',
+    ...auto.map((n) => `  class ${mermaidId(n.id)} auto`),
+  ];
+}
+
+function autoLegend(nodes) {
+  return autoNodes(nodes).length
+    ? ' Dashed diamond = answered automatically from a stored profile age, asked when no profile is used.'
+    : '';
+}
+
 /** Markdown for one protocol file. */
 export function renderFlow(file) {
   const { nodes, entry } = file.graph;
@@ -60,9 +80,10 @@ export function renderFlow(file) {
     `  start((Start)) --> ${mermaidId(entry)}`,
     ...nodes.map(nodeLine),
     ...nodes.flatMap(edgeLines),
+    ...autoLines(nodes),
     '```',
     '',
-    'Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = end.',
+    `Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = end.${autoLegend(nodes)}`,
     '',
     '## Node sources',
     '',

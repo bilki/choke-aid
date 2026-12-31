@@ -61,9 +61,11 @@ flowchart TD
   n_u_check -->|"No, sigue"| n_u_cpr
   n_u_check -->|"Sí"| n_recovered
   n_u_check -->|"Ha llegado la ayuda"| n_emergency_services
+  classDef auto stroke-dasharray: 5 5
+  class n_u_age auto
 ```
 
-Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = end.
+Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = end. Dashed diamond = answered automatically from a stored profile age, asked when no profile is used.
 
 ## Node sources
 

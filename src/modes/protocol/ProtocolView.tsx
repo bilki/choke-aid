@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { isPendingReview, loadProtocol } from '../../data/loader';
 import {
   PROTOCOL_AGE_GROUPS,
+  autoAnswerTarget,
   type ProtocolAgeGroup,
   type ProtocolFile,
 } from '../../data/schema';
@@ -10,7 +11,7 @@ import type { TranslationKey } from '../../i18n/dictionary';
 import { useT } from '../../i18n/useT';
 import { dismissUpdate } from '../../pwa/updates';
 import { useStore } from '../../storage/store';
-import { ageGroupForProfile } from './ageGroup';
+import { ageGroupForProfile, ageMonthsForProfile } from './ageGroup';
 import EmergencyBar from './EmergencyBar';
 
 const GROUP_KEYS: Record<ProtocolAgeGroup, TranslationKey> = {
@@ -19,18 +20,39 @@ const GROUP_KEYS: Record<ProtocolAgeGroup, TranslationKey> = {
   older: 'groupOlder',
 };
 
-function Flow({ file }: { file: ProtocolFile }) {
+function Flow({
+  file,
+  ageMonths,
+}: {
+  file: ProtocolFile;
+  /** Age of the active profile, or null when none (anonymous age group). */
+  ageMonths: number | null;
+}) {
   const t = useT();
   const nodes = useMemo(
     () => new Map(file.graph.nodes.map((n) => [n.id, n])),
     [file],
   );
-  const [history, setHistory] = useState<string[]>([file.graph.entry]);
+  // Skips decisions that the profile's age already answers. Skipped nodes are
+  // never put in the history, so Back skips them too.
+  const resolve = (id: string): string => {
+    let current = id;
+    for (let i = 0; i < nodes.size; i++) {
+      const node = nodes.get(current);
+      const target = node ? autoAnswerTarget(node, ageMonths) : null;
+      if (target === null) break;
+      current = target;
+    }
+    return current;
+  };
+  const [history, setHistory] = useState<string[]>(() => [
+    resolve(file.graph.entry),
+  ]);
   const nodeId = history[history.length - 1];
   const node = nodes.get(nodeId);
   if (!node) return null;
 
-  const go = (next: string) => setHistory((h) => [...h, next]);
+  const go = (next: string) => setHistory((h) => [...h, resolve(next)]);
 
   return (
     <section aria-labelledby="protocol-step" className="protocol-step">
@@ -73,7 +95,7 @@ function Flow({ file }: { file: ProtocolFile }) {
           <button
             type="button"
             className="big-button big-button-secondary"
-            onClick={() => setHistory([file.graph.entry])}
+            onClick={() => setHistory([resolve(file.graph.entry)])}
           >
             {t('startOver')}
           </button>
@@ -106,6 +128,9 @@ export default function ProtocolView({
     [profile, entryTime, country],
   );
   const group = override ?? profileGroup;
+  // Only a stored profile gives an age. The anonymous age group buttons do not.
+  const ageMonths =
+    !override && profile ? ageMonthsForProfile(profile, entryTime) : null;
   const lookup = group ? loadProtocol(country, group) : null;
 
   const who = group
@@ -174,7 +199,11 @@ export default function ProtocolView({
       </div>
       {!group && <p className="step-text">{t('chooseGroup')}</p>}
       {lookup?.status === 'ok' && (
-        <Flow key={`${country}-${group}`} file={lookup.file} />
+        <Flow
+          key={`${country}-${group}-${ageMonths}`}
+          file={lookup.file}
+          ageMonths={ageMonths}
+        />
       )}
       {lookup?.status === 'unavailable' && (
         <section className="fallback">

@@ -162,6 +162,112 @@ describe('protocol mode', () => {
   });
 });
 
+/** A profile that is exactly `months` old this month. */
+const profileMonths = (id: string, name: string, months: number) => {
+  const idx = now.getFullYear() * 12 + now.getMonth() - months;
+  return {
+    id,
+    name,
+    birthYear: Math.floor(idx / 12),
+    birthMonth: (idx % 12) + 1,
+    createdAt: '2024-01-01T00:00:00.000Z',
+  };
+};
+
+describe('child or adult question on the older flows', () => {
+  beforeEach(() => localStorage.clear());
+
+  const CASES = [
+    {
+      country: 'UK' as const,
+      call: /^No, cannot breathe/,
+      limp: /limp or not responding/,
+      next: 'Next',
+      back: 'Back',
+      question: /child or teenager, not yet an adult/,
+      breaths: /give 5 breaths/,
+      cpr: /Push 30 times/,
+    },
+    {
+      country: 'ES' as const,
+      call: /^No, no puede/,
+      limp: /flácida o no responde/,
+      next: 'Siguiente',
+      back: 'Atrás',
+      question: /un niño o un adolescente, todavía no un adulto/,
+      breaths: /Da 5 insuflaciones/,
+      cpr: /Haz 30 compresiones/,
+    },
+  ];
+
+  async function toUnconscious(
+    user: ReturnType<typeof userEvent.setup>,
+    c: (typeof CASES)[number],
+  ) {
+    await user.click(screen.getByRole('button', { name: c.call }));
+    await user.click(screen.getByRole('button', { name: c.next }));
+    await user.click(screen.getByRole('button', { name: c.next }));
+    await user.click(screen.getByRole('button', { name: c.limp }));
+    await user.click(screen.getByRole('button', { name: c.next })); // lay
+    await user.click(screen.getByRole('button', { name: c.next })); // call
+    await user.click(screen.getByRole('button', { name: c.next })); // look
+  }
+
+  it.each(CASES)(
+    '$country: a stored profile at 215 months skips the question and gives 5 breaths',
+    async (c) => {
+      seed(c.country, [profileMonths('a', 'Teen', 215)]);
+      const user = await openProtocol();
+      await toUnconscious(user, c);
+      expect(screen.queryByText(c.question)).not.toBeInTheDocument();
+      expect(screen.getByText(c.breaths)).toBeInTheDocument();
+    },
+  );
+
+  it.each(CASES)(
+    '$country: a stored profile at 216 months skips the question and starts compressions',
+    async (c) => {
+      seed(c.country, [profileMonths('a', 'Adult', 216)]);
+      const user = await openProtocol();
+      await toUnconscious(user, c);
+      expect(screen.queryByText(c.question)).not.toBeInTheDocument();
+      expect(screen.getByText(c.cpr)).toBeInTheDocument();
+      // Back goes to the previous visible step, not to the skipped question.
+      await user.click(screen.getByRole('button', { name: c.back }));
+      expect(screen.queryByText(c.question)).not.toBeInTheDocument();
+    },
+  );
+
+  it.each(CASES)(
+    '$country: the anonymous age group button still asks',
+    async (c) => {
+      seed(c.country);
+      const user = await openProtocol();
+      await user.click(screen.getByRole('button', { name: /(8\+)/ }));
+      await toUnconscious(user, c);
+      expect(screen.getByText(c.question)).toBeInTheDocument();
+    },
+  );
+
+  it.each(CASES)(
+    '$country: choosing the older group over a profile asks the question',
+    async (c) => {
+      seed(c.country, [profileMonths('a', 'Teen', 215)]);
+      const user = await openProtocol();
+      await user.click(screen.getByRole('button', { name: /(8\+)/ }));
+      await toUnconscious(user, c);
+      expect(screen.getByText(c.question)).toBeInTheDocument();
+    },
+  );
+
+  it('US older flow has no such question', async () => {
+    seed('US', [profileMonths('a', 'Teen', 215)]);
+    const user = await openProtocol();
+    await user.click(screen.getByRole('button', { name: /^No, cannot/ }));
+    expect(document.body).not.toHaveTextContent(/not yet an adult/);
+  });
+});
+
 describe('guide mode', () => {
   it('shows the pending review banner and disclaimers', async () => {
     seed('US');

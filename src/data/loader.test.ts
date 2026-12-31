@@ -8,6 +8,7 @@ import {
 import {
   PROTOCOL_AGE_GROUPS,
   ProtocolFileSchema,
+  autoAnswerTarget,
   findDeadEnds,
   findNodesWithoutExit,
   findUnreachable,
@@ -286,6 +287,108 @@ describe('schema rejects bad files', () => {
       outcome: 'recovered',
     });
     expect(findUnreachable(f.graph)).toEqual(['orphan']);
+  });
+});
+
+describe('decision auto answers', () => {
+  const rejects = (f: unknown) =>
+    expect(ProtocolFileSchema.safeParse(f).success).toBe(false);
+  const older = (country: Country): ProtocolFile => {
+    const r = loadProtocol(country, 'older');
+    if (r.status !== 'ok') throw new Error('older fixture missing');
+    return clone(r.file);
+  };
+
+  it('only the UK and ES older child or adult question has one', () => {
+    const withAuto = files.flatMap((f) =>
+      f.graph.nodes.flatMap((n) =>
+        n.kind === 'decision' && n.autoAnswer
+          ? [`${f.country}-${f.ageBand}:${n.id}`]
+          : [],
+      ),
+    );
+    expect(withAuto.sort()).toEqual(['ES-older:u-age', 'UK-older:u-age']);
+  });
+
+  it.each(['UK', 'ES'] as const)(
+    '%s older auto answer follows the 18 year threshold in the data',
+    (country) => {
+      const f = older(country);
+      const node = f.graph.nodes.find((n) => n.id === 'u-age');
+      if (node?.kind !== 'decision') throw new Error('u-age missing');
+      expect(node.autoAnswer?.ageMonthsBelow).toBe(18 * 12);
+      expect(autoAnswerTarget(node, 215)).toBe('u-breaths5');
+      expect(autoAnswerTarget(node, 216)).toBe('u-cpr');
+      expect(autoAnswerTarget(node, 96)).toBe('u-breaths5');
+      expect(autoAnswerTarget(node, 600)).toBe('u-cpr');
+      expect(autoAnswerTarget(node, null)).toBeNull();
+    },
+  );
+
+  it('returns null for nodes without an auto answer', () => {
+    const f = usInfant();
+    for (const n of f.graph.nodes) expect(autoAnswerTarget(n, 100)).toBeNull();
+  });
+
+  it('rejects an auto answer pointing outside the options or at one target', () => {
+    const outside = older('UK');
+    const n1 = outside.graph.nodes.find((n) => n.id === 'u-age');
+    if (n1?.kind === 'decision' && n1.autoAnswer)
+      n1.autoAnswer.below = 'recovered';
+    rejects(outside);
+    const same = older('UK');
+    const n2 = same.graph.nodes.find((n) => n.id === 'u-age');
+    if (n2?.kind === 'decision' && n2.autoAnswer)
+      n2.autoAnswer.atOrAbove = n2.autoAnswer.below;
+    rejects(same);
+    const bad = older('UK');
+    const n3 = bad.graph.nodes.find((n) => n.id === 'u-age');
+    if (n3?.kind === 'decision' && n3.autoAnswer)
+      n3.autoAnswer.ageMonthsBelow = 0;
+    rejects(bad);
+  });
+
+  it('stays valid with graph integrity checks', () => {
+    for (const c of ['UK', 'ES'] as const) {
+      const f = older(c);
+      expect(ProtocolFileSchema.safeParse(f).success).toBe(true);
+      expect(findUnreachable(f.graph)).toEqual([]);
+      expect(findNodesWithoutExit(f.graph)).toEqual([]);
+    }
+  });
+});
+
+describe('Spanish content decisions', () => {
+  const es = (band: 'infant' | 'child' | 'older') => {
+    const r = loadProtocol('ES', band);
+    if (r.status !== 'ok') throw new Error('ES fixture missing');
+    return r.file;
+  };
+
+  it('never mentions 061', () => {
+    for (const b of ['infant', 'child', 'older'] as const) {
+      expect(JSON.stringify(es(b).graph)).not.toContain('061');
+    }
+  });
+
+  it('gives a centimetre figure next to one third for infants and children', () => {
+    const depth = (b: 'infant' | 'child') => {
+      const n = es(b).graph.nodes.find((x) => x.id === 'u-cpr');
+      return n?.kind === 'cpr' ? n : null;
+    };
+    expect(depth('infant')?.depth).toMatch(/un tercio.*4 cm/);
+    expect(depth('infant')?.text).toMatch(/4 cm/);
+    expect(depth('child')?.depth).toMatch(/un tercio.*5 cm/);
+    expect(depth('child')?.text).toMatch(/5 cm/);
+  });
+
+  it('uses the tú form in every Spanish node text', () => {
+    for (const b of ['infant', 'child', 'older'] as const) {
+      const all = es(b)
+        .graph.nodes.flatMap((n) => [n.text, n.note ?? ''])
+        .join(' ');
+      expect(all).not.toMatch(/\busted(es)?\b/i);
+    }
   });
 });
 

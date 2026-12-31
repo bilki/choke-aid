@@ -3,7 +3,7 @@
   "country": "UK",
   "language": "en",
   "ageBand": "older",
-  "contentVersion": "0.1.0",
+  "contentVersion": "0.2.0",
   "contentDate": "2026-12-31",
   "reviewStatus": "pending-clinician-review",
   "ageCoverage": {
@@ -278,6 +278,11 @@
             "next": "u-cpr"
           }
         ],
+        "autoAnswer": {
+          "ageMonthsBelow": 216,
+          "below": "u-breaths5",
+          "atOrAbove": "u-cpr"
+        },
         "note": "If you are not sure, treat the person as an adult."
       },
       {

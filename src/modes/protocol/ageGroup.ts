@@ -23,3 +23,15 @@ export function ageGroupForProfile(
   const band = ageBandFor(ageInMonths(birth, now), thresholdsFor(country));
   return band === 'adult' ? 'older' : band;
 }
+
+/**
+ * Whole months of age for a profile at `now`, or null when the stored birth
+ * date is not valid at `now`. Used to auto answer age questions in a flow.
+ */
+export function ageMonthsForProfile(
+  profile: Profile,
+  now: Date,
+): number | null {
+  const birth = { year: profile.birthYear, month: profile.birthMonth };
+  return isValidBirth(birth, now) ? ageInMonths(birth, now) : null;
+}

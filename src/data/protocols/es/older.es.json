@@ -291,6 +291,11 @@
             "next": "u-cpr"
           }
         ],
+        "autoAnswer": {
+          "ageMonthsBelow": 216,
+          "below": "u-breaths5",
+          "atOrAbove": "u-cpr"
+        },
         "note": "Si dudas, trátalo como un adulto."
       },
       {

@@ -48,10 +48,28 @@ export const StepNodeSchema = z.object({
   next: z.string().min(1),
 });
 
+/**
+ * Lets the Protocol screen answer a decision from a stored profile's age, so
+ * the user is not asked something the app already knows. Both targets must be
+ * the `next` of one of the node's options. Without a profile (anonymous age
+ * group buttons) the question is asked as usual.
+ */
+export const AutoAnswerSchema = z.object({
+  /** Exclusive upper bound in whole months of age. */
+  ageMonthsBelow: z.number().int().positive(),
+  /** Option target taken when the age is below `ageMonthsBelow`. */
+  below: z.string().min(1),
+  /** Option target taken when the age is `ageMonthsBelow` or more. */
+  atOrAbove: z.string().min(1),
+});
+
+export type AutoAnswer = z.infer<typeof AutoAnswerSchema>;
+
 export const DecisionNodeSchema = z.object({
   ...nodeBase,
   kind: z.literal('decision'),
   options: z.array(OptionSchema).min(2),
+  autoAnswer: AutoAnswerSchema.optional(),
 });
 
 export const CprNodeSchema = z.object({
@@ -104,6 +122,21 @@ export function nodeSuccessors(node: ProtocolNode): string[] {
 
 function byId(graph: ProtocolGraph): Map<string, ProtocolNode> {
   return new Map(graph.nodes.map((n) => [n.id, n]));
+}
+
+/**
+ * Target id to jump to when the decision can be answered from the age in
+ * months, or null when it cannot (no auto answer, or age unknown).
+ */
+export function autoAnswerTarget(
+  node: ProtocolNode,
+  ageMonths: number | null,
+): string | null {
+  if (node.kind !== 'decision' || !node.autoAnswer || ageMonths === null) {
+    return null;
+  }
+  const { ageMonthsBelow, below, atOrAbove } = node.autoAnswer;
+  return ageMonths < ageMonthsBelow ? below : atOrAbove;
 }
 
 /** Ids reachable from the entry node (entry included). Unknown ids are ignored. */
@@ -200,6 +233,18 @@ export const ProtocolFileSchema = z
       for (const ref of node.sourceRefs) {
         if (ref >= file.sources.length) {
           issue(`Node ${node.id} has an unknown source ref ${ref}`);
+        }
+      }
+      if (node.kind === 'decision' && node.autoAnswer) {
+        const targets = node.options.map((o) => o.next);
+        const { below, atOrAbove } = node.autoAnswer;
+        for (const t of [below, atOrAbove]) {
+          if (!targets.includes(t)) {
+            issue(`Node ${node.id} auto answer ${t} is not one of its options`);
+          }
+        }
+        if (below === atOrAbove) {
+          issue(`Node ${node.id} auto answer has the same target twice`);
         }
       }
       if (node.kind === 'cpr' && node.rateMax < node.rateMin) {
