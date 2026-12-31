@@ -31,6 +31,10 @@ The root font size is the lever. Screens are measured in `rem` by a CSS containe
 
 The instruction text uses `clamp()` and never goes below 1.125rem. The layout test fails if it drops under 1.1 times the root size.
 
+## Hands free screens
+
+The loop and CPR screens add a counter row (counter, cycle and time) and two exit buttons, half of the action area each: side by side in portrait, stacked in the right column in landscape, at least 72 px, equal size. The floating mute toggle (44 px) is out of the flow. It sits in the animation corner, and when the animation is hidden a 52 by 46 px float at the start of the text keeps it clear of the text. To fit at 160% and in short landscape screens with long Spanish text and wide fonts: one note per screen, Back loses its arrow and Back and Start over get tighter padding on narrow (under 21rem) and landscape screens, and screens under 20rem tall in landscape use slightly smaller answers and notes. In landscape the media only takes free height (`flex: 1 1 0`, at most 35dvh), and the text rows grow with their content, so text never runs under Back and Start over.
+
 ## Animation region budget
 
 Portrait: at most 30dvh and the first thing to give up space. Landscape: at most 35dvh of the left column. It is decoration, never the only carrier of information, so it is the first thing to go.

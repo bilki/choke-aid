@@ -6,7 +6,17 @@ import {
 import { useT } from '../../i18n/useT';
 
 /** Sticky bar on every protocol screen. Always shows the number and a tel: link. */
-export default function EmergencyBar({ country }: { country: Country }) {
+export default function EmergencyBar({
+  country,
+  onCall,
+}: {
+  country: Country;
+  /**
+   * Called on the click of the call link, before the browser follows it. The
+   * click is never prevented, so the dialer opens as usual.
+   */
+  onCall?: () => void;
+}) {
   const t = useT();
   const n = emergencyNumberFor(country);
   return (
@@ -16,7 +26,11 @@ export default function EmergencyBar({ country }: { country: Country }) {
       aria-label={t('emergencyBarLabel')}
     >
       <span className="emergency-bar-label">{t('emergencyBarLabel')}</span>
-      <a className="emergency-call" href={emergencyTelLink(country)}>
+      <a
+        className="emergency-call"
+        href={emergencyTelLink(country)}
+        onClick={onCall}
+      >
         {t('callEmergency', { n })}
       </a>
     </div>

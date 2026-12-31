@@ -23,3 +23,19 @@ export const SETUP_HOLD_MS = 5000;
  * Kept well under the 10 second pause ceiling the US sources give.
  */
 export const BREATH_PHASE_MS = 5000;
+
+/**
+ * Longest the breath phase of CPR lasts, even when the voice is still talking.
+ * Same 10 second ceiling as above. A clip that is still playing then finishes
+ * over the first compressions rather than being cut.
+ */
+export const BREATH_MAX_MS = 10000;
+
+/**
+ * Longest a screen waits for a voice clip before it stops the clip and goes
+ * on, so a stuck audio element can never stop the loop.
+ */
+export const VOICE_WAIT_MAX_MS = 20000;
+
+/** Milliseconds between two updates of the elapsed time shown on a loop. */
+export const ELAPSED_INTERVAL_MS = 1000;

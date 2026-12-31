@@ -12,6 +12,7 @@ import { useStore } from '../../storage/store';
 import EmergencyBar from './EmergencyBar';
 import Player from './Player';
 import StartScreen, { type Run } from './StartScreen';
+import { useWakeLock } from './useWakeLock';
 
 export default function ProtocolView({
   country,
@@ -26,8 +27,22 @@ export default function ProtocolView({
   // Only the start screen reads the date. A run keeps what it captured.
   const now = useNow(fixedNow);
   const [run, setRun] = useState<Run | null>(null);
+  // Voice mute of the run. Not stored: a new run starts with the voice on.
+  const [muted, setMuted] = useState(false);
+
+  // The screen stays awake for the whole run.
+  useWakeLock(run !== null);
+
+  // The voice player is shared by the app, so it is set directly as well, at
+  // once, not only through the next render (the dialer opens right after).
+  const setVoiceMuted = (next: boolean) => {
+    getVoicePlayer().setMuted(next);
+    setMuted(next);
+  };
+  useEffect(() => () => getVoicePlayer().setMuted(false), []);
 
   const start = (next: Run) => {
+    setVoiceMuted(false);
     // Inside the tap, so mobile browsers allow the first clip and the beat.
     getVoicePlayer().unlock();
     getTicker().resume();
@@ -54,7 +69,7 @@ export default function ProtocolView({
 
   return (
     <div className="protocol">
-      <EmergencyBar country={country} />
+      <EmergencyBar country={country} onCall={() => setVoiceMuted(true)} />
       {!run && (
         <StartScreen
           country={country}
@@ -71,7 +86,12 @@ export default function ProtocolView({
           group={run.group}
           ageMonths={run.ageMonths}
           canCall={run.canCall}
-          onLeave={() => setRun(null)}
+          muted={muted}
+          onToggleMute={() => setVoiceMuted(!muted)}
+          onLeave={() => {
+            setVoiceMuted(false);
+            setRun(null);
+          }}
         />
       )}
       {run && lookup?.status === 'unavailable' && (

@@ -175,3 +175,54 @@ describe('manifest helpers', () => {
     expect(a[0]).toMatch(/Cori Samuel/);
   });
 });
+
+describe('mute and sequences', () => {
+  it('ignores play while muted and muting stops the current clip', async () => {
+    const { audio, fetchClip, voice } = setup();
+    await voice.play('/a.mp3');
+    voice.setMuted(true);
+    expect(voice.isMuted()).toBe(true);
+    expect(audio.pause).toHaveBeenCalled();
+    expect(voice.getStatus()).toBe('idle');
+    fetchClip.mockClear();
+    await voice.play('/b.mp3');
+    await voice.playAll(['/b.mp3', '/c.mp3']);
+    expect(fetchClip).not.toHaveBeenCalled();
+    voice.setMuted(false);
+    await voice.play('/b.mp3');
+    expect(fetchClip).toHaveBeenCalledWith('/b.mp3');
+  });
+
+  it('is playing from the call on, also while the clip loads', () => {
+    const { voice } = setup();
+    void voice.play('/a.mp3');
+    expect(voice.getStatus()).toBe('playing');
+  });
+
+  it('plays a sequence clip after clip and ends idle', async () => {
+    const { audio, voice } = setup();
+    const done = voice.playAll(['/a.mp3', null, '/b.mp3']);
+    await vi.waitFor(() => expect(audio.play).toHaveBeenCalledTimes(1));
+    expect(voice.getStatus()).toBe('playing');
+    audio.fire('ended');
+    await vi.waitFor(() => expect(audio.play).toHaveBeenCalledTimes(2));
+    expect(voice.getStatus()).toBe('playing');
+    audio.fire('ended');
+    await done;
+    expect(voice.getStatus()).toBe('idle');
+  });
+
+  it('a stop ends a sequence and a failure makes it unavailable', async () => {
+    const { audio, voice } = setup();
+    const done = voice.playAll(['/a.mp3', '/b.mp3']);
+    await vi.waitFor(() => expect(audio.play).toHaveBeenCalledTimes(1));
+    voice.stop();
+    await done;
+    expect(audio.play).toHaveBeenCalledTimes(1);
+    expect(voice.getStatus()).toBe('idle');
+
+    const bad = setup({ ok: false, status: 404 });
+    await bad.voice.playAll(['/a.mp3', '/b.mp3']);
+    expect(bad.voice.getStatus()).toBe('unavailable');
+  });
+});
