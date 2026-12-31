@@ -9,31 +9,46 @@ Rules the new text follows (checked by `src/data/content.test.ts`): the text of 
 ## What a clinician should look at first
 
 1. **Phone question.** The start screen asks once whether the user can call. The step `call-help` ("Call 911 and put it on speaker.") is shown when yes, `call-shout` ("Shout for help and send someone to call 911.") when no. In the unresponsive branch of the infant and child files the sourced lone rescuer rule ("alone, no phone: CPR for 1 minute, then go for help") is the step `u-alone`, shown only when the user said they cannot call. The older files have no such rule, as before (M4). Nothing was invented.
-2. **Repeated call removed in the unresponsive branch.** Every route into the unresponsive branch passes `call-help`, so the old second call (`u-call`) is gone. The AED instruction (send someone for an AED, UK and ES older: do not fetch it yourself) is now the note of `u-lay`. See question M22.
+2. **Repeated call removed in the unresponsive branch.** Every route into the unresponsive branch passes `call-help`, so the old second call (`u-call`) is gone. The AED instruction is now its own step `u-aed` after `u-lay` (see the review follow-up below). See question M22.
 3. **Thrusts and breaths split into steps.** Back blows, chest thrusts, abdominal thrusts and the 5 initial rescue breaths are now two or three screens each (position, then act). The wording per country is in the tables below.
 4. **Look in the mouth.** The step `look-mouth` after thrusts is now the note of the check question ("Remove an object only if you see it. Never sweep blindly with a finger."). One look in the mouth stays before the rescue breaths (`u-look`), and the 2 breath step keeps a short note.
-5. **Notes that were removed.** "Keep going until help arrives, the person recovers, or you cannot continue." (repeated on every CPR check): the answers "No, keep going" and "Help is here" carry it. "If you cannot or will not give breaths, keep pushing without stopping" appears once on the first breath step of a run (on the older UK and ES files also on the 2 breath step, because the adult route skips the 5 breath steps).
+5. **Notes that were removed.** "Keep going until help arrives, the person recovers, or you cannot continue." (repeated on every CPR check): the stop rule was put back as the note of `u-check` in the review follow-up below. "If you cannot or will not give breaths, keep pushing without stopping" appears once on the first breath step of a run (on the older UK and ES files also on the 2 breath step, because the adult route skips the 5 breath steps).
 6. **A detail dropped from the Spanish 2 breath steps.** "de 1 segundo" is no longer in the Spanish 2 breath text (older, child) to stay within 14 words. It is still said in the 5 breath steps. See M24.
+
+## Review follow-up (round 2, all nine files)
+
+Changes made after the first review, for clinician attention. Every one restores or raises the prominence of a caution. contentVersion went up by one patch number in every file.
+
+| What                                        | Files     | Change                                                                                                                                                                                                                                                                                  |
+| ------------------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CPR stop rule restored                      | all nine  | `u-check` note: "Keep going until help arrives, they recover, or you cannot continue." Spanish: "Sigue hasta que llegue la ayuda, se recupere o no puedas continuar." The "or you cannot continue" permission to stop is on screen again.                                               |
+| AED is a step again                         | all nine  | New step `u-aed` after `u-lay` (animation `call-emergency`): "If someone else is there, send them for an AED." Spanish: "Si hay alguien más, que busque un DEA (desfibrilador)." UK and ES older keep the note "Do not fetch it yourself." / "No lo busques tú." `u-lay` lost its note. |
+| US infant chest thrusts name the bone       | US infant | `ct-hands`: "Put two thumbs on the lower breastbone, just below the nipple line." with the note "Wrap your fingers around the chest."                                                                                                                                                   |
+| ES infant chest thrusts name the lower half | ES infant | `ct-hands`: "Rodea su pecho y pon los dos pulgares en la mitad inferior del esternón." The old text ("sobre el esternón") did not say lower half and was unchanged from `main`. Please check it against its source (M20 to M25 list).                                                   |
+
+Not changed, for clinician review: the lone rescuer reminder. `u-alone` ("If alone, do CPR for 1 minute, then go for help.") is shown once, before the breaths. A note cannot depend on the phone answer, and the `u-check` note is full with the stop rule, so no reminder was added to the CPR loop. The older files have no lone rescuer step in any country (M4), as on `main`.
+
+A new test group, `retained safety content` in `src/data/content.test.ts`, now fails if a file loses: "never sweep blindly", "keep pushing without breaths", staying with a coughing person, the AED step (and "do not fetch it yourself" for UK and ES older), the CPR stop rule, the two phone steps, the lone rescuer step in infant and child files, the breastbone in US and ES infant chest thrusts, and "no abdominal thrusts on a baby" (US infant).
 
 ## Size of the change
 
 | Country | Band   | contentVersion | Nodes    | Words in text and note | Longest text (words) |
 | ------- | ------ | -------------- | -------- | ---------------------- | -------------------- |
-| US      | infant | 0.1.2 -> 0.2.0 | 18 -> 22 | 447 -> 353             | 48 -> 14             |
-| US      | child  | 0.1.2 -> 0.2.0 | 18 -> 21 | 451 -> 353             | 54 -> 14             |
-| US      | older  | 0.1.2 -> 0.2.0 | 18 -> 20 | 401 -> 316             | 53 -> 14             |
-| UK      | infant | 0.1.2 -> 0.2.0 | 18 -> 22 | 495 -> 384             | 47 -> 14             |
-| UK      | child  | 0.1.2 -> 0.2.0 | 18 -> 21 | 493 -> 366             | 52 -> 14             |
-| UK      | older  | 0.2.1 -> 0.3.0 | 19 -> 21 | 483 -> 374             | 45 -> 14             |
-| ES      | infant | 0.2.1 -> 0.3.0 | 18 -> 22 | 478 -> 377             | 50 -> 14             |
-| ES      | child  | 0.2.1 -> 0.3.0 | 18 -> 21 | 460 -> 359             | 48 -> 14             |
-| ES      | older  | 0.2.1 -> 0.3.0 | 21 -> 24 | 525 -> 410             | 48 -> 14             |
+| US      | infant | 0.1.2 -> 0.2.1 | 18 -> 23 | 447 -> 353             | 48 -> 14             |
+| US      | child  | 0.1.2 -> 0.2.1 | 18 -> 22 | 451 -> 353             | 54 -> 14             |
+| US      | older  | 0.1.2 -> 0.2.1 | 18 -> 21 | 401 -> 316             | 53 -> 14             |
+| UK      | infant | 0.1.2 -> 0.2.1 | 18 -> 23 | 495 -> 384             | 47 -> 14             |
+| UK      | child  | 0.1.2 -> 0.2.1 | 18 -> 22 | 493 -> 366             | 52 -> 14             |
+| UK      | older  | 0.2.1 -> 0.3.1 | 19 -> 22 | 483 -> 374             | 45 -> 14             |
+| ES      | infant | 0.2.1 -> 0.3.1 | 18 -> 23 | 478 -> 377             | 50 -> 14             |
+| ES      | child  | 0.2.1 -> 0.3.1 | 18 -> 22 | 460 -> 359             | 48 -> 14             |
+| ES      | older  | 0.2.1 -> 0.3.1 | 21 -> 25 | 525 -> 410             | 48 -> 14             |
 
 ## Per file
 
 ### United States (US)
 
-#### US infant (`src/data/protocols/us/infant.en.json`, 0.1.2 -> 0.2.0)
+#### US infant (`src/data/protocols/us/infant.en.json`, 0.1.2 -> 0.2.1)
 
 Removed or merged nodes:
 
@@ -70,7 +85,7 @@ Changed wording (same node id):
 | `u-check` options        | No, keep going / Yes / Help has arrived                                                                                                                                                                                                                                                          | No, keep going / Yes, breathing / Help is here                                                                                                                       |
 | `emergency-services`     | Emergency help takes over. Follow their instructions.                                                                                                                                                                                                                                            | Let the emergency team take over and follow their instructions.                                                                                                      |
 
-#### US child (`src/data/protocols/us/child.en.json`, 0.1.2 -> 0.2.0)
+#### US child (`src/data/protocols/us/child.en.json`, 0.1.2 -> 0.2.1)
 
 Removed or merged nodes:
 
@@ -104,7 +119,7 @@ Changed wording (same node id):
 | `u-check` options         | No, keep going / Yes / Help has arrived                                                                                                                                                                                                                                                                          | No, keep going / Yes, breathing / Help is here                                                                                                     |
 | `emergency-services`      | Emergency help takes over. Follow their instructions.                                                                                                                                                                                                                                                            | Let the emergency team take over and follow their instructions.                                                                                    |
 
-#### US older (`src/data/protocols/us/older.en.json`, 0.1.2 -> 0.2.0)
+#### US older (`src/data/protocols/us/older.en.json`, 0.1.2 -> 0.2.1)
 
 Removed or merged nodes:
 
@@ -139,7 +154,7 @@ Changed wording (same node id):
 
 ### United Kingdom (UK)
 
-#### UK infant (`src/data/protocols/uk/infant.en.json`, 0.1.2 -> 0.2.0)
+#### UK infant (`src/data/protocols/uk/infant.en.json`, 0.1.2 -> 0.2.1)
 
 Removed or merged nodes:
 
@@ -176,7 +191,7 @@ Changed wording (same node id):
 | `u-check` options        | No, keep going / Yes / Help has arrived                                                                                                                                                                                                                                                                                                 | No, keep going / Yes, breathing / Help is here                                                                                                                    |
 | `emergency-services`     | Emergency help takes over. Follow their instructions.                                                                                                                                                                                                                                                                                   | Let the emergency team take over and follow their instructions.                                                                                                   |
 
-#### UK child (`src/data/protocols/uk/child.en.json`, 0.1.2 -> 0.2.0)
+#### UK child (`src/data/protocols/uk/child.en.json`, 0.1.2 -> 0.2.1)
 
 Removed or merged nodes:
 
@@ -210,7 +225,7 @@ Changed wording (same node id):
 | `u-check` options         | No, keep going / Yes / Help has arrived                                                                                                                                                                                                                                                                                                        | No, keep going / Yes, breathing / Help is here                                                                                                                         |
 | `emergency-services`      | Emergency help takes over. Follow their instructions.                                                                                                                                                                                                                                                                                          | Let the emergency team take over and follow their instructions.                                                                                                        |
 
-#### UK older (`src/data/protocols/uk/older.en.json`, 0.2.1 -> 0.3.0)
+#### UK older (`src/data/protocols/uk/older.en.json`, 0.2.1 -> 0.3.1)
 
 Removed or merged nodes:
 
@@ -245,7 +260,7 @@ Changed wording (same node id):
 
 ### Spain (ES)
 
-#### ES infant (`src/data/protocols/es/infant.es.json`, 0.2.1 -> 0.3.0)
+#### ES infant (`src/data/protocols/es/infant.es.json`, 0.2.1 -> 0.3.1)
 
 Removed or merged nodes:
 
@@ -280,7 +295,7 @@ Changed wording (same node id):
 | `u-check` options        | No, sigue / Sí / Ha llegado la ayuda                                                                                                                                                                                                                                                                                                                       | No, sigue / Sí, respira / Ha llegado la ayuda                                                                                                              |
 | `emergency-services`     | Los servicios de emergencia se hacen cargo. Sigue sus instrucciones.                                                                                                                                                                                                                                                                                       | Deja que los servicios de emergencia se hagan cargo y sigue sus instrucciones.                                                                             |
 
-#### ES child (`src/data/protocols/es/child.es.json`, 0.2.1 -> 0.3.0)
+#### ES child (`src/data/protocols/es/child.es.json`, 0.2.1 -> 0.3.1)
 
 Removed or merged nodes:
 
@@ -314,7 +329,7 @@ Changed wording (same node id):
 | `u-check` options         | No, sigue / Sí / Ha llegado la ayuda                                                                                                                                                                                                                                                                                                                   | No, sigue / Sí, respira / Ha llegado la ayuda                                                                                                                 |
 | `emergency-services`      | Los servicios de emergencia se hacen cargo. Sigue sus instrucciones.                                                                                                                                                                                                                                                                                   | Deja que los servicios de emergencia se hagan cargo y sigue sus instrucciones.                                                                                |
 
-#### ES older (`src/data/protocols/es/older.es.json`, 0.2.1 -> 0.3.0)
+#### ES older (`src/data/protocols/es/older.es.json`, 0.2.1 -> 0.3.1)
 
 Removed or merged nodes:
 

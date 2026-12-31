@@ -4,7 +4,7 @@
 
 - Country: ES (es)
 - Age band: infant (0 to under 12 months)
-- Content version: 0.3.0 (2026-12-31)
+- Content version: 0.3.1 (2026-12-31)
 - Review status: pending-clinician-review
 
 ```mermaid
@@ -19,10 +19,11 @@ flowchart TD
   n_back_blows["Da hasta 5 golpes secos entre los omóplatos con el talón de la mano."]
   n_back_check{"¿Ha salido el objeto, o el bebé llora, tose o respira?"}
   n_ct_turn["Ponlo boca arriba sobre tus rodillas, con la cabeza sujeta."]
-  n_ct_hands["Rodea su pecho con las manos y pon los dos pulgares sobre el esternón."]
+  n_ct_hands["Rodea su pecho y pon los dos pulgares en la mitad inferior del esternón."]
   n_chest_thrusts["Da hasta 5 compresiones en el pecho, más secas que las de la RCP."]
   n_chest_check{"¿Ha salido el objeto, o el bebé llora, tose o respira?"}
   n_u_lay["Pon al bebé boca arriba."]
+  n_u_aed["Si hay alguien más, que busque un DEA (desfibrilador)."]
   n_u_alone["Si estás solo, haz RCP durante 1 minuto antes de ir a buscar ayuda. (no phone)"]
   n_u_look["Mira en la boca y saca el objeto solo si lo ves con claridad."]
   n_u_airway["Mantén la cabeza neutra y levanta la barbilla."]
@@ -51,7 +52,8 @@ flowchart TD
   n_chest_check -->|"Sí, respira o llora"| n_recovered
   n_chest_check -->|"No, sigue atragantado"| n_bb_position
   n_chest_check -->|"Flácido, no responde"| n_u_lay
-  n_u_lay --> n_u_alone
+  n_u_lay --> n_u_aed
+  n_u_aed --> n_u_alone
   n_u_alone --> n_u_look
   n_u_look --> n_u_airway
   n_u_airway --> n_u_breaths
@@ -80,6 +82,7 @@ Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = 
 - `chest-thrusts`: [1] [3] [6] [7]
 - `chest-check`: [1] [3] [6] [7]
 - `u-lay`: [1] [3] [5] [7]
+- `u-aed`: [1] [3] [5] [7]
 - `u-alone`: [1] [3] [7]
 - `u-look`: [1] [3] [6] [7]
 - `u-airway`: [3] [7]

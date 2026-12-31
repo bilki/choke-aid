@@ -112,6 +112,43 @@ describe('start screen', () => {
     expect(screen.getByText(/Can the child cough/)).toBeInTheDocument();
   });
 
+  it('unlocks audio synchronously inside the Start click', () => {
+    seed('US', [profile('a', 'Mia', 0)]);
+    const plays: string[] = [];
+    vi.stubGlobal(
+      'Audio',
+      class {
+        src = '';
+        addEventListener() {}
+        pause() {}
+        play() {
+          plays.push(this.src);
+          return Promise.resolve();
+        }
+      },
+    );
+    try {
+      render(<App />);
+      fireEvent.click(screen.getByRole('link', { name: /Protocol/ }));
+      expect(plays).toEqual([]);
+      // fireEvent is synchronous: nothing awaited between click and assert.
+      fireEvent.click(screen.getAllByRole('button', { name: /^Start:/ })[0]);
+      expect(plays).toHaveLength(1);
+      expect(plays[0]).toMatch(/^data:audio\/wav/);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('moves focus to the first step text after Start', async () => {
+    seed('US', [profile('a', 'Mia', 0)]);
+    const user = await openStart();
+    await user.click(screen.getAllByRole('button', { name: /^Start:/ })[0]);
+    expect(document.activeElement).toBe(
+      screen.getByText(/coughing hard or crying/),
+    );
+  });
+
   it('the phone answer changes the flow and is not stored', async () => {
     seed('US', [profile('a', 'Mia', 0)]);
     const user = await openStart();
@@ -287,6 +324,7 @@ describe('child or adult question on the older flows', () => {
     await user.click(screen.getByRole('button', { name: c.next })); // blows
     await user.click(screen.getByRole('button', { name: c.limp }));
     await user.click(screen.getByRole('button', { name: c.next })); // lay
+    await user.click(screen.getByRole('button', { name: c.next })); // AED
     await user.click(screen.getByRole('button', { name: c.next })); // look
   }
 
@@ -525,7 +563,7 @@ describe('cpr step and keyboard', () => {
     await user.click(
       screen.getByRole('button', { name: /Limp, not responding/ }),
     );
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < 3; i++) {
       await user.click(screen.getByRole('button', { name: 'Next' }));
     }
     expect(screen.getByText('0 of 30')).toBeInTheDocument();

@@ -3,7 +3,7 @@
   "country": "UK",
   "language": "en",
   "ageBand": "older",
-  "contentVersion": "0.3.0",
+  "contentVersion": "0.3.1",
   "contentDate": "2026-12-31",
   "reviewStatus": "pending-clinician-review",
   "ageCoverage": {
@@ -287,10 +287,19 @@
         "id": "u-lay",
         "kind": "step",
         "text": "Lower the person gently to the ground, on their back.",
-        "spoken": "Lower the person gently to the ground, on their back. If someone else can, send them for an AED. Do not fetch it yourself.",
+        "spoken": "Lower the person gently to the ground, on their back.",
         "animation": "lay-on-back",
         "sourceRefs": [0, 2, 4, 5, 6, 7, 13],
-        "note": "If someone else can, send them for an AED. Do not fetch it yourself.",
+        "next": "u-aed"
+      },
+      {
+        "id": "u-aed",
+        "kind": "step",
+        "text": "If someone else is there, send them for an AED.",
+        "spoken": "If someone else is there, send them for an AED. Do not fetch it yourself.",
+        "animation": "call-emergency",
+        "sourceRefs": [0, 2, 4, 5, 6, 7, 13],
+        "note": "Do not fetch it yourself.",
         "next": "u-look"
       },
       {
@@ -376,7 +385,7 @@
         "id": "u-check",
         "kind": "decision",
         "text": "Is the person breathing or moving?",
-        "spoken": "Is the person breathing or moving?",
+        "spoken": "Is the person breathing or moving? Keep going until help arrives, they recover, or you cannot continue.",
         "animation": "check-breathing",
         "sourceRefs": [5, 6, 7],
         "options": [
@@ -392,7 +401,8 @@
             "label": "Help is here",
             "next": "emergency-services"
           }
-        ]
+        ],
+        "note": "Keep going until help arrives, they recover, or you cannot continue."
       },
       {
         "id": "recovered",

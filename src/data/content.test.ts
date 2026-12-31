@@ -86,3 +86,79 @@ describe('protocol screen content rules', () => {
     });
   });
 });
+
+/**
+ * Safety cautions that shortening must never drop. Each rule names the
+ * caution; a protocol file passes when some node carries it. The patterns
+ * cover English and Spanish. A clinician decides if one is ever relaxed.
+ */
+describe('retained safety content', () => {
+  describe.each(files.map((f) => [label(f), f] as const))('%s', (_n, f) => {
+    const nodes = f.graph.nodes;
+    const byId = (id: string) => nodes.find((n) => n.id === id);
+    const all = nodes.map((n) => `${n.text} ${n.note ?? ''}`).join('\n');
+    const es = f.language === 'es';
+    const young = f.ageBand !== 'older';
+
+    it('never sweep the mouth blindly', () => {
+      expect(all).toMatch(/sweep blindly|a ciegas/i);
+    });
+
+    it('keep pushing when you cannot or will not give breaths', () => {
+      expect(all).toMatch(
+        /keep pushing|sigue con las compresiones|sigue comprimiendo/i,
+      );
+    });
+
+    it('stay with the coughing person and do not hit or finger sweep', () => {
+      const n = byId('cough-watch');
+      expect(n?.text).toMatch(/stay close|quédate a su lado/i);
+      expect(n?.note).toMatch(/do not|no le des/i);
+    });
+
+    it('sends someone for an AED in its own step after laying down', () => {
+      const lay = byId('u-lay');
+      expect(lay?.kind === 'step' && lay.next).toBe('u-aed');
+      expect(byId('u-aed')?.text).toMatch(/\b(AED|DEA)\b/);
+    });
+
+    it('UK and ES older say not to fetch the AED yourself', () => {
+      if (f.ageBand !== 'older' || f.country === 'US') return;
+      expect(byId('u-aed')?.note).toMatch(
+        es ? /no lo busques tú/i : /do not fetch it yourself/i,
+      );
+    });
+
+    it('the CPR check keeps the stop rule', () => {
+      expect(byId('u-check')?.note).toMatch(
+        es ? /no puedas continuar/i : /you cannot continue/i,
+      );
+    });
+
+    it('has a call step for each phone answer', () => {
+      const call = byId('call-help');
+      const shout = byId('call-shout');
+      expect(call?.kind === 'step' && call.when).toBe('can-call');
+      expect(shout?.kind === 'step' && shout.when).toBe('cannot-call');
+    });
+
+    it('infant and child files keep the lone rescuer step for no phone', () => {
+      if (!young) return;
+      const n = byId('u-alone');
+      expect(n?.kind === 'step' && n.when).toBe('cannot-call');
+    });
+
+    it('infant files name the breastbone for chest thrusts', () => {
+      if (f.ageBand !== 'infant' || f.country === 'UK') return;
+      expect(`${byId('ct-hands')?.text}`).toMatch(
+        es ? /esternón/i : /breastbone/i,
+      );
+    });
+  });
+
+  it('US infant forbids abdominal thrusts on a baby', () => {
+    const us = files.find((f) => f.country === 'US' && f.ageBand === 'infant');
+    const n = us?.graph.nodes.find((x) => x.id === 'chest-thrusts');
+    expect(n?.note).toMatch(/abdominal thrusts on a baby/i);
+  });
+});

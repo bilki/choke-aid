@@ -42,19 +42,19 @@ The old and new wording of every node is in [CONTENT-CHANGES.md](CONTENT-CHANGES
 
 ## US
 
-### US infant (0.1.2 to 0.2.0)
+### US infant (0.1.2 to 0.2.1)
 
 - Found: 48 word longest step (`chest-thrusts`: turn the baby, thumbs, nipple line, five thrusts), `call-help` with four instructions, `u-call` 33 words with the AED and the alone rule, two mouth looks in the unresponsive branch, breath caution on every breath step.
 - Changed: `back-blows` into `bb-position` and `back-blows` (US: palm of the hand, support the jaw as a note); `chest-thrusts` into `ct-turn`, `ct-hands` and `chest-thrusts` (note "Do not use abdominal thrusts on a baby"); `look-mouth` and `chest-check` merged; `u-call` removed into the `u-lay` AED note and `u-alone`; `u-breaths` into `u-airway` (neutral head) and `u-breaths` (5 one-second breaths, chest rise note); `u-cpr` text "Push 30 times with two thumbs on the lower breastbone, fingers around the chest" with depth "1.5 inches (4 cm)", rate and "let the chest rise" in the note.
 - Kept: two thumbs (M1, C-002), 5 initial breaths (M2, C-003), "5" blows and thrusts (C-013), "just below the nipple line" landmark, 1 minute rule says "go for help" (no "take the baby" because the US sources do not say it).
 
-### US child (0.1.2 to 0.2.0)
+### US child (0.1.2 to 0.2.1)
 
 - Found: longest step 54 words (`back-blows`: kneel, lean, support, five blows, heel of the hand), `abdominal-thrusts` 5 sentences, same `u-call` and look repeats as the infant file.
 - Changed: `back-blows` into `bb-position` and `back-blows`; `abdominal-thrusts` into `at-position` ("Stand or kneel behind, arms round the belly, fist above the navel", note "Keep the fist well below the breastbone") and `abdominal-thrusts` (note "Do not squeeze the rib cage"); `abdominal-check` carries the mouth note; `u-airway` ("Tilt the head back a little past neutral") and `u-breaths`; CPR "heel of one or two hands" (M24b).
 - Kept: abdominal thrusts for a child (C-001), 5 initial breaths (M2), 8 year line (C-006).
 
-### US older (0.1.2 to 0.2.0)
+### US older (0.1.2 to 0.2.1)
 
 - Found: no `u-call` alone rule (correct, M4), `u-call` repeated the shout and the AED request, `u-breaths` begins with "Look in the mouth".
 - Changed: `back-blows` into position and blows; abdominal thrusts into `at-position` and `abdominal-thrusts`; chest thrusts (late pregnancy, `which-thrust`) into `ct-position` ("fist on the breastbone, between the nipples") and `chest-thrusts`; `look-mouth` folded into `thrust-check`; `u-call` gone, AED in the `u-lay` note; `u-breaths` is one 2 breath step with the mouth note and the "cannot or will not" caution; `u-cpr` "hands stacked, arms straight", depth "2 to 2.4 inches" in the note.
@@ -62,19 +62,19 @@ The old and new wording of every node is in [CONTENT-CHANGES.md](CONTENT-CHANGES
 
 ## UK
 
-### UK infant (0.1.2 to 0.2.0)
+### UK infant (0.1.2 to 0.2.1)
 
 - Found: `call-help` told the lone caller to take the baby and call on speaker, back blow note carried the mouth check and the never sweep rule, `u-call` 31 words.
 - Changed: `call-help` now "Call 999, put it on speaker and keep the baby with you." (the "take the baby with you" of the source, RCUK and SJA) with the note "Do not delay first aid. 112 also reaches emergency services."; `back-blows` split, note kept ("Check the mouth after each blow. Never sweep blindly with a finger", C-013); `chest-thrusts` into three screens ("a finger's width below the nipple line", "up to 5 sharp thrusts downward", note "Do not squeeze the baby's belly"); `u-alone` ("If alone, do CPR for 1 minute, then take the baby to get help", SJA, RCUK, C-008); `u-airway` ("Keep the baby's head neutral and lift the chin") and breaths; recovery note "A baby who had chest thrusts should be seen in hospital." kept (C-018).
 - Kept: "up to 5" (C-013), 4 cm and "a third" (C-009), two thumbs (M1).
 
-### UK child (0.1.2 to 0.2.0)
+### UK child (0.1.2 to 0.2.1)
 
 - Found: `back-blows` 52 words with "Use less force for a smaller child".
 - Changed: `bb-position` and `back-blows` (note "Check the mouth after each blow. Never sweep blindly. Less force for a smaller child."); `at-position` ("fist between navel and breastbone") and `abdominal-thrusts` ("Give up to 5 sharp thrusts in and up, other hand over the fist"); `u-alone` with "take the child"; CPR "heel of one or two hands" (M24b), note "about 5 cm (a third)".
 - Kept: "up to 5", recovery note "A child who had abdominal thrusts should be seen in hospital."
 
-### UK older (0.2.1 to 0.3.0)
+### UK older (0.2.1 to 0.3.1)
 
 - Found: no chest thrust branch (M10, C-016), `u-call` said "Do not leave the person to fetch [an AED] yourself" (SJA), `u-age` between `u-look` and the breaths, two separate breath steps (5 and 2).
 - Changed: back blows and abdominal thrusts split; no `which-thrust` (unchanged); AED note "If someone else can, send them for an AED. Do not fetch it yourself." on `u-lay`; `u-airway5` and `u-breaths5` for the child or teenager route, `u-breaths` for the 2 breaths; `u-cpr` note "Push down 5 to 6 cm, 100 to 120 a minute. Let the chest rise."
@@ -82,20 +82,20 @@ The old and new wording of every node is in [CONTENT-CHANGES.md](CONTENT-CHANGES
 
 ## Spain
 
-### ES infant (0.2.1 to 0.3.0)
+### ES infant (0.2.1 to 0.3.1)
 
 - Found: `call-help` four sentences, `u-call` 36 words with the DEA and the alone rule, no pinch in the infant breath step (correct, mouth over mouth and nose).
 - Changed: `call-help` "Llama al 112 y ponlo en manos libres." and `call-shout` "Pide ayuda a gritos y que alguien llame al 112.", both with the note "No retrases la maniobra."; back blows split (note "Sujeta bien la cabeza del bebé."); `chest-thrusts` into `ct-turn`, `ct-hands`, `chest-thrusts`; `u-lay` note "Si hay alguien más, que busque un DEA (desfibrilador)." (ERC paediatric 2025 text and the CERCP translation, M14); `u-alone` "Si estás solo, haz RCP durante 1 minuto antes de ir a buscar ayuda."; `u-airway` and `u-breaths` ("Da 5 insuflaciones de 1 segundo, tu boca sobre su boca y nariz."); CPR note "Hunde un tercio (unos 4 cm)..." (C-009, M13).
 - Kept: no 061 (M12), tú register (M18), "sobre el esternón" landmark (M19).
 - Dropped: "rodea el pecho con las manos" in the CPR text, "de 1 segundo" in the 2 breath step, "al menos" before "un tercio" (M24).
 
-### ES child (0.2.1 to 0.3.0)
+### ES child (0.2.1 to 0.3.1)
 
 - Found: `back-blows` with the "if you see the object, take it out" note on the blow step, `u-call` 3 sentences.
 - Changed: `bb-position` and `back-blows` (note "Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas."); `at-position` ("pon el puño entre ombligo y esternón") and `abdominal-thrusts`; `u-airway` and `u-breaths` ("Pellízcale la nariz y da 5 insuflaciones de 1 segundo, boca con boca.", nose pinch from the NHS page, M14); `u-breaths2` "Inclina la cabeza, levanta la barbilla, pellízcale la nariz y da 2 insuflaciones."
 - Kept: abdominal thrusts for a child, recovery note "Tras compresiones abdominales, debe verlo un profesional sanitario." (C-018).
 
-### ES older (0.2.1 to 0.3.0)
+### ES older (0.2.1 to 0.3.1)
 
 - Found: chest thrusts at the lower third of the thorax (semFYC, C-016, with `which-thrust` as in the US older file), `u-call` with "No dejes a la persona para ir a buscarlo tú" (DEA), `u-age` plus 5 and 2 breath steps.
 - Changed: back blows, abdominal and chest thrusts split (`ct-position`, `chest-thrusts`); `which-thrust` question shortened ("¿Embarazo avanzado, obesidad o no puedes rodear su abdomen?"); `thrust-check` carries the mouth note; `u-lay` note "Si hay alguien más, que busque un DEA. No lo busques tú."; `u-airway5` and `u-breaths5`; the 2 breath step note "Saca solo un objeto visible. Si no puedes o no quieres dar insuflaciones, sigue comprimiendo."
@@ -113,3 +113,19 @@ The old and new wording of every node is in [CONTENT-CHANGES.md](CONTENT-CHANGES
 - `src/data/loader.test.ts`: schema (including `when`), graph integrity for all nine files, auto answers.
 - `src/modes/protocol/player.test.ts`: `when` skip for both phone answers, Back after a skip, restart keeps the options, every node reachable for a run with a phone and without.
 - `src/data/audio.test.ts` and `src/data/flows.test.ts`: spoken text, clips and diagrams match the data.
+
+## Review follow-up (round 2)
+
+Issues from review 2026-05-01-000001 and what was done.
+
+| #   | Issue                                  | Outcome                                                                                                                                                                                                                                                                                                                                             |
+| --- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | US infant `ct-hands` lost "breastbone" | Fixed: "Put two thumbs on the lower breastbone, just below the nipple line." ES infant also got "mitad inferior del esternón".                                                                                                                                                                                                                      |
+| 2   | CPR stop rule removed                  | Fixed: back as the `u-check` note in all nine files.                                                                                                                                                                                                                                                                                                |
+| 3   | AED demoted to a note                  | Fixed: own step `u-aed` after `u-lay`, with "do not fetch it yourself" kept for UK and ES older.                                                                                                                                                                                                                                                    |
+| 4   | No test pins retained cautions         | Fixed: `retained safety content` tests in `src/data/content.test.ts`.                                                                                                                                                                                                                                                                               |
+| 5   | Lone rescuer rule shown once           | Not changed, by decision. `u-check` is shared by both phone answers and a note cannot be conditional without a new schema field or a loop step, which would add a screen to every no-phone cycle. `main` had the same placement, and the older files have no such rule in any source (M4). Open for clinician review, listed in CONTENT-CHANGES.md. |
+| 6   | Focus not moved after Start            | Fixed: `Player` focuses the step text on mount and on every step change. The keyboard e2e now expects focus on the step text.                                                                                                                                                                                                                       |
+| 7   | Preload targets unresolved             | Fixed: `player.upcoming(state)` resolves skipped and auto answered nodes, and `Player` preloads those. The start screen also preloads the first clip of each age group.                                                                                                                                                                             |
+| 8   | Unlock followed by immediate pause     | Mitigated: `VoicePlayer.stop()` pauses only when a real clip is playing, so the silent unlock clip is never paused. Real iOS Safari cannot be tested here and is still unverified.                                                                                                                                                                  |
+| 9   | Tap-synchronous unlock not tested      | Fixed: a ProtocolView test stubs `Audio` and asserts the silent clip plays synchronously inside the Start click.                                                                                                                                                                                                                                    |

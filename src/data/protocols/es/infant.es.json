@@ -3,7 +3,7 @@
   "country": "ES",
   "language": "es",
   "ageBand": "infant",
-  "contentVersion": "0.3.0",
+  "contentVersion": "0.3.1",
   "contentDate": "2026-12-31",
   "reviewStatus": "pending-clinician-review",
   "ageCoverage": {
@@ -198,8 +198,8 @@
       {
         "id": "ct-hands",
         "kind": "step",
-        "text": "Rodea su pecho con las manos y pon los dos pulgares sobre el esternón.",
-        "spoken": "Rodea su pecho con las manos y pon los dos pulgares sobre el esternón.",
+        "text": "Rodea su pecho y pon los dos pulgares en la mitad inferior del esternón.",
+        "spoken": "Rodea su pecho y pon los dos pulgares en la mitad inferior del esternón.",
         "animation": "chest-thrusts-infant",
         "sourceRefs": [0, 2, 5, 6],
         "next": "chest-thrusts"
@@ -240,10 +240,18 @@
         "id": "u-lay",
         "kind": "step",
         "text": "Pon al bebé boca arriba.",
-        "spoken": "Pon al bebé boca arriba. Si hay alguien más, que busque un DEA (desfibrilador).",
+        "spoken": "Pon al bebé boca arriba.",
         "animation": "lay-on-back",
         "sourceRefs": [0, 2, 4, 6],
-        "note": "Si hay alguien más, que busque un DEA (desfibrilador).",
+        "next": "u-aed"
+      },
+      {
+        "id": "u-aed",
+        "kind": "step",
+        "text": "Si hay alguien más, que busque un DEA (desfibrilador).",
+        "spoken": "Si hay alguien más, que busque un DEA (desfibrilador).",
+        "animation": "call-emergency",
+        "sourceRefs": [0, 2, 4, 6],
         "next": "u-alone"
       },
       {
@@ -315,7 +323,7 @@
         "id": "u-check",
         "kind": "decision",
         "text": "¿El bebé respira, se mueve o llora?",
-        "spoken": "¿El bebé respira, se mueve o llora?",
+        "spoken": "¿El bebé respira, se mueve o llora? Sigue hasta que llegue la ayuda, se recupere o no puedas continuar.",
         "animation": "check-breathing",
         "sourceRefs": [1, 2],
         "options": [
@@ -331,7 +339,8 @@
             "label": "Ha llegado la ayuda",
             "next": "emergency-services"
           }
-        ]
+        ],
+        "note": "Sigue hasta que llegue la ayuda, se recupere o no puedas continuar."
       },
       {
         "id": "recovered",

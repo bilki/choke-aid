@@ -4,7 +4,7 @@
 
 - Country: UK (en)
 - Age band: infant (0 to under 12 months)
-- Content version: 0.2.0 (2026-12-31)
+- Content version: 0.2.1 (2026-12-31)
 - Review status: pending-clinician-review
 
 ```mermaid
@@ -23,6 +23,7 @@ flowchart TD
   n_chest_thrusts["Give up to 5 sharp thrusts downward."]
   n_chest_check{"Is the object out, or is the baby breathing or crying?"}
   n_u_lay["Lay the baby on the back on a firm, flat surface."]
+  n_u_aed["If someone else is there, send them for an AED."]
   n_u_alone["If alone, do CPR for 1 minute, then take the baby to get help. (no phone)"]
   n_u_look["Look in the mouth and remove an object only if you see it."]
   n_u_airway["Keep the baby's head neutral and lift the chin."]
@@ -51,7 +52,8 @@ flowchart TD
   n_chest_check -->|"Yes, breathing or crying"| n_recovered
   n_chest_check -->|"No, still choking"| n_bb_position
   n_chest_check -->|"Limp, not responding"| n_u_lay
-  n_u_lay --> n_u_alone
+  n_u_lay --> n_u_aed
+  n_u_aed --> n_u_alone
   n_u_alone --> n_u_look
   n_u_look --> n_u_airway
   n_u_airway --> n_u_breaths
@@ -80,6 +82,7 @@ Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = 
 - `chest-thrusts`: [1] [2] [3] [4] [5]
 - `chest-check`: [2] [3] [4] [11]
 - `u-lay`: [2] [4] [6] [7] [8] [9]
+- `u-aed`: [2] [4] [6] [7] [8] [9]
 - `u-alone`: [4] [6] [7] [8] [9]
 - `u-look`: [2] [4] [8] [11]
 - `u-airway`: [4] [6] [7] [8] [9]

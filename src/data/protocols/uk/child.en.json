@@ -3,7 +3,7 @@
   "country": "UK",
   "language": "en",
   "ageBand": "child",
-  "contentVersion": "0.2.0",
+  "contentVersion": "0.2.1",
   "contentDate": "2026-12-31",
   "reviewStatus": "pending-clinician-review",
   "ageCoverage": {
@@ -263,10 +263,18 @@
         "id": "u-lay",
         "kind": "step",
         "text": "Lay the child on the back on a firm, flat surface.",
-        "spoken": "Lay the child on the back on a firm, flat surface. If someone else is there, send them for an AED.",
+        "spoken": "Lay the child on the back on a firm, flat surface.",
         "animation": "lay-on-back",
         "sourceRefs": [1, 3, 5, 6, 7, 8],
-        "note": "If someone else is there, send them for an AED.",
+        "next": "u-aed"
+      },
+      {
+        "id": "u-aed",
+        "kind": "step",
+        "text": "If someone else is there, send them for an AED.",
+        "spoken": "If someone else is there, send them for an AED.",
+        "animation": "call-emergency",
+        "sourceRefs": [1, 3, 5, 6, 7, 8],
         "next": "u-alone"
       },
       {
@@ -338,7 +346,7 @@
         "id": "u-check",
         "kind": "decision",
         "text": "Is the child breathing, moving or crying?",
-        "spoken": "Is the child breathing, moving or crying?",
+        "spoken": "Is the child breathing, moving or crying? Keep going until help arrives, they recover, or you cannot continue.",
         "animation": "check-breathing",
         "sourceRefs": [3, 6, 7],
         "options": [
@@ -354,7 +362,8 @@
             "label": "Help is here",
             "next": "emergency-services"
           }
-        ]
+        ],
+        "note": "Keep going until help arrives, they recover, or you cannot continue."
       },
       {
         "id": "recovered",

@@ -4,7 +4,7 @@
 
 - Country: US (en)
 - Age band: child (12 to under 96 months)
-- Content version: 0.2.0 (2026-12-31)
+- Content version: 0.2.1 (2026-12-31)
 - Review status: pending-clinician-review
 
 ```mermaid
@@ -22,6 +22,7 @@ flowchart TD
   n_abdominal_thrusts["Give 5 quick thrusts in and up, other hand over the fist."]
   n_abdominal_check{"Is the object out, or can the child cough, cry or breathe?"}
   n_u_lay["Lay the child on the back on a firm, flat surface."]
+  n_u_aed["If someone else is there, send them for an AED."]
   n_u_alone["If alone, do CPR for 1 minute, then go for help. (no phone)"]
   n_u_look["Look in the mouth and remove an object only if you see it."]
   n_u_airway["Tilt the head back a little past neutral."]
@@ -49,7 +50,8 @@ flowchart TD
   n_abdominal_check -->|"Yes, breathing or talking"| n_recovered
   n_abdominal_check -->|"No, still choking"| n_bb_position
   n_abdominal_check -->|"Limp, not responding"| n_u_lay
-  n_u_lay --> n_u_alone
+  n_u_lay --> n_u_aed
+  n_u_aed --> n_u_alone
   n_u_alone --> n_u_look
   n_u_look --> n_u_airway
   n_u_airway --> n_u_breaths
@@ -77,6 +79,7 @@ Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = 
 - `abdominal-thrusts`: [1] [2] [4] [8]
 - `abdominal-check`: [1] [2] [4] [6]
 - `u-lay`: [1] [4] [7] [9]
+- `u-aed`: [1] [4] [7] [9]
 - `u-alone`: [1] [4] [7] [9]
 - `u-look`: [1] [2] [4] [7]
 - `u-airway`: [4] [9] [10] [11]

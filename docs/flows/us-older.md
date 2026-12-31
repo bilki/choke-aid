@@ -4,7 +4,7 @@
 
 - Country: US (en)
 - Age band: older (96 to under 216 months)
-- Content version: 0.2.0 (2026-12-31)
+- Content version: 0.2.1 (2026-12-31)
 - Review status: pending-clinician-review
 
 ```mermaid
@@ -25,6 +25,7 @@ flowchart TD
   n_chest_thrusts["Cover the fist with your other hand and thrust straight back 5 times."]
   n_thrust_check{"Is the object out, or can the person cough, speak or breathe?"}
   n_u_lay["Lay the person on the back on a firm, flat surface."]
+  n_u_aed["If someone else is there, send them for an AED."]
   n_u_cpr[["Push 30 times in the centre of the chest, hands stacked, arms straight."]]
   n_u_breaths["Tilt the head, lift the chin, pinch the nose, give 2 one-second breaths."]
   n_u_check{"Is the person breathing or moving?"}
@@ -52,7 +53,8 @@ flowchart TD
   n_thrust_check -->|"Yes, breathing or talking"| n_recovered
   n_thrust_check -->|"No, still choking"| n_bb_position
   n_thrust_check -->|"Limp, not responding"| n_u_lay
-  n_u_lay --> n_u_cpr
+  n_u_lay --> n_u_aed
+  n_u_aed --> n_u_cpr
   n_u_cpr --> n_u_breaths
   n_u_breaths --> n_u_check
   n_u_check -->|"No, keep going"| n_u_cpr
@@ -79,6 +81,7 @@ Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = 
 - `chest-thrusts`: [1] [2] [6]
 - `thrust-check`: [1] [3] [4] [6]
 - `u-lay`: [2] [7] [8] [9]
+- `u-aed`: [2] [7] [8] [9]
 - `u-cpr`: [8] [9] [10] [11] [12]
 - `u-breaths`: [2] [7] [8] [9]
 - `u-check`: [8] [9] [12]

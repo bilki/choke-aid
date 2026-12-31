@@ -57,6 +57,11 @@ export interface Player {
   nodes: Map<string, ProtocolNode>;
   initial(opts: RunOptions): PlayerState;
   reduce(state: PlayerState, action: PlayerAction): PlayerState;
+  /**
+   * Ids of the nodes the current step can lead to, resolved like a real move
+   * (skipped `when` steps and auto answered decisions are passed through).
+   */
+  upcoming(state: PlayerState): string[];
 }
 
 const whenFor = (canCall: boolean) => (canCall ? 'can-call' : 'cannot-call');
@@ -135,5 +140,15 @@ export function createPlayer(file: ProtocolFile): Player {
     }
   };
 
-  return { nodes, initial, reduce };
+  const upcoming = (state: PlayerState): string[] => {
+    const node = nodes.get(state.history[state.history.length - 1]);
+    if (!node || node.kind === 'terminal') return [];
+    const targets =
+      node.kind === 'decision' ? node.options.map((o) => o.next) : [node.next];
+    return targets
+      .filter((id) => nodes.has(id))
+      .map((id) => resolve(id, state.ageMonths, state.canCall));
+  };
+
+  return { nodes, initial, reduce, upcoming };
 }

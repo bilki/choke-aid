@@ -3,7 +3,7 @@
   "country": "ES",
   "language": "es",
   "ageBand": "older",
-  "contentVersion": "0.3.0",
+  "contentVersion": "0.3.1",
   "contentDate": "2026-12-31",
   "reviewStatus": "pending-clinician-review",
   "ageCoverage": {
@@ -314,10 +314,19 @@
         "id": "u-lay",
         "kind": "step",
         "text": "Túmbala con cuidado en el suelo, boca arriba.",
-        "spoken": "Túmbala con cuidado en el suelo, boca arriba. Si hay alguien más, que busque un DEA. No lo busques tú.",
+        "spoken": "Túmbala con cuidado en el suelo, boca arriba.",
         "animation": "lay-on-back",
         "sourceRefs": [1, 2, 4, 7, 9, 11],
-        "note": "Si hay alguien más, que busque un DEA. No lo busques tú.",
+        "next": "u-aed"
+      },
+      {
+        "id": "u-aed",
+        "kind": "step",
+        "text": "Si hay alguien más, que busque un DEA (desfibrilador).",
+        "spoken": "Si hay alguien más, que busque un DEA (desfibrilador). No lo busques tú.",
+        "animation": "call-emergency",
+        "sourceRefs": [1, 2, 4, 7, 9, 11],
+        "note": "No lo busques tú.",
         "next": "u-look"
       },
       {
@@ -403,7 +412,7 @@
         "id": "u-check",
         "kind": "decision",
         "text": "¿La persona respira, se mueve o tose?",
-        "spoken": "¿La persona respira, se mueve o tose?",
+        "spoken": "¿La persona respira, se mueve o tose? Sigue hasta que llegue la ayuda, se recupere o no puedas continuar.",
         "animation": "check-breathing",
         "sourceRefs": [1, 4, 6],
         "options": [
@@ -419,7 +428,8 @@
             "label": "Ha llegado la ayuda",
             "next": "emergency-services"
           }
-        ]
+        ],
+        "note": "Sigue hasta que llegue la ayuda, se recupere o no puedas continuar."
       },
       {
         "id": "recovered",

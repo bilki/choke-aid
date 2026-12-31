@@ -57,6 +57,15 @@ describe('VoicePlayer', () => {
     expect(createAudio).toHaveBeenCalledTimes(1);
   });
 
+  it('does not pause the silent unlock clip when the first clip starts', async () => {
+    const { audio, voice } = setup();
+    voice.unlock();
+    await voice.play('/a.mp3');
+    expect(audio.pause).not.toHaveBeenCalled();
+    voice.stop();
+    expect(audio.pause).toHaveBeenCalledTimes(1);
+  });
+
   it('fetches a blob and plays it from an object URL', async () => {
     const { audio, fetchClip, createObjectURL, voice } = setup();
     await voice.play('/choke-aid/audio/abc.mp3');

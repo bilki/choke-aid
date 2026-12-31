@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { clipUrl } from '../../audio/manifest';
 import { getTicker } from '../../audio/ticker';
 import { getVoicePlayer } from '../../audio/voice';
 import { loadProtocol } from '../../data/loader';
+import { PROTOCOL_AGE_GROUPS } from '../../data/schema';
 import type { Country } from '../../domain/countries';
 import { useNow } from '../../domain/useNow';
 import { useT } from '../../i18n/useT';
@@ -33,6 +35,20 @@ export default function ProtocolView({
     if (next.profileId) setLastUsed(next.profileId);
     setRun(next);
   };
+
+  // Warm the first clip of every age group while the start screen is open, so
+  // the first step does not wait for the network after the Start tap.
+  useEffect(() => {
+    if (run) return;
+    getVoicePlayer().preload(
+      PROTOCOL_AGE_GROUPS.flatMap((g) => {
+        const l = loadProtocol(country, g);
+        return l.status === 'ok'
+          ? [clipUrl(country, g, l.file.graph.entry)]
+          : [];
+      }),
+    );
+  }, [run, country]);
 
   const lookup = run ? loadProtocol(country, run.group) : null;
 

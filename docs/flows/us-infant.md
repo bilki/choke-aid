@@ -4,7 +4,7 @@
 
 - Country: US (en)
 - Age band: infant (0 to under 12 months)
-- Content version: 0.2.0 (2026-12-31)
+- Content version: 0.2.1 (2026-12-31)
 - Review status: pending-clinician-review
 
 ```mermaid
@@ -19,10 +19,11 @@ flowchart TD
   n_back_blows["Give 5 firm blows between the shoulder blades with your palm."]
   n_back_check{"Is the object out, or is the baby breathing or crying?"}
   n_ct_turn["Turn the baby face up on your thigh, head supported and lower."]
-  n_ct_hands["Put two thumbs just below the nipple line, fingers around the chest."]
+  n_ct_hands["Put two thumbs on the lower breastbone, just below the nipple line."]
   n_chest_thrusts["Give 5 sharp chest thrusts."]
   n_chest_check{"Is the object out, or is the baby breathing or crying?"}
   n_u_lay["Lay the baby on the back on a firm, flat surface."]
+  n_u_aed["If someone else is there, send them for an AED."]
   n_u_alone["If alone, do CPR for 1 minute, then go for help. (no phone)"]
   n_u_look["Look in the mouth and remove an object only if you see it."]
   n_u_airway["Tilt the baby's head to a neutral position."]
@@ -51,7 +52,8 @@ flowchart TD
   n_chest_check -->|"Yes, breathing or crying"| n_recovered
   n_chest_check -->|"No, still choking"| n_bb_position
   n_chest_check -->|"Limp, not responding"| n_u_lay
-  n_u_lay --> n_u_alone
+  n_u_lay --> n_u_aed
+  n_u_aed --> n_u_alone
   n_u_alone --> n_u_look
   n_u_look --> n_u_airway
   n_u_airway --> n_u_breaths
@@ -80,6 +82,7 @@ Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = 
 - `chest-thrusts`: [1] [2] [4] [6]
 - `chest-check`: [1] [2] [4] [5]
 - `u-lay`: [1] [4] [6] [7]
+- `u-aed`: [1] [4] [6] [7]
 - `u-alone`: [1] [4] [6] [7]
 - `u-look`: [1] [2] [4] [6]
 - `u-airway`: [4] [7] [8] [9]

@@ -4,7 +4,7 @@
 
 - Country: ES (es)
 - Age band: older (96 to under 216 months)
-- Content version: 0.3.0 (2026-12-31)
+- Content version: 0.3.1 (2026-12-31)
 - Review status: pending-clinician-review
 
 ```mermaid
@@ -25,6 +25,7 @@ flowchart TD
   n_chest_thrusts["Cubre el puño con tu otra mano y comprime hacia ti, hasta 5 veces."]
   n_thrust_check{"¿Ha salido el objeto, o la persona tose, habla o respira?"}
   n_u_lay["Túmbala con cuidado en el suelo, boca arriba."]
+  n_u_aed["Si hay alguien más, que busque un DEA (desfibrilador)."]
   n_u_look["Mira en la boca y saca el objeto solo si lo ves con claridad."]
   n_u_age{"¿Es un niño o un adolescente, todavía no un adulto?"}
   n_u_airway5["Inclina la cabeza hacia atrás y levanta la barbilla."]
@@ -56,7 +57,8 @@ flowchart TD
   n_thrust_check -->|"Sí, respira o habla"| n_recovered
   n_thrust_check -->|"No, sigue atragantada"| n_bb_position
   n_thrust_check -->|"Flácida, no responde"| n_u_lay
-  n_u_lay --> n_u_look
+  n_u_lay --> n_u_aed
+  n_u_aed --> n_u_look
   n_u_look --> n_u_age
   n_u_age -->|"Sí, menor de 18 años"| n_u_airway5
   n_u_age -->|"No, es un adulto"| n_u_cpr
@@ -90,6 +92,7 @@ Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = 
 - `chest-thrusts`: [2] [8] [9]
 - `thrust-check`: [1] [2] [3] [11]
 - `u-lay`: [2] [3] [5] [8] [10] [12]
+- `u-aed`: [2] [3] [5] [8] [10] [12]
 - `u-look`: [1] [2] [3] [11]
 - `u-age`: [2] [3] [10] [12]
 - `u-airway5`: [2] [3] [10] [13]

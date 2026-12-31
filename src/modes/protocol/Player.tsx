@@ -35,37 +35,31 @@ export default function Player({
     { ageMonths, canCall },
     player.initial,
   );
-  const [confirmingRestart, setConfirmingRestart] = useState(false);
+  // The step the restart confirmation was opened on; it closes on any move.
+  const [confirmingFor, setConfirmingFor] = useState<string | null>(null);
 
   const nodeId = state.history[state.history.length - 1];
   const node = player.nodes.get(nodeId);
   const first = state.history.length === 1;
+  const confirmingRestart = confirmingFor === nodeId;
 
   useVoice(nodeId, clipUrl(country, group, nodeId));
 
   // Warm the clips this step can lead to, so the next step starts at once.
+  // Targets are resolved like a real move, so a skipped step is not warmed.
+  const upcoming = player.upcoming(state).join('|');
   useEffect(() => {
-    const here = player.nodes.get(nodeId);
-    if (!here) return;
-    const next =
-      here.kind === 'decision'
-        ? here.options.map((o) => o.next)
-        : here.kind === 'terminal'
-          ? []
-          : [here.next];
-    getVoicePlayer().preload([
-      clipUrl(country, group, nodeId),
-      ...next.map((id) => clipUrl(country, group, id)),
-    ]);
-  }, [player, country, group, nodeId]);
+    getVoicePlayer().preload(
+      [nodeId, ...(upcoming ? upcoming.split('|') : [])].map((id) =>
+        clipUrl(country, group, id),
+      ),
+    );
+  }, [country, group, nodeId, upcoming]);
 
-  // Move focus to the step text on a step change (not on first render).
+  // Move focus to the step text on mount (after Start) and on every step
+  // change, so a screen reader announces the new step.
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const lastNode = useRef(nodeId);
   useEffect(() => {
-    if (lastNode.current === nodeId) return;
-    lastNode.current = nodeId;
-    setConfirmingRestart(false);
     headingRef.current?.focus({ preventScroll: true });
   }, [nodeId]);
 
@@ -159,7 +153,7 @@ export default function Player({
                 <button
                   type="button"
                   className="restart-button"
-                  onClick={() => setConfirmingRestart(false)}
+                  onClick={() => setConfirmingFor(null)}
                 >
                   {t('restartCancel')}
                 </button>
@@ -168,7 +162,7 @@ export default function Player({
               <button
                 type="button"
                 className="restart-button"
-                onClick={first ? onLeave : () => setConfirmingRestart(true)}
+                onClick={first ? onLeave : () => setConfirmingFor(nodeId)}
               >
                 {t('startOver')}
               </button>

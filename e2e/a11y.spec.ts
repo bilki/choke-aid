@@ -152,8 +152,8 @@ test('keyboard only: start screen to the first answer', async ({ page }) => {
   expect(seen[3]).toMatch(/^Start: Baby/);
   await page.keyboard.press('Enter');
   await expect(page.locator('.step-text')).toBeVisible();
-  // The answers are reachable and activated with the keyboard.
-  await page.keyboard.press('Tab');
+  // Focus moves to the step text, so one Tab reaches the first button.
+  await expect(page.locator('.step-text')).toBeFocused();
   await page.keyboard.press('Tab');
   const focused = await page.evaluate(() =>
     document.activeElement?.closest('.player-actions') ? true : false,

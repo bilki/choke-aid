@@ -93,7 +93,7 @@ describe('player auto answers', () => {
     s = run(p, s, answer(p, s, /^No, silent/), { type: 'next' });
     s = run(p, s, { type: 'next' }, { type: 'next' });
     s = run(p, s, answer(p, s, /^Limp, not responding/));
-    s = run(p, s, { type: 'next' }, { type: 'next' });
+    s = run(p, s, { type: 'next' }, { type: 'next' }, { type: 'next' });
     return { p, s };
   };
 
@@ -170,6 +170,16 @@ describe('player phone precondition (when)', () => {
     expect(s.history).toEqual(['shout', 'step2', 'alone']);
     s = run(p, s, { type: 'next' });
     expect(current(s)).toBe('end');
+  });
+
+  it('upcoming resolves through skipped steps', () => {
+    const can = p.initial({ ageMonths: null });
+    expect(p.upcoming(can)).toEqual(['step2']);
+    const no = p.initial({ ageMonths: null, canCall: false });
+    expect(p.upcoming(no)).toEqual(['step2']);
+    expect(p.upcoming(run(p, no, { type: 'next' }, { type: 'next' }))).toEqual([
+      'end',
+    ]);
   });
 
   it('Back after a skip lands on the previous shown step', () => {

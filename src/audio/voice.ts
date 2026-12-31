@@ -150,7 +150,9 @@ export class VoicePlayer {
   stop(): void {
     this.token++;
     const audio = this.audio;
-    if (audio) {
+    // Only pause a real clip. Pausing the silent unlock clip before it
+    // settles could leave the element locked on iOS Safari.
+    if (audio && this.status === 'playing') {
       try {
         audio.pause();
       } catch {
