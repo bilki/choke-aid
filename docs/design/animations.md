@@ -22,7 +22,7 @@ All art is original work created in this repository as inline React SVG and CSS 
 - `reducedMotion`: optional override. Default comes from `useReducedMotion()` (`prefers-reduced-motion: reduce`, updates live).
 - `paused`: freezes the loop (`animation-play-state: paused`).
 
-Animated mode adds class `sa-animated`; reduced motion renders the same pose with class `sa-static` and no keyframes applies (the global reduced-motion rule in `theme.css` also disables them). Only `transform` and `opacity` are animated.
+Animated mode adds class `sa-animated`; reduced motion renders the same pose with class `sa-static` and no keyframes applies (the global reduced-motion rule in `src/styles/base.css` also disables them). Only `transform` and `opacity` are animated.
 
 ## Accessibility decision
 
@@ -32,7 +32,7 @@ Motion is never the only cue: scenes draw arrows for the movement direction (all
 
 ## Theming
 
-Colours are `currentColor`, a tint derived with `color-mix(currentColor 14%)`, and `--anim-accent` (defined in `src/styles/theme.css`, equal to `--protocol-emergency`). A dark theme only needs to redefine `--anim-accent` (and the text colour). Accent `#b00020` is 7.2:1 on white (see `palette.md`).
+Colours are `currentColor`, a tint derived with `color-mix(currentColor 14%)`, and `--anim-accent` (defined in `src/styles/tokens.css`, equal to `--tint`). A dark theme only needs to redefine `--anim-accent` (and the text colour). Accent `#b00020` is 7.2:1 on white (see `palette.md`).
 
 ## The set
 

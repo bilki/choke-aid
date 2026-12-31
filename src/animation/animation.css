@@ -1,4 +1,4 @@
-/* Colours come from theme.css variables (--anim-*) and currentColor, so a
+/* Colours come from tokens.css variables (--anim-*) and currentColor, so a
    future dark theme only has to redefine the variables. */
 .step-animation {
   display: block;

@@ -2,7 +2,7 @@
 
 > **Content pending clinician review.** Nothing here is verified medical guidance.
 
-Code: `src/styles/theme.css` (section "Protocol: one viewport"), checked by `e2e/layout.spec.ts`.
+Code: `src/styles/protocol.css` (the layout half, after the visual rules), tokens in `src/styles/tokens.css`, checked by `e2e/layout.spec.ts`.
 
 ## Rule
 
@@ -34,6 +34,10 @@ The instruction text uses `clamp()` and never goes below 1.125rem. The layout te
 ## Hands free screens
 
 The loop and CPR screens add a counter row (counter, cycle and time) and two exit buttons, half of the action area each: side by side in portrait, stacked in the right column in landscape, at least 72 px, equal size. The floating mute toggle (44 px) is out of the flow. It sits in the animation corner, and when the animation is hidden a 52 by 46 px float at the start of the text keeps it clear of the text. To fit at 160% and in short landscape screens with long Spanish text and wide fonts: one note per screen, Back loses its arrow and Back and Start over get tighter padding on narrow (under 21rem) and landscape screens, and screens under 20rem tall in landscape use slightly smaller answers and notes. In landscape the media only takes free height (`flex: 1 1 0`, at most 35dvh), and the text rows grow with their content, so text never runs under Back and Start over.
+
+## Visual layer (redesign)
+
+`protocol.css` starts with the visual rules (buttons, emergency bar, step text) and then holds the layout rules unchanged. Differences that matter for layout: the safe area insets live on `.app-protocol` (left, right, bottom) and on the emergency bar (top, so its red reaches under a status bar); `.player-controls` has `margin-top: auto` so answers sit at the bottom of a portrait screen; a roomy tier (`@container proto (min-height: 44rem) and (orientation: portrait)`) adds padding and gaps on tall phones only (390x844 at 100% is 52rem, a 640px phone at 130% is 31rem and never gets it); the global `box-sizing: border-box` replaces the old content-box defaults.
 
 ## Animation region budget
 
