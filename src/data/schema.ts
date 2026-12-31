@@ -114,6 +114,7 @@ export const GraphSchema = z.object({
 });
 
 export type ProtocolNode = z.infer<typeof NodeSchema>;
+export type CprNode = z.infer<typeof CprNodeSchema>;
 export type ProtocolGraph = z.infer<typeof GraphSchema>;
 
 /** Ids a node can lead to. Terminals lead nowhere. */
