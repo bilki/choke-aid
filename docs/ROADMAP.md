@@ -50,11 +50,11 @@ Still open: **clinician review** of the content, including the `spoken` strings,
 - QA on real devices (iOS Safari, Android Chrome, installed PWA, offline).
 - Final clinician review and sign off before public release.
 
-## Known follow-ups from Phase 1 (not addressed in Phase 3)
+## Phase 1 follow-ups (fixed)
 
-Phase 3 fixed only the disclaimer versus the emergency bar on a direct `#/protocol` link and the age band recompute. These remain open and belong to Phase 5 or earlier:
+All four follow-ups left open after Phase 1 are fixed:
 
-- **Silent localStorage save failure.** If saving to `localStorage` fails (full or blocked storage), the app does not tell the user and the profile is lost on reload.
-- **Deploy without e2e.** `deploy.yml` publishes on push to `main` without running the e2e checks that CI runs on pull requests.
-- **Import confirmation.** Importing a backup replaces the stored data without asking first.
-- **Install hint i18n and html lang.** The install hint is not translated, and the `lang` attribute of the page does not follow the country language.
+- **Silent localStorage save failure.** The app keeps data in memory, shows a dismissible warning on Home and Settings (never in Protocol mode) advising an export, retries on the next change and clears the warning once a save succeeds.
+- **Deploy without e2e.** `deploy.yml` calls `ci.yml` (reusable workflow) so deploys run lint, typecheck, unit tests, build, size budget and e2e first.
+- **Import confirmation.** Importing a backup validates the file, then asks for confirmation with the current and incoming profile counts and country. Cancel is focused by default.
+- **Install hint i18n and html lang.** The install hint is in the dictionary (English and Spanish), and `<html lang>` follows the country (`en`, `en-GB`, `es`).

@@ -14,7 +14,7 @@ Phase 2 (research and protocols) has written step by step choking and CPR protoc
 
 Phase 3 (protocol UX) adds a one step per screen player: large answer buttons, bundled voice guidance (US and UK English, Spanish, recorded as MP3 and played offline from the service worker cache, never device speech synthesis), original animations that respect reduced motion, a CPR rhythm aid, a dark theme, and accessibility and offline end to end checks. The UK voice needs the credit shown under Voice credits in Settings.
 
-The Guide is still a stub. See [docs/ROADMAP.md](docs/ROADMAP.md), including the known Phase 1 follow-ups that are still open.
+The Guide is still a stub. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Development
 
