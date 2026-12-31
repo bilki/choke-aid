@@ -36,6 +36,22 @@ async function advanceTo(page: Page, country: Country, kind: string) {
   }
 }
 
+async function advanceToMoves(
+  page: Page,
+  nodes: ReturnType<typeof infantGraph>['nodes'],
+  path: ReturnType<typeof pathTo>,
+) {
+  for (const move of path) {
+    const node = nodes.get(move.id)!;
+    await expect(page.locator('.step-text')).toHaveText(node.text);
+    if (node.kind === 'decision') {
+      await page.locator('.player-actions button').nth(move.option!).click();
+    } else {
+      await page.getByRole('button', { name: /^(Next|Siguiente)$/ }).click();
+    }
+  }
+}
+
 const SCHEMES = ['light', 'dark'] as const;
 const MOTIONS = ['reduce', 'no-preference'] as const;
 
@@ -61,6 +77,12 @@ for (const scheme of SCHEMES) {
           page.getByRole('heading', { name: /Settings/ }),
         ).toBeVisible();
         await audit(page, 'settings');
+        await page.getByRole('button', { name: 'Show the disclaimer' }).click();
+        await expect(page.getByRole('dialog')).toBeVisible();
+        await audit(page, 'settings about dialog');
+        await page.getByRole('button', { name: /I understand/ }).click();
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+        await audit(page, 'settings about section');
       });
 
       test('disclaimer dialog on home', async ({ page }) => {
@@ -80,6 +102,28 @@ for (const scheme of SCHEMES) {
           await expect(page.locator('.step-text')).toBeVisible();
           await audit(page, `protocol ${country} decision`);
           if (country === 'US') {
+            await advanceTo(page, country, 'terminal');
+            await audit(page, 'protocol US terminal');
+          }
+        });
+      }
+
+      for (const country of ['US', 'UK', 'ES'] as const) {
+        test(`protocol ${country} note and cpr steps`, async ({ page }) => {
+          await seedInfant(page, country);
+          await page.goto('/choke-aid/#/protocol');
+          await startRun(page);
+          {
+            const { entry, nodes } = infantGraph(country);
+            const withNote = pathTo(nodes, entry, (n) => !!n.note);
+            await advanceToMoves(page, nodes, withNote);
+            await expect(page.locator('.step-note')).toBeVisible();
+            await audit(page, `protocol ${country} step with note`);
+          }
+          if (country === 'US') {
+            await page.goto('/choke-aid/#/protocol');
+            await page.reload();
+            await startRun(page);
             await advanceTo(page, country, 'cpr');
             await expect(page.locator('.step-cpr')).toBeVisible();
             await audit(page, 'protocol US cpr step');
@@ -89,3 +133,34 @@ for (const scheme of SCHEMES) {
     });
   }
 }
+
+test('keyboard only: start screen to the first answer', async ({ page }) => {
+  await seedInfant(page, 'US');
+  await page.goto('/choke-aid/#/protocol');
+  await expect(page.locator('.start-screen')).toBeVisible();
+  // Tab order: call link, Yes, No, then the start buttons.
+  const seen: string[] = [];
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press('Tab');
+    seen.push(
+      await page.evaluate(() => document.activeElement?.textContent ?? ''),
+    );
+  }
+  expect(seen[0]).toMatch(/Call 911/);
+  expect(seen[1]).toBe('Yes');
+  expect(seen[2]).toBe('No');
+  expect(seen[3]).toMatch(/^Start: Baby/);
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.step-text')).toBeVisible();
+  // The answers are reachable and activated with the keyboard.
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  const focused = await page.evaluate(() =>
+    document.activeElement?.closest('.player-actions') ? true : false,
+  );
+  expect(focused).toBe(true);
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.step-text')).not.toHaveText(
+    'Is the baby coughing hard or crying strongly?',
+  );
+});

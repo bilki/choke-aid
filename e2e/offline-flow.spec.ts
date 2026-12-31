@@ -111,6 +111,11 @@ for (const vp of VIEWPORTS) {
           });
       });
       page.on('requestfailed', (r) => failed.push(r.url()));
+      const consoleErrors: string[] = [];
+      page.on('console', (m) => {
+        if (m.type() === 'error') consoleErrors.push(m.text());
+      });
+      page.on('pageerror', (e) => consoleErrors.push(String(e)));
 
       // Online first: install the service worker and wait for the full precache.
       await page.goto('/choke-aid/');
@@ -212,6 +217,7 @@ for (const vp of VIEWPORTS) {
         expect(r.fromSW, `served by the service worker: ${r.url}`).toBe(true);
       }
       expect(failed).toEqual([]);
+      expect(consoleErrors).toEqual([]);
     });
   }
 }

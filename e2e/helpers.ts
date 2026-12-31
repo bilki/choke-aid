@@ -13,6 +13,7 @@ interface FlowNode {
   id: string;
   kind: 'step' | 'decision' | 'cpr' | 'terminal';
   text: string;
+  note?: string;
   next?: string;
   /** Phone precondition: the run asks nothing, so e2e runs with a phone. */
   when?: 'can-call' | 'cannot-call';
