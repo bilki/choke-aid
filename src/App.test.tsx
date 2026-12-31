@@ -204,4 +204,22 @@ describe('document language', () => {
     );
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
+
+  it('loads the Guide route lazily', async () => {
+    window.location.hash = '#/guide';
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        country: 'US',
+        profiles: [],
+        lastUsedProfileId: null,
+      }),
+    );
+    render(<App />);
+    expect(
+      await screen.findByRole('heading', { name: 'What to do' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('note')).toHaveTextContent(/clinician review/);
+  });
 });
