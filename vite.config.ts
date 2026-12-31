@@ -2,14 +2,17 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
+import pkg from './package.json' with { type: 'json' };
+
 const base = '/choke-aid/';
 
 export default defineConfig({
   base,
+  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
       includeAssets: ['icons/apple-touch-icon.png', 'icons/icon.svg'],
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,json,mp3,woff2}'],
@@ -20,7 +23,7 @@ export default defineConfig({
         name: 'Choke Aid',
         short_name: 'Choke Aid',
         description:
-          'Offline choking first aid guidance (placeholder content, not medical advice yet).',
+          'Offline choking first aid guidance (content pending clinician review, not medical advice yet).',
         start_url: base,
         scope: base,
         display: 'standalone',

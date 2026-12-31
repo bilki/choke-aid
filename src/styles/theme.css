@@ -130,8 +130,12 @@ input,
   font-weight: 600;
 }
 
-.step-count {
-  margin: 0;
+.step-note {
+  font-size: 1.125rem;
+}
+
+.big-button-secondary {
+  font-weight: 500;
 }
 
 .modal-backdrop {

@@ -19,5 +19,5 @@ In an emergency the user should not have to answer questions before seeing help.
 ## Notes
 
 - Adults share the "older" group. The app has one protocol file per country and group: infant, child, older.
-- Age band thresholds are provisional and unverified (see `docs/METHODOLOGY.md`).
-- Protocol mode shows no disclaimers, only the placeholder content banner while content is unverified. Disclaimers appear once at launch and in Guide mode.
+- Age band thresholds are documented in `docs/METHODOLOGY.md` (age bands), per file in `ageCoverage`.
+- Protocol mode shows no disclaimers, only the "content pending clinician review" banner while a file's `reviewStatus` is `pending-clinician-review`. Disclaimers appear once at launch and in Guide mode.

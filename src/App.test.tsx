@@ -4,7 +4,7 @@ import App, { DISCLAIMER_SESSION_KEY } from './App';
 import { STORAGE_KEY } from './storage/persist';
 
 describe('App', () => {
-  it('renders the title and placeholder notice on the home screen', () => {
+  it('renders the title and pending review notice on the home screen', () => {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
@@ -18,7 +18,9 @@ describe('App', () => {
     expect(
       screen.getByRole('heading', { name: 'Choke Aid' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('note')).toHaveTextContent(/placeholder/i);
+    expect(screen.getByRole('note')).toHaveTextContent(
+      /pending clinician review/i,
+    );
     expect(screen.getByRole('link', { name: /Protocol/ })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Guide/ })).toBeInTheDocument();
   });
@@ -29,7 +31,7 @@ describe('App', () => {
     const first = render(<App />);
     const dialog = screen.getByRole('dialog');
     expect(dialog).toHaveTextContent(/not a substitute/);
-    expect(dialog).toHaveTextContent(/placeholder content/);
+    expect(dialog).toHaveTextContent(/pending clinician review/);
     await user.click(screen.getByRole('button', { name: /I understand/ }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     first.unmount();

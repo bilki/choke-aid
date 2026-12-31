@@ -1,4 +1,4 @@
-import { ageGroupForProfile } from './ageGroup';
+import { ageGroupForProfile, ageMonthsForProfile } from './ageGroup';
 
 const profile = (year: number, month: number) => ({
   id: 'a',
@@ -22,5 +22,16 @@ describe('ageGroupForProfile', () => {
   });
   it('returns null for a future birth', () => {
     expect(ageGroupForProfile(profile(2026, 1), now)).toBeNull();
+  });
+});
+
+describe('ageMonthsForProfile', () => {
+  const now = new Date(2025, 5, 15); // June 2025
+  it('counts whole months and flips at 216 months (18 years)', () => {
+    expect(ageMonthsForProfile(profile(2007, 7), now)).toBe(215);
+    expect(ageMonthsForProfile(profile(2007, 6), now)).toBe(216);
+  });
+  it('returns null for a future birth', () => {
+    expect(ageMonthsForProfile(profile(2026, 1), now)).toBeNull();
   });
 });

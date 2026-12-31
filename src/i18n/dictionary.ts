@@ -3,7 +3,7 @@ import type { Language } from '../domain/countries';
 const en = {
   appTitle: 'Choke Aid',
   placeholderNote:
-    'Placeholder content. This app does not yet contain verified medical guidance. In an emergency, call your local emergency number.',
+    'Content pending clinician review. This app has not been verified by a clinician. In an emergency, call your local emergency number.',
   countryTitle: 'Where are you?',
   countryHelp: 'This sets the emergency number and the language.',
   countryUS: 'United States',
@@ -58,9 +58,12 @@ const en = {
   guideSub: 'Learn before an emergency',
   disclaimerTitle: 'Before you continue',
   disclaimerBody:
-    'This app is not a substitute for first aid training or emergency services. The content in this version is placeholder content and has not been medically verified.',
+    'This app is not a substitute for first aid training or emergency services. The content in this version is pending clinician review and has not been medically verified.',
   disclaimerContinue: 'I understand, continue',
-  placeholderBanner: 'PLACEHOLDER CONTENT, NOT VERIFIED MEDICAL GUIDANCE',
+  placeholderBanner:
+    'CONTENT PENDING CLINICIAN REVIEW. NOT VERIFIED MEDICAL GUIDANCE.',
+  reviewBanner:
+    'CONTENT PENDING CLINICIAN REVIEW. NOT VERIFIED MEDICAL GUIDANCE.',
   showing: 'Showing: {who}',
   groupInfant: 'Baby (under 1)',
   groupChild: 'Child (1 to 7)',
@@ -75,7 +78,6 @@ const en = {
     'Step by step help for this age group is not available yet. Call the emergency number now.',
   next: 'Next',
   startOver: 'Start over',
-  stepCount: 'Step {i} of {n}',
   backHome: 'Home',
   guideTitle: 'Guide',
   guideIntro: 'The illustrated guide arrives in a later phase.',
@@ -83,8 +85,15 @@ const en = {
   guideDisclaimer1:
     'This app is not a substitute for first aid training or emergency services.',
   guideDisclaimer2:
-    'All medical content in this version is placeholder content and has not been verified.',
+    'All medical content in this version is pending clinician review and has not been verified.',
   guideDocsLink: 'Project documentation (roadmap, methodology, sources)',
+  updateAvailable: 'A new version is ready.',
+  updateAction: 'Update',
+  updateDismiss: 'Later',
+  updateSettingsLabel: 'App update',
+  contentVersionLabel: 'Protocol content version',
+  contentVersionUnknown: 'not available yet',
+  appVersionLabel: 'App version',
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -92,15 +101,15 @@ export type TranslationKey = keyof typeof en;
 const es: Record<TranslationKey, string> = {
   appTitle: 'Choke Aid',
   placeholderNote:
-    'Contenido provisional. Esta app aún no contiene guías médicas verificadas. En una emergencia, llame al número de emergencias.',
-  countryTitle: '¿Dónde está?',
+    'Contenido pendiente de revisión clínica. Esta app no ha sido verificada por un profesional sanitario. En una emergencia, llama al número de emergencias.',
+  countryTitle: '¿Dónde estás?',
   countryHelp: 'Esto define el número de emergencias y el idioma.',
   countryUS: 'Estados Unidos',
   countryUK: 'Reino Unido',
   countryES: 'España',
   childTitle: 'Añadir un niño (opcional)',
   childHelp:
-    'Se guarda solo en este dispositivo. Puede omitirlo y elegir un grupo de edad.',
+    'Se guarda solo en este dispositivo. Puedes omitirlo y elegir un grupo de edad.',
   nameLabel: 'Nombre o apodo (opcional)',
   birthMonthLabel: 'Mes de nacimiento',
   birthYearLabel: 'Año de nacimiento',
@@ -108,7 +117,7 @@ const es: Record<TranslationKey, string> = {
   saveChild: 'Guardar y continuar',
   skipChild: 'Omitir por ahora',
   back: 'Atrás',
-  errorBirthRequired: 'Elija un mes y un año de nacimiento.',
+  errorBirthRequired: 'Elige un mes y un año de nacimiento.',
   errorBirthFuture: 'La fecha de nacimiento no puede ser futura.',
   settingsTitle: 'Ajustes',
   openSettings: 'Ajustes',
@@ -130,41 +139,43 @@ const es: Record<TranslationKey, string> = {
   importBackup: 'Importar copia',
   importSuccess: 'Copia importada.',
   importErrorInvalidJson:
-    'Este archivo no es JSON válido. Sus datos no se han cambiado.',
+    'Este archivo no es JSON válido. Tus datos no se han cambiado.',
   importErrorNotObject:
-    'Este archivo no es una copia de Choke Aid. Sus datos no se han cambiado.',
+    'Este archivo no es una copia de Choke Aid. Tus datos no se han cambiado.',
   importErrorVersion:
-    'Esta copia tiene una versión no compatible. Sus datos no se han cambiado.',
+    'Esta copia tiene una versión no compatible. Tus datos no se han cambiado.',
   importErrorData:
-    'Esta copia tiene datos que faltan o no son válidos. Sus datos no se han cambiado.',
-  importErrorRead: 'No se pudo leer el archivo. Sus datos no se han cambiado.',
+    'Esta copia tiene datos que faltan o no son válidos. Tus datos no se han cambiado.',
+  importErrorRead: 'No se pudo leer el archivo. Tus datos no se han cambiado.',
   emergencyNumber: 'Número de emergencias: {n}',
   home: 'Inicio',
-  homePrompt: '¿Qué necesita?',
+  homePrompt: '¿Qué necesitas?',
   protocolButton: 'Protocolo',
   protocolSub: 'Ayuda paso a paso ahora',
   guideButton: 'Guía',
-  guideSub: 'Aprenda antes de una emergencia',
+  guideSub: 'Aprende antes de una emergencia',
   disclaimerTitle: 'Antes de continuar',
   disclaimerBody:
-    'Esta app no sustituye la formación en primeros auxilios ni a los servicios de emergencia. El contenido de esta versión es provisional y no ha sido verificado médicamente.',
+    'Esta app no sustituye la formación en primeros auxilios ni a los servicios de emergencia. El contenido de esta versión está pendiente de revisión clínica y no ha sido verificado médicamente.',
   disclaimerContinue: 'Lo entiendo, continuar',
-  placeholderBanner: 'CONTENIDO PROVISIONAL, NO ES UNA GUÍA MÉDICA VERIFICADA',
+  placeholderBanner:
+    'CONTENIDO PENDIENTE DE REVISIÓN CLÍNICA. NO ES UNA GUÍA MÉDICA VERIFICADA.',
+  reviewBanner:
+    'CONTENIDO PENDIENTE DE REVISIÓN CLÍNICA. NO ES UNA GUÍA MÉDICA VERIFICADA.',
   showing: 'Mostrando: {who}',
   groupInfant: 'Bebé (menos de 1 año)',
   groupChild: 'Niño (1 a 7 años)',
   groupOlder: 'Niño mayor o adulto (8+)',
-  chooseGroup: 'Elija un grupo de edad',
+  chooseGroup: 'Elige un grupo de edad',
   ageGroupsLabel: 'Grupo de edad',
   profilesLabel: 'Niño',
   callEmergency: 'Llamar al {n}',
   emergencyBarLabel: 'Emergencias',
   unavailableTitle: 'Aún no disponible',
   unavailableBody:
-    'La ayuda paso a paso para este grupo de edad aún no está disponible. Llame ahora al número de emergencias.',
+    'La ayuda paso a paso para este grupo de edad aún no está disponible. Llama ahora al número de emergencias.',
   next: 'Siguiente',
   startOver: 'Volver a empezar',
-  stepCount: 'Paso {i} de {n}',
   backHome: 'Inicio',
   guideTitle: 'Guía',
   guideIntro: 'La guía ilustrada llegará en una fase posterior.',
@@ -172,9 +183,16 @@ const es: Record<TranslationKey, string> = {
   guideDisclaimer1:
     'Esta app no sustituye la formación en primeros auxilios ni a los servicios de emergencia.',
   guideDisclaimer2:
-    'Todo el contenido médico de esta versión es provisional y no ha sido verificado.',
+    'Todo el contenido médico de esta versión está pendiente de revisión clínica y no ha sido verificado.',
   guideDocsLink:
     'Documentación del proyecto (hoja de ruta, metodología, fuentes)',
+  updateAvailable: 'Hay una nueva versión lista.',
+  updateAction: 'Actualizar',
+  updateDismiss: 'Más tarde',
+  updateSettingsLabel: 'Actualización de la app',
+  contentVersionLabel: 'Versión del contenido de protocolos',
+  contentVersionUnknown: 'aún no disponible',
+  appVersionLabel: 'Versión de la app',
 };
 
 export const dictionaries: Record<Language, Record<TranslationKey, string>> = {

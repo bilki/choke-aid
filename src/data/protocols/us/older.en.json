@@ -1,0 +1,322 @@
+{
+  "schemaVersion": 2,
+  "country": "US",
+  "language": "en",
+  "ageBand": "older",
+  "contentVersion": "0.1.0",
+  "contentDate": "2026-12-31",
+  "reviewStatus": "pending-clinician-review",
+  "ageCoverage": {
+    "minMonths": 96,
+    "maxMonths": 216
+  },
+  "title": "US: Older child (8 to 17) and adult choking and CPR",
+  "sources": [
+    {
+      "title": "MedlinePlus: Choking, adult or child over 1 year",
+      "url": "https://medlineplus.gov/ency/article/000049.htm",
+      "publisher": "MedlinePlus",
+      "issuer": "NIH National Library of Medicine",
+      "type": "government",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "AHA 2025 guidelines highlights",
+      "url": "https://cpr.heart.org/-/media/CPR-Files/2025-documents-for-cpr-heart-edits-posting/Resuscitation-Science/252500_Hghlghts_2025ECCGuidelines.pdf",
+      "publisher": "American Heart Association",
+      "issuer": "American Heart Association",
+      "type": "professional",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "ERC Guidelines 2025: First Aid",
+      "url": "https://doi.org/10.1016/j.resuscitation.2025.110752",
+      "publisher": "Resuscitation (Elsevier)",
+      "issuer": "European Resuscitation Council",
+      "type": "professional",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "Cleveland Clinic: Choking",
+      "url": "https://my.clevelandclinic.org/health/symptoms/choking",
+      "publisher": "Cleveland Clinic",
+      "issuer": "Cleveland Clinic",
+      "type": "professional",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "AHA newsroom: updated CPR guidelines, choking response",
+      "url": "https://newsroom.heart.org/news/updated-cpr-guidelines-tackle-choking-response-opioid-related-emergencies-and-a-revised-chain-of-survival",
+      "publisher": "AHA newsroom",
+      "issuer": "American Heart Association",
+      "type": "professional",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "Sacramento County: First aid procedures for choking",
+      "url": "https://sacramentoready.saccounty.gov/us/en/are-you-prepared/first-aid-and-cpr/first-aid-procedures-for-choking.html",
+      "publisher": "Sacramento Ready",
+      "issuer": "Sacramento County",
+      "type": "government",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "MedlinePlus: Choking, unconscious adult or child over 1 year",
+      "url": "https://medlineplus.gov/ency/article/000051.htm",
+      "publisher": "MedlinePlus",
+      "issuer": "NIH National Library of Medicine",
+      "type": "government",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "MedlinePlus: CPR, adult and child after puberty",
+      "url": "https://medlineplus.gov/ency/article/000013.htm",
+      "publisher": "MedlinePlus",
+      "issuer": "NIH National Library of Medicine",
+      "type": "government",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "ERC Guidelines 2025: Paediatric Life Support",
+      "url": "https://doi.org/10.1016/j.resuscitation.2025.110767",
+      "publisher": "Resuscitation (Elsevier)",
+      "issuer": "European Resuscitation Council",
+      "type": "professional",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "MedlinePlus: CPR, child 1 year to puberty",
+      "url": "https://medlineplus.gov/ency/article/000012.htm",
+      "publisher": "MedlinePlus",
+      "issuer": "NIH National Library of Medicine",
+      "type": "government",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "ERC Guidelines 2025: Resuscitation for Everyone",
+      "url": "https://www.erc.edu/media/p5ymaeej/gl2025_layperson_book_ipdf-v11-e.pdf",
+      "publisher": "European Resuscitation Council",
+      "issuer": "European Resuscitation Council",
+      "type": "professional",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "American Red Cross: Adult CPR steps",
+      "url": "https://www.redcross.org/take-a-class/cpr/performing-cpr/cpr-steps",
+      "publisher": "American Red Cross",
+      "issuer": "American Red Cross",
+      "type": "ngo",
+      "accessed": "2026-12-31"
+    }
+  ],
+  "graph": {
+    "entry": "assess",
+    "nodes": [
+      {
+        "id": "assess",
+        "kind": "decision",
+        "text": "Can the person cough, speak or breathe?",
+        "sourceRefs": [0, 1, 2],
+        "options": [
+          {
+            "label": "Yes, strong cough",
+            "next": "cough-watch"
+          },
+          {
+            "label": "No, cannot breathe, cough or speak, or turning blue",
+            "next": "call-help"
+          }
+        ]
+      },
+      {
+        "id": "cough-watch",
+        "kind": "step",
+        "text": "Tell them to keep coughing. Do not hit the back or put fingers in the mouth. Stay close and watch.",
+        "sourceRefs": [0, 2, 1],
+        "next": "cough-check"
+      },
+      {
+        "id": "cough-check",
+        "kind": "decision",
+        "text": "Is the cough weak or silent, or is it hard to breathe?",
+        "sourceRefs": [0, 2, 1],
+        "options": [
+          {
+            "label": "Yes, getting worse",
+            "next": "call-help"
+          },
+          {
+            "label": "Still coughing hard",
+            "next": "cough-watch"
+          },
+          {
+            "label": "No, breathing normally again",
+            "next": "recovered"
+          }
+        ]
+      },
+      {
+        "id": "call-help",
+        "kind": "step",
+        "text": "Shout for help. Have someone call 911. If you are alone, call 911 on speaker. Do not delay first aid.",
+        "sourceRefs": [0, 3, 2, 1],
+        "next": "back-blows"
+      },
+      {
+        "id": "back-blows",
+        "kind": "step",
+        "text": "Stand behind the person and lean them forward. Support the chest with one arm. Give 5 firm blows between the shoulder blades with the heel of your other hand.",
+        "sourceRefs": [0, 2, 1, 4],
+        "next": "back-check"
+      },
+      {
+        "id": "back-check",
+        "kind": "decision",
+        "text": "Is the object out, or can the person cough, speak or breathe?",
+        "sourceRefs": [2, 0],
+        "options": [
+          {
+            "label": "Yes, breathing or talking",
+            "next": "recovered"
+          },
+          {
+            "label": "No, still choking",
+            "next": "which-thrust"
+          },
+          {
+            "label": "Person is limp or not responding",
+            "next": "u-lay"
+          }
+        ]
+      },
+      {
+        "id": "which-thrust",
+        "kind": "decision",
+        "text": "Are they in late pregnancy, or can you not reach around their belly?",
+        "sourceRefs": [1, 0, 5],
+        "options": [
+          {
+            "label": "No, use abdominal thrusts",
+            "next": "abdominal-thrusts"
+          },
+          {
+            "label": "Yes, use chest thrusts",
+            "next": "chest-thrusts"
+          }
+        ]
+      },
+      {
+        "id": "abdominal-thrusts",
+        "kind": "step",
+        "text": "Stand behind them and put your arms around the belly. Make a fist and put it just above the navel, well below the breastbone. Cover it with your other hand. Give 5 quick thrusts inward and upward.",
+        "sourceRefs": [0, 2, 1, 5],
+        "next": "look-mouth",
+        "note": "Do not squeeze the rib cage."
+      },
+      {
+        "id": "chest-thrusts",
+        "kind": "step",
+        "text": "Put your arms around the chest. Make a fist and put it on the middle of the breastbone, between the nipples. Cover it with your other hand. Give 5 firm thrusts straight back.",
+        "sourceRefs": [0, 1, 5],
+        "next": "look-mouth"
+      },
+      {
+        "id": "look-mouth",
+        "kind": "step",
+        "text": "Look in the mouth. If you can see the object, take it out. Never sweep blindly with a finger.",
+        "sourceRefs": [0, 2, 5, 3],
+        "next": "thrust-check"
+      },
+      {
+        "id": "thrust-check",
+        "kind": "decision",
+        "text": "Is the object out, or can the person cough, speak or breathe?",
+        "sourceRefs": [2, 0],
+        "options": [
+          {
+            "label": "Yes, breathing or talking",
+            "next": "recovered"
+          },
+          {
+            "label": "No, still choking",
+            "next": "back-blows"
+          },
+          {
+            "label": "Person is limp or not responding",
+            "next": "u-lay"
+          }
+        ]
+      },
+      {
+        "id": "u-lay",
+        "kind": "step",
+        "text": "Lay the person on the back on a firm, flat surface.",
+        "sourceRefs": [6, 7],
+        "next": "u-call"
+      },
+      {
+        "id": "u-call",
+        "kind": "step",
+        "text": "Shout for help. If no one has called yet, call 911 now on speaker. Send someone to get an AED.",
+        "sourceRefs": [8, 6, 7, 1],
+        "next": "u-cpr"
+      },
+      {
+        "id": "u-cpr",
+        "kind": "cpr",
+        "text": "Push 30 times. Put the heel of one hand in the center of the chest and your other hand on top, with arms straight. Push down at least 2 inches (5 cm), no more than 2.4 inches (6 cm), 100 to 120 times a minute. Let the chest come back up each time.",
+        "sourceRefs": [7, 9, 10, 8, 11],
+        "next": "u-breaths",
+        "compressions": 30,
+        "breaths": 2,
+        "rateMin": 100,
+        "rateMax": 120,
+        "depth": "at least 2 inches (5 cm), no more than 2.4 inches (6 cm)"
+      },
+      {
+        "id": "u-breaths",
+        "kind": "step",
+        "text": "Look in the mouth. Take out an object only if you can see it. Tilt the head back, lift the chin, pinch the nose and give 2 breaths, about 1 second each.",
+        "sourceRefs": [6, 7, 1, 8],
+        "next": "u-check",
+        "note": "If you cannot or will not give breaths, keep pushing without stopping."
+      },
+      {
+        "id": "u-check",
+        "kind": "decision",
+        "text": "Is the person breathing or moving?",
+        "sourceRefs": [11, 7, 8],
+        "options": [
+          {
+            "label": "No, keep going",
+            "next": "u-cpr"
+          },
+          {
+            "label": "Yes",
+            "next": "recovered"
+          },
+          {
+            "label": "Help has arrived",
+            "next": "emergency-services"
+          }
+        ],
+        "note": "Keep going until help arrives, the person recovers, or you cannot continue."
+      },
+      {
+        "id": "recovered",
+        "kind": "terminal",
+        "text": "Get the person checked by a doctor, even if they seem fine.",
+        "sourceRefs": [0, 2, 3],
+        "outcome": "recovered",
+        "note": "Watch for a cough that does not go away, fever, trouble swallowing or breathing, or wheezing."
+      },
+      {
+        "id": "emergency-services",
+        "kind": "terminal",
+        "text": "Emergency help takes over. Follow their instructions.",
+        "sourceRefs": [8],
+        "outcome": "emergency-services"
+      }
+    ]
+  }
+}

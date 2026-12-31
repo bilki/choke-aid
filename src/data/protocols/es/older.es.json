@@ -1,0 +1,367 @@
+{
+  "schemaVersion": 2,
+  "country": "ES",
+  "language": "es",
+  "ageBand": "older",
+  "contentVersion": "0.2.0",
+  "contentDate": "2026-12-31",
+  "reviewStatus": "pending-clinician-review",
+  "ageCoverage": {
+    "minMonths": 96,
+    "maxMonths": 216
+  },
+  "title": "ES: Niño mayor (de 8 a 17 años) y adulto, atragantamiento y RCP",
+  "sources": [
+    {
+      "title": "AEPED: Atragantamiento en la infancia: prevención y tratamiento",
+      "url": "https://www.aeped.es/enfamilia/salud-en-familia/atragantamiento-infancia-prevencion-tratamiento",
+      "publisher": "Asociación Española de Pediatría (En Familia)",
+      "issuer": "Asociación Española de Pediatría",
+      "type": "professional",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "semFYC: Qué hacer ante un atragantamiento (Guía práctica de la salud)",
+      "url": "https://www.semfyc.es/recursos-ciudadania/guia-practica/40/427",
+      "publisher": "semFYC",
+      "issuer": "Sociedad Española de Medicina de Familia y Comunitaria",
+      "type": "professional",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "CERCP: Guías ERC 2025, Resumen Ejecutivo (traducción oficial al castellano)",
+      "url": "https://cercp.org/wp-content/uploads/2026/06/Resumen%20Ejecutivo%20Gu%C3%ADas%20ERC%202025.pdf",
+      "publisher": "Consejo Español de Resucitación Cardiopulmonar",
+      "issuer": "European Resuscitation Council (traducción CERCP)",
+      "type": "professional",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "Canal Salut: Ennuegament (en catalán)",
+      "url": "https://canalsalut.gencat.cat/ca/salut-a-z/p/primers-auxilis/ennuegaments/",
+      "publisher": "Canal Salut",
+      "issuer": "Departament de Salut, Generalitat de Catalunya",
+      "type": "government",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "Canal Salut: Reanimació cardiopulmonar (RCP) (en catalán)",
+      "url": "https://canalsalut.gencat.cat/ca/salut-a-z/p/primers-auxilis/reanimacio/",
+      "publisher": "Canal Salut",
+      "issuer": "Departament de Salut, Generalitat de Catalunya",
+      "type": "government",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "Comunidad de Madrid, Hospital Gregorio Marañón: cómo actuar ante atragantamientos infantiles",
+      "url": "https://www.comunidad.madrid/noticias/2026/12/29/pediatras-hospital-gregorio-maranon-explican-actuar-prevenir-posibles-atragantamientos-infantiles-motivo-uvas-nochevieja",
+      "publisher": "Comunidad de Madrid",
+      "issuer": "Consejería de Sanidad, Comunidad de Madrid",
+      "type": "government",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "Comunidad de Madrid, SUMMA 112: Día Mundial de la Parada Cardiorrespiratoria",
+      "url": "https://www.comunidad.madrid/noticias/2026/10/16/summa-112-comunidad-madrid-conciencia-actuacion-ciudadana-asistencial-parada-cardiorrespiratoria",
+      "publisher": "Comunidad de Madrid",
+      "issuer": "SUMMA 112",
+      "type": "government",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "OCU: Cómo actuar en caso de atragantamiento",
+      "url": "https://www.ocu.org/salud/bienestar-prevencion/consejos/atragantamiento-y-maniobra-de-heimlich",
+      "publisher": "OCU",
+      "issuer": "Organización de Consumidores y Usuarios",
+      "type": "ngo",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "CERCP: Aspectos destacados de las guías AHA 2025 (versión en español)",
+      "url": "https://cercp.org/wp-content/uploads/2026/06/Aspectos-destacados-Guias-AHA-2025.pdf",
+      "publisher": "Consejo Español de Resucitación Cardiopulmonar",
+      "issuer": "American Heart Association (versión CERCP)",
+      "type": "professional",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "ERC Guidelines 2025: Paediatric Life Support (original en inglés)",
+      "url": "https://doi.org/10.1016/j.resuscitation.2025.110767",
+      "publisher": "Resuscitation (Elsevier)",
+      "issuer": "European Resuscitation Council",
+      "type": "professional",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "ERC Guidelines 2025: First Aid (original en inglés)",
+      "url": "https://doi.org/10.1016/j.resuscitation.2025.110752",
+      "publisher": "Resuscitation (Elsevier)",
+      "issuer": "European Resuscitation Council",
+      "type": "professional",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "ERC Guidelines 2025 on Resuscitation for Everyone (original en inglés)",
+      "url": "https://www.erc.edu/media/p5ymaeej/gl2025_layperson_book_ipdf-v11-e.pdf",
+      "publisher": "European Resuscitation Council",
+      "issuer": "European Resuscitation Council",
+      "type": "professional",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "NHS: How to resuscitate a child (original en inglés)",
+      "url": "https://www.nhs.uk/baby/first-aid-and-safety/first-aid/how-to-resuscitate-a-child/",
+      "publisher": "NHS (nhs.uk)",
+      "issuer": "NHS England",
+      "type": "government",
+      "accessed": "2026-12-31"
+    }
+  ],
+  "graph": {
+    "entry": "assess",
+    "nodes": [
+      {
+        "id": "assess",
+        "kind": "decision",
+        "text": "¿La persona puede toser, hablar o respirar?",
+        "sourceRefs": [0, 1, 2, 10],
+        "options": [
+          {
+            "label": "Sí, tose con fuerza",
+            "next": "cough-watch"
+          },
+          {
+            "label": "No, no puede respirar, toser ni hablar, o se pone azulada",
+            "next": "call-help"
+          }
+        ]
+      },
+      {
+        "id": "cough-watch",
+        "kind": "step",
+        "text": "Dile que siga tosiendo. No le des golpes en la espalda ni le metas los dedos en la boca. Quédate a su lado y vigílala.",
+        "sourceRefs": [1, 7, 3, 10],
+        "next": "cough-check"
+      },
+      {
+        "id": "cough-check",
+        "kind": "decision",
+        "text": "¿La tos es débil o no suena, o le cuesta respirar?",
+        "sourceRefs": [5, 2, 10],
+        "options": [
+          {
+            "label": "Sí, empeora",
+            "next": "call-help"
+          },
+          {
+            "label": "Sigue tosiendo con fuerza",
+            "next": "cough-watch"
+          },
+          {
+            "label": "No, ya respira con normalidad",
+            "next": "recovered"
+          }
+        ]
+      },
+      {
+        "id": "call-help",
+        "kind": "step",
+        "text": "Pide ayuda en voz alta. Que alguien llame al 112. Si estás solo, llama al 112 con el manos libres. No retrases la maniobra.",
+        "sourceRefs": [2, 0, 1, 10],
+        "next": "back-blows"
+      },
+      {
+        "id": "back-blows",
+        "kind": "step",
+        "text": "Colócate detrás de la persona e inclínala hacia delante. Da hasta 5 golpes secos y firmes entre los omóplatos con el talón de la mano.",
+        "sourceRefs": [1, 7, 0, 2, 10],
+        "next": "back-check",
+        "note": "Si ves el objeto con claridad en la boca, sácalo. No metas los dedos a ciegas."
+      },
+      {
+        "id": "back-check",
+        "kind": "decision",
+        "text": "¿Ha salido el objeto, o la persona tose, habla o respira?",
+        "sourceRefs": [2, 10],
+        "options": [
+          {
+            "label": "Sí, respira o habla",
+            "next": "recovered"
+          },
+          {
+            "label": "No, sigue atragantada",
+            "next": "which-thrust"
+          },
+          {
+            "label": "Está flácida o no responde",
+            "next": "u-lay"
+          }
+        ]
+      },
+      {
+        "id": "which-thrust",
+        "kind": "decision",
+        "text": "¿Está en las últimas fases del embarazo, es muy obesa o no puedes rodear su abdomen?",
+        "sourceRefs": [1, 7, 8],
+        "options": [
+          {
+            "label": "No, haz compresiones abdominales",
+            "next": "abdominal-thrusts"
+          },
+          {
+            "label": "Sí, haz compresiones en el pecho",
+            "next": "chest-thrusts"
+          }
+        ]
+      },
+      {
+        "id": "abdominal-thrusts",
+        "kind": "step",
+        "text": "Colócate detrás y rodea su abdomen con los brazos. Cierra el puño y ponlo entre el ombligo y el final del esternón. Cúbrelo con tu otra mano. Tira con fuerza hacia dentro y hacia arriba, hasta 5 veces.",
+        "sourceRefs": [1, 7, 2, 10],
+        "next": "look-mouth"
+      },
+      {
+        "id": "chest-thrusts",
+        "kind": "step",
+        "text": "Rodea su pecho con los brazos. Cierra el puño y ponlo en el tercio inferior del tórax. Cúbrelo con tu otra mano. Comprime con fuerza hacia ti, hasta 5 veces.",
+        "sourceRefs": [1, 7, 8],
+        "next": "look-mouth"
+      },
+      {
+        "id": "look-mouth",
+        "kind": "step",
+        "text": "Mira en la boca. Si ves el objeto con claridad, sácalo. No metas los dedos a ciegas.",
+        "sourceRefs": [0, 1, 2, 10],
+        "next": "thrust-check"
+      },
+      {
+        "id": "thrust-check",
+        "kind": "decision",
+        "text": "¿Ha salido el objeto, o la persona tose, habla o respira?",
+        "sourceRefs": [2, 10],
+        "options": [
+          {
+            "label": "Sí, respira o habla",
+            "next": "recovered"
+          },
+          {
+            "label": "No, sigue atragantada",
+            "next": "back-blows"
+          },
+          {
+            "label": "Está flácida o no responde",
+            "next": "u-lay"
+          }
+        ]
+      },
+      {
+        "id": "u-lay",
+        "kind": "step",
+        "text": "Túmbala con cuidado en el suelo, boca arriba.",
+        "sourceRefs": [1, 7, 4],
+        "next": "u-call"
+      },
+      {
+        "id": "u-call",
+        "kind": "step",
+        "text": "Pide ayuda en voz alta. Si nadie ha llamado todavía, llama ya al 112 con el manos libres. Si hay alguien más, envíalo a buscar un DEA (desfibrilador). No dejes a la persona para ir a buscarlo tú.",
+        "sourceRefs": [2, 1, 11, 9],
+        "next": "u-look"
+      },
+      {
+        "id": "u-look",
+        "kind": "step",
+        "text": "Mira en la boca. Si ves el objeto con claridad, sácalo. No metas los dedos a ciegas.",
+        "sourceRefs": [0, 1, 2, 10],
+        "next": "u-age"
+      },
+      {
+        "id": "u-age",
+        "kind": "decision",
+        "text": "¿Es un niño o un adolescente, todavía no un adulto?",
+        "sourceRefs": [9, 1, 2, 11],
+        "options": [
+          {
+            "label": "Sí, menor de 18 años",
+            "next": "u-breaths5"
+          },
+          {
+            "label": "No, es un adulto",
+            "next": "u-cpr"
+          }
+        ],
+        "autoAnswer": {
+          "ageMonthsBelow": 216,
+          "below": "u-breaths5",
+          "atOrAbove": "u-cpr"
+        },
+        "note": "Si dudas, trátalo como un adulto."
+      },
+      {
+        "id": "u-breaths5",
+        "kind": "step",
+        "text": "Inclina la cabeza hacia atrás y levanta la barbilla. Pellízcale la nariz y cubre su boca con la tuya. Da 5 insuflaciones de 1 segundo cada una. El pecho debe elevarse con cada una. Si no se eleva, mira la boca, recoloca la cabeza e inténtalo de nuevo.",
+        "sourceRefs": [2, 9, 1, 12],
+        "next": "u-cpr",
+        "note": "Si no puedes o no quieres dar insuflaciones, sigue con las compresiones sin parar."
+      },
+      {
+        "id": "u-cpr",
+        "kind": "cpr",
+        "text": "Haz 30 compresiones. Pon el talón de una mano en el centro del pecho y la otra mano encima, con los brazos rectos. Hunde el pecho de 5 a 6 cm, entre 100 y 120 veces por minuto. Deja que el pecho suba del todo cada vez.",
+        "sourceRefs": [2, 9, 6, 1, 11],
+        "next": "u-breaths",
+        "compressions": 30,
+        "breaths": 2,
+        "rateMin": 100,
+        "rateMax": 120,
+        "depth": "de 5 a 6 cm"
+      },
+      {
+        "id": "u-breaths",
+        "kind": "step",
+        "text": "Mira en la boca y saca el objeto solo si lo ves con claridad. Inclina la cabeza hacia atrás, levanta la barbilla, pellízcale la nariz y da 2 insuflaciones de 1 segundo cada una.",
+        "sourceRefs": [1, 11, 10, 0, 12],
+        "next": "u-check",
+        "note": "Si no puedes o no quieres dar insuflaciones, sigue con las compresiones sin parar."
+      },
+      {
+        "id": "u-check",
+        "kind": "decision",
+        "text": "¿La persona respira, se mueve o tose?",
+        "sourceRefs": [1, 4, 6],
+        "options": [
+          {
+            "label": "No, sigue",
+            "next": "u-cpr"
+          },
+          {
+            "label": "Sí",
+            "next": "recovered"
+          },
+          {
+            "label": "Ha llegado la ayuda",
+            "next": "emergency-services"
+          }
+        ],
+        "note": "Sigue hasta que llegue la ayuda, la persona se recupere o no puedas continuar."
+      },
+      {
+        "id": "recovered",
+        "kind": "terminal",
+        "text": "Haz que un profesional sanitario la vea, aunque parezca estar bien.",
+        "sourceRefs": [3, 10],
+        "outcome": "recovered",
+        "note": "Quien haya recibido compresiones abdominales o en el pecho debe ser valorado por un profesional sanitario."
+      },
+      {
+        "id": "emergency-services",
+        "kind": "terminal",
+        "text": "Los servicios de emergencia se hacen cargo. Sigue sus instrucciones.",
+        "sourceRefs": [2],
+        "outcome": "emergency-services"
+      }
+    ]
+  }
+}

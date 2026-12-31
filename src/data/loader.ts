@@ -1,3 +1,4 @@
+import { ageBandFor, thresholdsFor } from '../domain/age';
 import type { Country } from '../domain/countries';
 import {
   ProtocolFileSchema,
@@ -42,4 +43,21 @@ export function loadProtocol(
     }
   }
   return { status: 'unavailable' };
+}
+
+/** True while the file's content has not been reviewed by a clinician. */
+export function isPendingReview(file: ProtocolFile): boolean {
+  return file.reviewStatus === 'pending-clinician-review';
+}
+
+/**
+ * Protocol age group for an age in months, using the country's thresholds.
+ * Adults share the 'older' group.
+ */
+export function protocolGroupForMonths(
+  country: Country,
+  ageMonths: number,
+): ProtocolAgeGroup {
+  const band = ageBandFor(ageMonths, thresholdsFor(country));
+  return band === 'adult' ? 'older' : band;
 }

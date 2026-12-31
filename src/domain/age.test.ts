@@ -1,5 +1,6 @@
 import {
   AGE_BAND_THRESHOLDS_MONTHS,
+  thresholdsFor,
   ageBandFor,
   ageInMonths,
   ageInYears,
@@ -126,5 +127,14 @@ describe('ageBandFor', () => {
   it('rejects negative or non-finite input', () => {
     expect(() => ageBandFor(-1)).toThrow(RangeError);
     expect(() => ageBandFor(NaN)).toThrow(RangeError);
+  });
+});
+
+describe('thresholdsFor', () => {
+  it('returns the shared thresholds for every country (no overrides yet)', () => {
+    for (const c of ['US', 'UK', 'ES'] as const) {
+      expect(thresholdsFor(c)).toEqual(AGE_BAND_THRESHOLDS_MONTHS);
+    }
+    expect(thresholdsFor()).toEqual(AGE_BAND_THRESHOLDS_MONTHS);
   });
 });
