@@ -1,0 +1,68 @@
+# Step animations
+
+Looping vector illustrations for protocol steps, shown by `StepAnimation` (`src/animation/`). The player UI that places them next to the step text is built separately (Phase 3, FEAT-004).
+
+## Licence and provenance
+
+All art is original work created in this repository as inline React SVG and CSS keyframes. No video, Lottie runtime, icon set, font or other third party asset is used. The art is covered by the repository licence.
+
+## Component
+
+```tsx
+<StepAnimation
+  id="abdominal-thrusts"
+  paused={false}
+  reducedMotion={undefined}
+/>
+```
+
+- `id`: an `AnimationId` from `src/animation/ids.ts` (the value of a protocol node's `animation` field). `none` and unknown ids render nothing.
+- `reducedMotion`: optional override. Default comes from `useReducedMotion()` (`prefers-reduced-motion: reduce`, updates live).
+- `paused`: freezes the loop (`animation-play-state: paused`).
+
+Animated mode adds class `sa-animated`; reduced motion renders the same pose with class `sa-static` and no keyframes applies (the global reduced-motion rule in `theme.css` also disables them). Only `transform` and `opacity` are animated.
+
+## Accessibility decision
+
+Every drawing is `role="img"` with an accessible name from the dictionary (`anim-<id>`, EN and ES). The label describes the picture and is kept in sync with the node text. It is not hidden from assistive technology because the picture adds position detail (for example head lower than body). FEAT-004 may choose not to render the animation at all for screen reader users, but the component itself always labels it.
+
+Motion is never the only cue: scenes draw arrows for the movement direction (all except the three symbol scenes below), and `30` is printed on CPR scenes. Hands and arrows use the accent colour plus an outline and a distinct shape. Figures use `currentColor`, so contrast follows the surrounding text colour.
+
+## Theming
+
+Colours are `currentColor`, a tint derived with `color-mix(currentColor 14%)`, and `--anim-accent` (defined in `src/styles/theme.css`, equal to `--protocol-emergency`). A dark theme only needs to redefine `--anim-accent` (and the text colour). Accent `#b00020` is 7.2:1 on white (see `palette.md`).
+
+## The set
+
+Scenes show only what the node text says. Rescuer heads are solid, casualty heads are tinted and outlined.
+
+| Id                        | Used by                                      | Shows                                                                                                               |
+| ------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `check-response`          | decisions: can they cough, speak or cry      | Standing child, sound lines at the mouth, `?`                                                                       |
+| `check-breathing`         | decisions: weak cough, breathing, object out | Chest ring pulsing outward with arrows, watching eye, `?`                                                           |
+| `cough-encourage`         | step: let them cough                         | Person coughing (puffs), helper close and watching, no hitting                                                      |
+| `call-emergency`          | steps: shout, call on speaker                | Person shouting, phone with speaker sound                                                                           |
+| `back-blows-child`        | child and older steps                        | Casualty leaning forward, one arm supporting the chest, heel of other hand between the shoulder blades, tapping     |
+| `back-blows-infant`       | infant steps                                 | Baby face down on forearm, head lower than body, hand blows between the shoulder blades                             |
+| `abdominal-thrusts`       | child and older steps                        | Rescuer behind, fist just above the navel covered by the other hand, thrust inward and upward                       |
+| `chest-thrusts-adult`     | US older step                                | Rescuer behind, fist on the middle of the breastbone, thrust straight back                                          |
+| `chest-thrusts-infant`    | infant steps                                 | Baby face up on the thigh, head supported and lower, two thumbs side by side on the breastbone pressing             |
+| `look-in-mouth`           | steps: look in the mouth                     | Open mouth, visible object taken out, eye looking in                                                                |
+| `lay-on-back`             | steps: lay on the back                       | Person lowered onto the back on a flat surface (rotates down in motion)                                             |
+| `cpr-compressions-adult`  | adult CPR nodes                              | Kneeling rescuer, straight arms, two hands on the centre of the chest, pulse at 0.55 s (about 110 per minute), `30` |
+| `cpr-compressions-child`  | child CPR nodes                              | One hand (heel) on the breastbone, `30`                                                                             |
+| `cpr-compressions-infant` | infant CPR nodes                             | Two thumbs side by side, fingers around the chest, `30`                                                             |
+| `rescue-breaths`          | rescue breath steps                          | Rescuer breathing into the mouth, chest rising                                                                      |
+| `recovered`               | terminal: recovered                          | Person standing, check mark and medical cross (get checked even if fine)                                            |
+| `help-arrives`            | terminal: help takes over                    | Responder with a cross badge walking to the person on the ground                                                    |
+| `none`                    | decisions about age or pregnancy             | Nothing is rendered                                                                                                 |
+
+`check-response`, `call-emergency` and `recovered` have no movement arrows because their cue is a symbol (sound lines, check mark).
+
+## Deliberate omissions
+
+`rescue-breaths` is shared by infant (head neutral, mouth over mouth and nose), child and adult (head tilt, chin lift, pinch nose) steps and US child text differs again ("a little past neutral"). To avoid contradicting any of them, the drawing shows no head tilt and no nose pinch; the step text carries those details. The same applies to the `back-blows-infant` thigh (only the UK text mentions it) and the exact breath counts.
+
+## Size
+
+Source size is tracked in the FEAT-003 findings (target under 60 KB for `src/animation/` non-test sources).

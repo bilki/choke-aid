@@ -12,6 +12,8 @@
   --guide-on-teal: #ffffff;
   --guide-coral: #e4572e;
   --guide-on-coral: #111111;
+  /* Step animations (src/animation). Redefine for a dark theme. */
+  --anim-accent: var(--protocol-emergency);
 }
 
 body {
