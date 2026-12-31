@@ -2,9 +2,11 @@
 
 Every real disagreement found between sources during Phase 2, how it was resolved under the hierarchy in [METHODOLOGY.md](METHODOLOGY.md), and which data files carry the result. Source ids (US-nn, UK-nn, ES-nn, SUP-nn) refer to [SOURCES.md](SOURCES.md) and the notes in [research/](research/README.md). The longer reasoning per country is in [decisions-us.md](research/decisions-us.md), [decisions-uk.md](research/decisions-uk.md) and [decisions-es.md](research/decisions-es.md). Differences that are not a clash of sources are in [DIFFERENCES.md](DIFFERENCES.md).
 
-**All resolutions are pending clinician review.** Entries marked "clinician: check" are the places where the rule changes what a national source says in a clinically important way. The matching questions (M1 to M19) and their status are in [METHODOLOGY.md](METHODOLOGY.md), section "Medical questions for the owner and the clinician".
+**All resolutions are pending clinician review.** Entries marked "clinician: check" are the places where the rule changes what a national source says in a clinically important way. The matching questions (M1 to M25) and their status are in [METHODOLOGY.md](METHODOLOGY.md), section "Medical questions for the owner and the clinician".
 
 Date and reviewer on every entry: 2026-12-31 (sandbox clock, see the limitations in METHODOLOGY.md), written by the implementing agent, not yet reviewed by a clinician.
+
+**Node ids after the protocol UX rework.** The entries below were written before the rework (content 0.1.x and 0.2.x) and use the old node ids. They map to the current files as follows: `back-blows` is now `bb-position` plus `back-blows`; `chest-thrusts` (infant) is `ct-turn`, `ct-hands` and `chest-thrusts`; `abdominal-thrusts` is `at-position` plus `abdominal-thrusts`; `chest-thrusts` (older) is `ct-position` plus `chest-thrusts`; `look-mouth` is the note of the check decision after the thrusts; `u-call` is the note of `u-lay` (AED), the step `u-alone` (1 minute rule, only when the user cannot call) and nothing else (the call itself is `call-help`); `u-breaths` and `u-breaths5` are `u-airway` or `u-airway5` plus `u-breaths` or `u-breaths5`. The old rows are kept as they are. See [CONTENT-CHANGES.md](CONTENT-CHANGES.md) and [AUDIT-protocol-ux.md](AUDIT-protocol-ux.md).
 
 ## Rules used
 

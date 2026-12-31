@@ -4,6 +4,8 @@ Differences between the US, UK and Spain protocols as they are in the final data
 
 **All content is pending clinician review.** Date and reviewer on every entry: 2026-12-31, written by the implementing agent, not yet reviewed by a clinician.
 
+**Node ids after the protocol UX rework.** The entries below were written before the rework (content 0.1.x and 0.2.x) and use the old node ids. They map to the current files as follows: `back-blows` is now `bb-position` plus `back-blows`; `chest-thrusts` (infant) is `ct-turn`, `ct-hands` and `chest-thrusts`; `abdominal-thrusts` is `at-position` plus `abdominal-thrusts`; `chest-thrusts` (older) is `ct-position` plus `chest-thrusts`; `look-mouth` is the note of the check decision after the thrusts; `u-call` is the note of `u-lay` (AED), the step `u-alone` (1 minute rule, only when the user cannot call) and nothing else (the call itself is `call-help`); `u-breaths` and `u-breaths5` are `u-airway` or `u-airway5` plus `u-breaths` or `u-breaths5`. The old rows are kept as they are. See [CONTENT-CHANGES.md](CONTENT-CHANGES.md) and [AUDIT-protocol-ux.md](AUDIT-protocol-ux.md).
+
 What is the same in all three countries: the sequence (cough or cry check, watch, call, back blows, thrusts, look in the mouth, repeat, CPR when limp), 30 compressions and 2 breaths, 100 to 120 compressions per minute, two thumbs for infants, no blind finger sweep, no abdominal thrusts for babies, only a visible object is removed, and the same three age bands (0 to under 12 months, 12 to under 96 months, 96 to under 216 months with adults).
 
 ## Differences
