@@ -477,6 +477,26 @@ describe('automatic CPR state machine', () => {
     expect(can.cpr.cueDue).toBe(false);
   });
 
+  it('the US files time the cue at 2 minutes, from the data', () => {
+    for (const band of ['infant', 'child'] as const) {
+      const us = file('US', band);
+      const un = us.graph.nodes.find((n) => n.kind === 'cpr');
+      if (un?.kind !== 'cpr') throw new Error('no cpr node');
+      expect(un.cue?.afterSeconds).toBe(120);
+      let c = INITIAL_CPR;
+      const tick = (ms: number, n: number) => {
+        for (let i = 0; i < n; i++) c = cprTick(c, un, ms, false);
+      };
+      // One minute is not enough in the US files, 2 minutes is.
+      tick(60_000, 31);
+      expect(c).toMatchObject({ phase: 'breaths', cueDue: false });
+      tick(119_999, 32);
+      expect(c.cueDue).toBe(false);
+      tick(120_000, 32);
+      expect(c.cueDue).toBe(true);
+    }
+  });
+
   it('adult files have no cue', () => {
     const older = file('US', 'older').graph.nodes.find((n) => n.kind === 'cpr');
     expect(older?.kind === 'cpr' && older.cue).toBeFalsy();

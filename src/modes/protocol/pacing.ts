@@ -32,10 +32,19 @@ export const BREATH_PHASE_MS = 5000;
 export const BREATH_MAX_MS = 10000;
 
 /**
- * Longest a screen waits for a voice clip before it stops the clip and goes
- * on, so a stuck audio element can never stop the loop.
+ * Longest a clip may play on a loop or CPR screen before the screen stops it
+ * and goes on, so a stuck audio element can never stop the loop. Longer than
+ * any real clip. CPR does not wait this long to start: see CPR_START_MAX_MS.
  */
 export const VOICE_WAIT_MAX_MS = 20000;
+
+/**
+ * Longest CPR waits for its opening voice clip before the compressions and
+ * their ticks start. A slow, stalled or blocked clip must not delay chest
+ * compressions. A clip that is still playing then goes on over the first
+ * ticks (they turn soft) and ends by itself or at the next phase change.
+ */
+export const CPR_START_MAX_MS = 3000;
 
 /** Milliseconds between two updates of the elapsed time shown on a loop. */
 export const ELAPSED_INTERVAL_MS = 1000;

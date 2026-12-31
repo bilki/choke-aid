@@ -17,6 +17,7 @@ import Frame, { ExitButtons } from './Frame';
 import {
   BREATH_MAX_MS,
   BREATH_PHASE_MS,
+  CPR_START_MAX_MS,
   ELAPSED_INTERVAL_MS,
   VOICE_WAIT_MAX_MS,
 } from './pacing';
@@ -26,7 +27,8 @@ import { useLoopClock, useVoiceWatchdog } from './useLoopClock';
 /**
  * Automatic CPR: 30 compressions with one tick each at the midpoint rate, then
  * the breath phase, again and again, with no taps. The voice speaks the
- * instruction first (compressions start when it ends), then only at phase
+ * instruction first (compressions start when it ends, or after
+ * CPR_START_MAX_MS at the latest), then only at phase
  * changes. The breath phase lasts at least BREATH_PHASE_MS, until the voice is
  * done, and at most BREATH_MAX_MS. Only the two exit buttons leave CPR.
  */
@@ -71,6 +73,14 @@ export default function CprScreen({
   const introOver =
     !willSpeak || status === 'unavailable' || (heard && status !== 'playing');
   if (introOver && !done) setDone(true);
+  // Never wait long: a slow, stalled or blocked clip must not delay the
+  // compressions. A clip still playing at the cap carries on over the soft
+  // ticks and is replaced at the next phase change.
+  useEffect(() => {
+    if (done) return;
+    const id = setTimeout(() => setDone(true), CPR_START_MAX_MS);
+    return () => clearTimeout(id);
+  }, [done]);
   const ready = done;
 
   const phaseKey = `${node.id}.${c.cycle}.${c.phase}`;
@@ -113,7 +123,9 @@ export default function CprScreen({
     runKey: `${c.cycle}.${c.count}`,
     anchorKey: `cpr.${c.cycle}`,
     onFire: () => {
-      if (c.count < node.compressions) getTicker().tick();
+      if (c.count < node.compressions) {
+        getTicker().tick({ soft: voice.getStatus() === 'playing' });
+      }
       dispatch({ type: 'cprTick' });
     },
   });
