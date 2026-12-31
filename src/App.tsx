@@ -80,7 +80,11 @@ function Shell() {
 
   return (
     <main className="app">
-      {!accepted && <DisclaimerModal onAccept={accept} />}
+      {/* Never over the protocol route: the emergency bar and the call link
+          must be usable at once, with nothing to dismiss. */}
+      {!accepted && mode !== 'protocol' && (
+        <DisclaimerModal onAccept={accept} />
+      )}
       <h1>{t('appTitle')}</h1>
       {mode !== 'protocol' && <UpdateToast />}
       {!onboarded || !country ? (

@@ -1,4 +1,10 @@
-import { render, screen } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '../../App';
 import { STORAGE_KEY } from '../../storage/persist';
@@ -108,7 +114,13 @@ describe('protocol mode', () => {
     banner();
     await user.click(screen.getByRole('button', { name: 'Back' }));
     expect(screen.getByText(/Is the object out/)).toBeInTheDocument();
+    // Restart is deliberate: a second tap confirms, Cancel keeps the step.
     await user.click(screen.getByRole('button', { name: 'Start over' }));
+    expect(screen.getByText(/Is the object out/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByText(/Is the object out/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Start over' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, start over' }));
     expect(screen.getByText(/coughing hard or crying/)).toBeInTheDocument();
     expect(document.body).not.toHaveTextContent(/not a substitute/i);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -281,5 +293,200 @@ describe('guide mode', () => {
     expect(
       screen.getByRole('link', { name: /documentation/ }),
     ).toBeInTheDocument();
+  });
+});
+
+describe('age band recompute', () => {
+  const born = {
+    id: 'a',
+    name: 'Mia',
+    birthYear: 2024,
+    birthMonth: 8,
+    createdAt: '2024-09-01T00:00:00.000Z',
+  };
+  beforeEach(() => {
+    localStorage.clear();
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    vi.setSystemTime(new Date(2025, 5, 15, 12, 0, 0)); // 10 months old
+  });
+  afterEach(() => vi.useRealTimers());
+
+  const open = () => {
+    seed('US', [born]);
+    render(<App />);
+    fireEvent.click(screen.getByRole('link', { name: /Protocol/ }));
+  };
+  const later = (fire: () => void) => {
+    vi.setSystemTime(new Date(2025, 8, 1, 12, 0, 0)); // 13 months old
+    act(fire);
+  };
+
+  it.each([
+    [
+      'visibilitychange',
+      () => document.dispatchEvent(new Event('visibilitychange')),
+    ],
+    ['focus', () => window.dispatchEvent(new Event('focus'))],
+    ['pageshow', () => window.dispatchEvent(new Event('pageshow'))],
+  ])('switches at once at the first step on %s', (_n, fire) => {
+    open();
+    expect(screen.getByText(/Showing: Mia, Baby/)).toBeInTheDocument();
+    later(fire);
+    expect(screen.getByText(/Showing: Mia, Child/)).toBeInTheDocument();
+    expect(screen.getByText(/Can the child cough/)).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Age group changed/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('recomputes at local midnight', () => {
+    vi.setSystemTime(new Date(2025, 7, 31, 23, 59, 0)); // 12 months old on 1 Sep
+    seed('US', [{ ...born, birthYear: 2024, birthMonth: 9 }]);
+    render(<App />);
+    fireEvent.click(screen.getByRole('link', { name: /Protocol/ }));
+    expect(screen.getByText(/Showing: Mia, Baby/)).toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(61_000);
+    });
+    expect(screen.getByText(/Showing: Mia, Child/)).toBeInTheDocument();
+  });
+
+  it('keeps the flow mid way and offers a banner button to switch', () => {
+    open();
+    fireEvent.click(screen.getByRole('button', { name: /^No, cannot/ }));
+    expect(screen.getByText(/Shout for help/)).toBeInTheDocument();
+    later(() => window.dispatchEvent(new Event('focus')));
+    expect(screen.getByText(/Shout for help/)).toBeInTheDocument();
+    const banner = screen.getByRole('button', {
+      name: /Age group changed to Child \(1 to 7\), switch/,
+    });
+    fireEvent.click(banner);
+    expect(screen.getByText(/Can the child cough/)).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Age group changed/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows no banner after the user picks a group by hand', () => {
+    open();
+    fireEvent.click(screen.getByRole('button', { name: /^No, cannot/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Older/ }));
+    later(() => window.dispatchEvent(new Event('focus')));
+    expect(screen.getByText(/Can the person cough/)).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Age group changed/ }),
+    ).not.toBeInTheDocument();
+  });
+});
+
+describe('voice', () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => vi.unstubAllGlobals());
+
+  function mockAudio() {
+    const fetchMock = vi.fn<(url: string) => Promise<Response>>(() =>
+      Promise.resolve({
+        ok: true,
+        status: 200,
+        blob: () => Promise.resolve(new Blob(['x'])),
+      } as Response),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    URL.createObjectURL = vi.fn(() => 'blob:clip');
+    URL.revokeObjectURL = vi.fn();
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play');
+    return { fetchMock, play };
+  }
+
+  it('does not play before a tap, shows Play, then autoplays on each step', async () => {
+    const { fetchMock } = mockAudio();
+    seed('US', [profile('a', 'Mia', 0)]);
+    const user = await openProtocol();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Play voice' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: /^No, cannot/ }));
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    expect(fetchMock.mock.calls[0][0]).toMatch(/audio\/[0-9a-f]{16}\.mp3$/);
+    expect(screen.getByRole('button', { name: 'Repeat' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+  });
+
+  it('Repeat plays the current clip again', async () => {
+    const { fetchMock } = mockAudio();
+    seed('US', [profile('a', 'Mia', 0)]);
+    const user = await openProtocol();
+    await user.click(screen.getByRole('button', { name: 'Play voice' }));
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    await user.click(screen.getByRole('button', { name: 'Repeat' }));
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    expect(fetchMock.mock.calls[1][0]).toBe(fetchMock.mock.calls[0][0]);
+  });
+
+  it('Mute stops autoplay, is aria-pressed and persists', async () => {
+    const { fetchMock } = mockAudio();
+    seed('US', [profile('a', 'Mia', 0)]);
+    const user = await openProtocol();
+    const mute = screen.getByRole('button', { name: 'Mute' });
+    expect(mute).toHaveAttribute('aria-pressed', 'false');
+    await user.click(mute);
+    expect(mute).toHaveAttribute('aria-pressed', 'true');
+    expect(localStorage.getItem('choke-aid:v1:audio-muted')).toBe('1');
+    await user.click(screen.getByRole('button', { name: /^No, cannot/ }));
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(fetchMock).not.toHaveBeenCalled();
+    // A later visit starts muted.
+    cleanup();
+    window.location.hash = '';
+    await openProtocol();
+    expect(screen.getByRole('button', { name: 'Mute' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
+  it('stays fully usable when the clip cannot be loaded', async () => {
+    vi.stubGlobal('fetch', () => Promise.reject(new TypeError('offline')));
+    seed('US', [profile('a', 'Mia', 0)]);
+    const user = await openProtocol();
+    await user.click(screen.getByRole('button', { name: /^No, cannot/ }));
+    expect(await screen.findByText(/Voice not available/)).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByText(/5 firm blows/)).toBeInTheDocument();
+  });
+});
+
+describe('cpr step and keyboard', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('shows the rhythm aid with node numbers on the compressions step', async () => {
+    seed('UK', [profileMonths('a', 'Adult', 300)]);
+    const user = await openProtocol();
+    await user.click(
+      screen.getByRole('button', { name: /^No, cannot breathe/ }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.click(
+      screen.getByRole('button', { name: /limp or not responding/ }),
+    );
+    for (let i = 0; i < 3; i++) {
+      await user.click(screen.getByRole('button', { name: 'Next' }));
+    }
+    expect(screen.getByText('0 of 30')).toBeInTheDocument();
+    expect(screen.getByText(/110 per minute/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
+  });
+
+  it('moves focus to the step text on a step change and completes by keyboard', async () => {
+    seed('US', [profile('a', 'Mia', 0)]);
+    const user = await openProtocol();
+    const first = screen.getByRole('button', { name: /^No, cannot/ });
+    first.focus();
+    await user.keyboard('{Enter}');
+    const heading = screen.getByRole('heading', { name: /Shout for help/ });
+    expect(heading).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Repeat' })).toHaveFocus();
   });
 });

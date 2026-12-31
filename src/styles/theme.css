@@ -5,6 +5,8 @@
   --protocol-bg: #ffffff;
   --protocol-fg: #000000;
   --protocol-emergency: #b00020;
+  /* Accent for borders, pulse and animations: needs 3:1 or more on the bg. */
+  --protocol-accent: #b00020;
   --protocol-on-emergency: #ffffff;
   --guide-bg: #fff8f1;
   --guide-fg: #111111;
@@ -13,7 +15,24 @@
   --guide-coral: #e4572e;
   --guide-on-coral: #111111;
   /* Step animations (src/animation). Redefine for a dark theme. */
-  --anim-accent: var(--protocol-emergency);
+  --anim-accent: var(--protocol-accent);
+  color-scheme: light dark;
+}
+
+/* Dark theme follows the OS. The emergency bar keeps white on #b00020. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --protocol-bg: #000000;
+    --protocol-fg: #ffffff;
+    --protocol-accent: #ff8a9b;
+    --guide-bg: #1a1512;
+    --guide-fg: #f3ece5;
+    color: #f3ece5;
+    background: #000000;
+  }
+  .app .install-hint {
+    background: #2a2420;
+  }
 }
 
 body {
@@ -70,6 +89,25 @@ input,
   color: var(--protocol-bg);
 }
 
+/* A check mark so the pressed state is not carried by colour alone. */
+.big-button[aria-pressed='true']::before {
+  content: '\2713';
+}
+
+.big-button:focus-visible,
+.restart-button:focus-visible,
+.emergency-call:focus-visible,
+.step-text:focus-visible {
+  outline: 4px solid var(--protocol-accent);
+  outline-offset: 3px;
+}
+
+html {
+  /* Keeps focused or scrolled-to controls clear of the sticky bars. */
+  scroll-padding-top: 5rem;
+  scroll-padding-bottom: 1rem;
+}
+
 .big-button-protocol {
   background: var(--protocol-emergency);
   border-color: var(--protocol-emergency);
@@ -117,7 +155,7 @@ input,
 .placeholder-banner {
   margin: 0.75rem 0;
   padding: 0.75rem;
-  border: 3px solid var(--protocol-emergency);
+  border: 3px solid var(--protocol-accent);
   border-radius: 0.5rem;
   font-weight: 800;
   text-align: center;
@@ -157,6 +195,195 @@ input,
   border-radius: 0.75rem;
   background: #ffffff;
   color: #000000;
+}
+
+/* Protocol player ---------------------------------------------------- */
+
+body.mode-protocol .app {
+  max-width: 64rem;
+}
+
+.protocol-select {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.app .segmented .big-button {
+  flex: 1 1 8rem;
+  flex-direction: row;
+  min-height: 3rem;
+  padding: 0.25rem 0.5rem;
+  border-width: 2px;
+  font-size: 1rem;
+}
+
+.age-changed {
+  width: 100%;
+  border-color: var(--protocol-accent);
+}
+
+.player-body {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+}
+
+.player-media .step-animation {
+  display: block;
+  width: 100%;
+  max-height: 30vh;
+}
+
+.player .step-text {
+  margin: 0.5rem 0;
+  font-size: clamp(1.5rem, 1.1rem + 2vw, 2.25rem);
+  line-height: 1.25;
+}
+
+.player .step-note {
+  font-size: 1.125rem;
+}
+
+.player-actions {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.app .big-button-primary,
+.app .voice-controls .big-button,
+.app .cpr-aid .big-button,
+.app .age-changed {
+  min-height: max(72px, 4.5rem);
+}
+
+.big-button-primary {
+  background: var(--protocol-fg);
+  border-color: var(--protocol-fg);
+  color: var(--protocol-bg);
+  font-size: 1.375rem;
+}
+
+.voice-controls {
+  grid-template-columns: 1fr 1fr;
+  margin: 0.5rem 0;
+}
+
+.voice-note {
+  font-size: 1rem;
+}
+
+.player-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.app .player-secondary .big-button-secondary {
+  min-height: 56px;
+  flex: 1 1 8rem;
+  flex-direction: row;
+}
+
+.app .restart-button {
+  min-height: 48px;
+  padding: 0.25rem 0.75rem;
+  border: 2px dashed currentColor;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.restart-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+}
+
+.cpr-aid {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+}
+
+.cpr-display {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 8rem;
+}
+
+.cpr-pulse {
+  grid-area: 1 / 1;
+  width: 7.5rem;
+  height: 7.5rem;
+  border: 6px solid var(--protocol-accent);
+  border-radius: 50%;
+}
+
+.cpr-pulse-on {
+  animation: cpr-pulse var(--beat, 545ms) ease-out infinite;
+}
+
+.cpr-count {
+  grid-area: 1 / 1;
+  max-width: 7rem;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.cpr-meta {
+  margin: 0;
+  text-align: center;
+}
+
+@keyframes cpr-pulse {
+  from {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+}
+
+/* Portrait: one column, actions pinned within thumb reach. */
+@media (orientation: portrait) {
+  .player-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin: 0;
+    padding: 0.5rem 0 calc(0.5rem + env(safe-area-inset-bottom));
+    background: var(--protocol-bg);
+    border-top: 2px solid var(--protocol-fg);
+  }
+}
+
+/* Landscape: animation beside the text. */
+@media (orientation: landscape) {
+  .player-body {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+  .player-media .step-animation {
+    max-height: 45vh;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

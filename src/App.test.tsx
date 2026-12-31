@@ -53,4 +53,58 @@ describe('App', () => {
     render(<App />);
     expect(screen.getByRole('dialog')).toHaveTextContent(/no sustituye/);
   });
+
+  it('never shows the disclaimer modal on a direct #/protocol open', () => {
+    sessionStorage.removeItem(DISCLAIMER_SESSION_KEY);
+    window.location.hash = '#/protocol';
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        country: 'US',
+        profiles: [],
+        lastUsedProfileId: null,
+      }),
+    );
+    render(<App />);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent(/not a substitute/i);
+    expect(screen.getByRole('link', { name: /Call 911/ })).toHaveAttribute(
+      'href',
+      'tel:911',
+    );
+  });
+
+  it('keeps the disclaimer for Home after leaving the protocol unacknowledged', async () => {
+    sessionStorage.removeItem(DISCLAIMER_SESSION_KEY);
+    window.location.hash = '#/protocol';
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        country: 'US',
+        profiles: [],
+        lastUsedProfileId: null,
+      }),
+    );
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('link', { name: 'Home' }));
+    expect(screen.getByRole('dialog')).toHaveTextContent(/not a substitute/);
+  });
+
+  it('shows the UK voice attribution in Settings', async () => {
+    window.location.hash = '#/settings';
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        country: 'US',
+        profiles: [],
+        lastUsedProfileId: null,
+      }),
+    );
+    render(<App />);
+    expect(screen.getByText(/Cori Samuel \(LibriVox\)/)).toBeInTheDocument();
+  });
 });
