@@ -4,7 +4,7 @@
 
 - Country: ES (es)
 - Age band: infant (0 to under 12 months)
-- Content version: 0.1.0 (2026-12-31)
+- Content version: 0.2.0 (2026-12-31)
 - Review status: pending-clinician-review
 
 ```mermaid
@@ -20,10 +20,10 @@ flowchart TD
   n_look_mouth["Mira en la boca. Si ves el objeto con claridad, sácalo. No metas los dedos a ciegas."]
   n_chest_check{"¿Ha salido el objeto, o el bebé llora, tose o respira?"}
   n_u_lay["Pon al bebé boca arriba."]
-  n_u_call["Pide ayuda en voz alta. Si nadie ha llamado todavía, llama ya al 112 con el manos libres. Si estás solo y sin teléfono, haz RCP durante 1 minuto antes de ir a buscar ayuda."]
+  n_u_call["Pide ayuda en voz alta. Si nadie ha llamado todavía, llama ya al 112 con el manos libres. Si hay alguien más, envíalo a buscar un DEA (desfibrilador). Si estás solo y sin teléfono, haz RCP durante 1 minuto antes de ir a buscar ayuda."]
   n_u_look["Mira en la boca. Si ves el objeto con claridad, sácalo. No metas los dedos a ciegas."]
   n_u_breaths["Mantén la cabeza en posición neutra y levanta la barbilla. Cubre con tu boca la boca y la nariz del bebé. Da 5 insuflaciones de 1 segundo cada una. El pecho debe elevarse con cada una. Si no se eleva, mira la boca, recoloca la cabeza e inténtalo de nuevo."]
-  n_u_cpr[["Haz 30 compresiones. Pon los dos pulgares juntos en la mitad inferior del esternón y rodea el pecho con las manos. Hunde el pecho al menos un tercio de su grosor, entre 100 y 120 veces por minuto. Deja que el pecho suba del todo cada vez."]]
+  n_u_cpr[["Haz 30 compresiones. Pon los dos pulgares juntos en la mitad inferior del esternón y rodea el pecho con las manos. Hunde el pecho al menos un tercio de su grosor (unos 4 cm), entre 100 y 120 veces por minuto. Deja que el pecho suba del todo cada vez."]]
   n_u_breaths2["Mira en la boca y saca el objeto solo si lo ves con claridad. Cubre con tu boca la boca y la nariz del bebé y da 2 insuflaciones de 1 segundo cada una."]
   n_u_check{"¿El bebé respira, se mueve o llora?"}
   n_recovered(["Lleva al bebé a un médico, aunque parezca estar bien."])
@@ -59,22 +59,22 @@ Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = 
 
 ## Node sources
 
-- `assess`: [1] [6] [3] [4]
-- `cough-watch`: [1] [4] [6]
+- `assess`: [1] [6] [3]
+- `cough-watch`: [1] [6]
 - `cough-check`: [6] [3] [1]
-- `call-help`: [3] [1] [6] [4] [7]
-- `back-blows`: [1] [6] [4] [3] [7]
+- `call-help`: [3] [1] [6] [7]
+- `back-blows`: [1] [6] [3] [7]
 - `back-check`: [3] [7] [1]
-- `chest-thrusts`: [1] [6] [4] [3] [7]
-- `look-mouth`: [1] [3] [6] [4]
+- `chest-thrusts`: [1] [6] [3] [7]
+- `look-mouth`: [1] [3] [6]
 - `chest-check`: [3] [7] [1]
 - `u-lay`: [5] [1]
-- `u-call`: [3] [4] [1] [7]
+- `u-call`: [3] [1] [7]
 - `u-look`: [3] [1] [6] [7]
-- `u-breaths`: [3] [7] [2]
-- `u-cpr`: [3] [7] [2] [5]
-- `u-breaths2`: [3] [7] [2] [1]
-- `u-check`: [2] [3] [5]
+- `u-breaths`: [3] [7]
+- `u-cpr`: [3] [7]
+- `u-breaths2`: [3] [7] [1]
+- `u-check`: [2] [3]
 - `recovered`: [4] [3]
 - `emergency-services`: [3]
 

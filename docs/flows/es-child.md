@@ -4,7 +4,7 @@
 
 - Country: ES (es)
 - Age band: child (12 to under 96 months)
-- Content version: 0.1.0 (2026-12-31)
+- Content version: 0.2.0 (2026-12-31)
 - Review status: pending-clinician-review
 
 ```mermaid
@@ -20,11 +20,11 @@ flowchart TD
   n_look_mouth["Mira en la boca. Si ves el objeto con claridad, sácalo. No metas los dedos a ciegas."]
   n_abdominal_check{"¿Ha salido el objeto, o el niño tose, habla o respira?"}
   n_u_lay["Pon al niño boca arriba."]
-  n_u_call["Pide ayuda en voz alta. Si nadie ha llamado todavía, llama ya al 112 con el manos libres. Si estás solo y sin teléfono, haz RCP durante 1 minuto antes de ir a buscar ayuda."]
+  n_u_call["Pide ayuda en voz alta. Si nadie ha llamado todavía, llama ya al 112 con el manos libres. Si hay alguien más, envíalo a buscar un DEA (desfibrilador). Si estás solo y sin teléfono, haz RCP durante 1 minuto antes de ir a buscar ayuda."]
   n_u_look["Mira en la boca. Si ves el objeto con claridad, sácalo. No metas los dedos a ciegas."]
-  n_u_breaths["Inclina la cabeza hacia atrás y levanta la barbilla. Da 5 insuflaciones boca a boca de 1 segundo cada una. El pecho debe elevarse con cada una. Si no se eleva, mira la boca, recoloca la cabeza e inténtalo de nuevo."]
-  n_u_cpr[["Haz 30 compresiones. Pon una mano, o las dos si hace falta, en la mitad inferior del esternón. Hunde el pecho al menos un tercio de su grosor, entre 100 y 120 veces por minuto. Deja que el pecho suba del todo cada vez."]]
-  n_u_breaths2["Mira en la boca y saca el objeto solo si lo ves con claridad. Inclina la cabeza, levanta la barbilla y da 2 insuflaciones de 1 segundo cada una."]
+  n_u_breaths["Inclina la cabeza hacia atrás y levanta la barbilla. Pellízcale la nariz y cubre su boca con la tuya. Da 5 insuflaciones de 1 segundo cada una. El pecho debe elevarse con cada una. Si no se eleva, mira la boca, recoloca la cabeza e inténtalo de nuevo."]
+  n_u_cpr[["Haz 30 compresiones. Pon una mano, o las dos si hace falta, en la mitad inferior del esternón. Hunde el pecho al menos un tercio de su grosor (unos 5 cm), entre 100 y 120 veces por minuto. Deja que el pecho suba del todo cada vez."]]
+  n_u_breaths2["Mira en la boca y saca el objeto solo si lo ves con claridad. Inclina la cabeza, levanta la barbilla, pellízcale la nariz y da 2 insuflaciones de 1 segundo cada una."]
   n_u_check{"¿El niño respira, se mueve o tose?"}
   n_recovered(["Lleva al niño a un médico, aunque parezca estar bien."])
   n_emergency_services(["Los servicios de emergencia se hacen cargo. Sigue sus instrucciones."])
@@ -59,22 +59,22 @@ Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = 
 
 ## Node sources
 
-- `assess`: [1] [6] [3] [4]
-- `cough-watch`: [1] [4] [6] [7]
+- `assess`: [1] [6] [3]
+- `cough-watch`: [1] [6] [7]
 - `cough-check`: [6] [3] [1]
-- `call-help`: [3] [1] [6] [4] [8]
-- `back-blows`: [1] [6] [4] [3] [2] [8]
+- `call-help`: [3] [1] [6] [8]
+- `back-blows`: [1] [6] [3] [2] [8]
 - `back-check`: [3] [8] [1]
-- `abdominal-thrusts`: [1] [6] [4] [2] [3] [8]
-- `look-mouth`: [1] [3] [6] [4]
+- `abdominal-thrusts`: [1] [6] [2] [3] [8]
+- `look-mouth`: [1] [3] [6]
 - `abdominal-check`: [3] [8] [1]
 - `u-lay`: [5] [1] [2]
-- `u-call`: [3] [4] [1] [8]
+- `u-call`: [3] [1] [8]
 - `u-look`: [3] [1] [6] [8]
-- `u-breaths`: [3] [8] [2]
-- `u-cpr`: [3] [8] [2] [5]
-- `u-breaths2`: [3] [8] [2] [1]
-- `u-check`: [2] [3] [5]
+- `u-breaths`: [3] [8] [2] [9]
+- `u-cpr`: [3] [8] [2]
+- `u-breaths2`: [3] [8] [2] [1] [9]
+- `u-check`: [2] [3]
 - `recovered`: [4] [3]
 - `emergency-services`: [3]
 
@@ -88,3 +88,4 @@ Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = 
 6. [Comunidad de Madrid, Hospital Gregorio Marañón: cómo actuar ante atragantamientos infantiles](https://www.comunidad.madrid/noticias/2026/12/29/pediatras-hospital-gregorio-maranon-explican-actuar-prevenir-posibles-atragantamientos-infantiles-motivo-uvas-nochevieja) (Consejería de Sanidad, Comunidad de Madrid, government)
 7. [OCU: Cómo actuar en caso de atragantamiento](https://www.ocu.org/salud/bienestar-prevencion/consejos/atragantamiento-y-maniobra-de-heimlich) (Organización de Consumidores y Usuarios, ngo)
 8. [ERC Guidelines 2025: Paediatric Life Support (original en inglés)](https://doi.org/10.1016/j.resuscitation.2025.110767) (European Resuscitation Council, professional)
+9. [NHS: How to resuscitate a child (original en inglés)](https://www.nhs.uk/baby/first-aid-and-safety/first-aid/how-to-resuscitate-a-child/) (NHS England, government)

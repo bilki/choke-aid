@@ -3,7 +3,7 @@
   "country": "ES",
   "language": "es",
   "ageBand": "infant",
-  "contentVersion": "0.1.0",
+  "contentVersion": "0.2.0",
   "contentDate": "2026-12-31",
   "reviewStatus": "pending-clinician-review",
   "ageCoverage": {
@@ -76,7 +76,7 @@
         "id": "assess",
         "kind": "decision",
         "text": "¿El bebé tose con fuerza o llora con fuerza?",
-        "sourceRefs": [0, 5, 2, 3],
+        "sourceRefs": [0, 5, 2],
         "options": [
           {
             "label": "Sí, tose o llora con fuerza",
@@ -92,7 +92,7 @@
         "id": "cough-watch",
         "kind": "step",
         "text": "Deja que siga tosiendo. No le des golpes en la espalda ni le metas los dedos en la boca. Quédate a su lado y vigílalo.",
-        "sourceRefs": [0, 3, 5],
+        "sourceRefs": [0, 5],
         "next": "cough-check"
       },
       {
@@ -119,15 +119,14 @@
         "id": "call-help",
         "kind": "step",
         "text": "Pide ayuda en voz alta. Que alguien llame al 112. Si estás solo, llama al 112 con el manos libres. No retrases la maniobra.",
-        "sourceRefs": [2, 0, 5, 3, 6],
-        "next": "back-blows",
-        "note": "También puedes llamar al 061."
+        "sourceRefs": [2, 0, 5, 6],
+        "next": "back-blows"
       },
       {
         "id": "back-blows",
         "kind": "step",
         "text": "Pon al bebé boca abajo sobre tu antebrazo, con la cabeza sujeta y más baja que el pecho. Da hasta 5 golpes secos y firmes entre los omóplatos con el talón de tu otra mano.",
-        "sourceRefs": [0, 5, 3, 2, 6],
+        "sourceRefs": [0, 5, 2, 6],
         "next": "back-check",
         "note": "Si ves el objeto con claridad en la boca, sácalo. No metas los dedos a ciegas."
       },
@@ -155,14 +154,14 @@
         "id": "chest-thrusts",
         "kind": "step",
         "text": "Dale la vuelta y ponlo boca arriba sobre tus rodillas, con la cabeza sujeta. Rodea su pecho con las manos y pon los dos pulgares sobre el esternón. Da hasta 5 compresiones, más secas que las de la RCP.",
-        "sourceRefs": [0, 5, 3, 2, 6],
+        "sourceRefs": [0, 5, 2, 6],
         "next": "look-mouth"
       },
       {
         "id": "look-mouth",
         "kind": "step",
         "text": "Mira en la boca. Si ves el objeto con claridad, sácalo. No metas los dedos a ciegas.",
-        "sourceRefs": [0, 2, 5, 3],
+        "sourceRefs": [0, 2, 5],
         "next": "chest-check"
       },
       {
@@ -195,8 +194,8 @@
       {
         "id": "u-call",
         "kind": "step",
-        "text": "Pide ayuda en voz alta. Si nadie ha llamado todavía, llama ya al 112 con el manos libres. Si estás solo y sin teléfono, haz RCP durante 1 minuto antes de ir a buscar ayuda.",
-        "sourceRefs": [2, 3, 0, 6],
+        "text": "Pide ayuda en voz alta. Si nadie ha llamado todavía, llama ya al 112 con el manos libres. Si hay alguien más, envíalo a buscar un DEA (desfibrilador). Si estás solo y sin teléfono, haz RCP durante 1 minuto antes de ir a buscar ayuda.",
+        "sourceRefs": [2, 0, 6],
         "next": "u-look"
       },
       {
@@ -210,27 +209,27 @@
         "id": "u-breaths",
         "kind": "step",
         "text": "Mantén la cabeza en posición neutra y levanta la barbilla. Cubre con tu boca la boca y la nariz del bebé. Da 5 insuflaciones de 1 segundo cada una. El pecho debe elevarse con cada una. Si no se eleva, mira la boca, recoloca la cabeza e inténtalo de nuevo.",
-        "sourceRefs": [2, 6, 1],
+        "sourceRefs": [2, 6],
         "next": "u-cpr",
         "note": "Si no puedes o no quieres dar insuflaciones, sigue con las compresiones sin parar."
       },
       {
         "id": "u-cpr",
         "kind": "cpr",
-        "text": "Haz 30 compresiones. Pon los dos pulgares juntos en la mitad inferior del esternón y rodea el pecho con las manos. Hunde el pecho al menos un tercio de su grosor, entre 100 y 120 veces por minuto. Deja que el pecho suba del todo cada vez.",
-        "sourceRefs": [2, 6, 1, 4],
+        "text": "Haz 30 compresiones. Pon los dos pulgares juntos en la mitad inferior del esternón y rodea el pecho con las manos. Hunde el pecho al menos un tercio de su grosor (unos 4 cm), entre 100 y 120 veces por minuto. Deja que el pecho suba del todo cada vez.",
+        "sourceRefs": [2, 6],
         "next": "u-breaths2",
         "compressions": 30,
         "breaths": 2,
         "rateMin": 100,
         "rateMax": 120,
-        "depth": "al menos un tercio del grosor del tórax"
+        "depth": "al menos un tercio del grosor del tórax, unos 4 cm"
       },
       {
         "id": "u-breaths2",
         "kind": "step",
         "text": "Mira en la boca y saca el objeto solo si lo ves con claridad. Cubre con tu boca la boca y la nariz del bebé y da 2 insuflaciones de 1 segundo cada una.",
-        "sourceRefs": [2, 6, 1, 0],
+        "sourceRefs": [2, 6, 0],
         "next": "u-check",
         "note": "Si no puedes o no quieres dar insuflaciones, sigue con las compresiones sin parar."
       },
@@ -238,7 +237,7 @@
         "id": "u-check",
         "kind": "decision",
         "text": "¿El bebé respira, se mueve o llora?",
-        "sourceRefs": [1, 2, 4],
+        "sourceRefs": [1, 2],
         "options": [
           {
             "label": "No, sigue",

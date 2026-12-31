@@ -4,7 +4,7 @@
 
 - Country: ES (es)
 - Age band: older (96 to under 216 months)
-- Content version: 0.1.0 (2026-12-31)
+- Content version: 0.2.0 (2026-12-31)
 - Review status: pending-clinician-review
 
 ```mermaid
@@ -22,12 +22,12 @@ flowchart TD
   n_look_mouth["Mira en la boca. Si ves el objeto con claridad, sácalo. No metas los dedos a ciegas."]
   n_thrust_check{"¿Ha salido el objeto, o la persona tose, habla o respira?"}
   n_u_lay["Túmbala con cuidado en el suelo, boca arriba."]
-  n_u_call["Pide ayuda en voz alta. Si nadie ha llamado todavía, llama ya al 112 con el manos libres."]
+  n_u_call["Pide ayuda en voz alta. Si nadie ha llamado todavía, llama ya al 112 con el manos libres. Si hay alguien más, envíalo a buscar un DEA (desfibrilador). No dejes a la persona para ir a buscarlo tú."]
   n_u_look["Mira en la boca. Si ves el objeto con claridad, sácalo. No metas los dedos a ciegas."]
   n_u_age{"¿Es un niño o un adolescente, todavía no un adulto?"}
-  n_u_breaths5["Inclina la cabeza hacia atrás y levanta la barbilla. Da 5 insuflaciones boca a boca de 1 segundo cada una. El pecho debe elevarse con cada una. Si no se eleva, mira la boca, recoloca la cabeza e inténtalo de nuevo."]
+  n_u_breaths5["Inclina la cabeza hacia atrás y levanta la barbilla. Pellízcale la nariz y cubre su boca con la tuya. Da 5 insuflaciones de 1 segundo cada una. El pecho debe elevarse con cada una. Si no se eleva, mira la boca, recoloca la cabeza e inténtalo de nuevo."]
   n_u_cpr[["Haz 30 compresiones. Pon el talón de una mano en el centro del pecho y la otra mano encima, con los brazos rectos. Hunde el pecho de 5 a 6 cm, entre 100 y 120 veces por minuto. Deja que el pecho suba del todo cada vez."]]
-  n_u_breaths["Mira en la boca y saca el objeto solo si lo ves con claridad. Inclina la cabeza hacia atrás, levanta la barbilla y da 2 insuflaciones de 1 segundo cada una."]
+  n_u_breaths["Mira en la boca y saca el objeto solo si lo ves con claridad. Inclina la cabeza hacia atrás, levanta la barbilla, pellízcale la nariz y da 2 insuflaciones de 1 segundo cada una."]
   n_u_check{"¿La persona respira, se mueve o tose?"}
   n_recovered(["Haz que un profesional sanitario la vea, aunque parezca estar bien."])
   n_emergency_services(["Los servicios de emergencia se hacen cargo. Sigue sus instrucciones."])
@@ -70,21 +70,21 @@ Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = 
 - `assess`: [1] [2] [3] [11]
 - `cough-watch`: [2] [8] [4] [11]
 - `cough-check`: [6] [3] [11]
-- `call-help`: [3] [1] [2] [4] [11]
+- `call-help`: [3] [1] [2] [11]
 - `back-blows`: [2] [8] [1] [3] [11]
 - `back-check`: [3] [11]
 - `which-thrust`: [2] [8] [9]
-- `abdominal-thrusts`: [2] [8] [3] [11] [4]
+- `abdominal-thrusts`: [2] [8] [3] [11]
 - `chest-thrusts`: [2] [8] [9]
 - `look-mouth`: [1] [2] [3] [11]
 - `thrust-check`: [3] [11]
 - `u-lay`: [2] [8] [5]
-- `u-call`: [3] [2] [5] [12]
+- `u-call`: [3] [2] [12] [10]
 - `u-look`: [1] [2] [3] [11]
 - `u-age`: [10] [2] [3] [12]
-- `u-breaths5`: [3] [10] [2]
-- `u-cpr`: [3] [10] [7] [2] [5] [12]
-- `u-breaths`: [2] [12] [11] [1]
+- `u-breaths5`: [3] [10] [2] [13]
+- `u-cpr`: [3] [10] [7] [2] [12]
+- `u-breaths`: [2] [12] [11] [1] [13]
 - `u-check`: [2] [5] [7]
 - `recovered`: [4] [11]
 - `emergency-services`: [3]
@@ -103,3 +103,4 @@ Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = 
 10. [ERC Guidelines 2025: Paediatric Life Support (original en inglés)](https://doi.org/10.1016/j.resuscitation.2025.110767) (European Resuscitation Council, professional)
 11. [ERC Guidelines 2025: First Aid (original en inglés)](https://doi.org/10.1016/j.resuscitation.2025.110752) (European Resuscitation Council, professional)
 12. [ERC Guidelines 2025 on Resuscitation for Everyone (original en inglés)](https://www.erc.edu/media/p5ymaeej/gl2025_layperson_book_ipdf-v11-e.pdf) (European Resuscitation Council, professional)
+13. [NHS: How to resuscitate a child (original en inglés)](https://www.nhs.uk/baby/first-aid-and-safety/first-aid/how-to-resuscitate-a-child/) (NHS England, government)

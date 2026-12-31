@@ -3,7 +3,7 @@
   "country": "ES",
   "language": "es",
   "ageBand": "child",
-  "contentVersion": "0.1.0",
+  "contentVersion": "0.2.0",
   "contentDate": "2026-12-31",
   "reviewStatus": "pending-clinician-review",
   "ageCoverage": {
@@ -75,6 +75,14 @@
       "issuer": "European Resuscitation Council",
       "type": "professional",
       "accessed": "2026-12-31"
+    },
+    {
+      "title": "NHS: How to resuscitate a child (original en inglés)",
+      "url": "https://www.nhs.uk/baby/first-aid-and-safety/first-aid/how-to-resuscitate-a-child/",
+      "publisher": "NHS (nhs.uk)",
+      "issuer": "NHS England",
+      "type": "government",
+      "accessed": "2026-12-31"
     }
   ],
   "graph": {
@@ -84,7 +92,7 @@
         "id": "assess",
         "kind": "decision",
         "text": "¿El niño puede toser, hablar o llorar con fuerza?",
-        "sourceRefs": [0, 5, 2, 3],
+        "sourceRefs": [0, 5, 2],
         "options": [
           {
             "label": "Sí, tose con fuerza",
@@ -100,7 +108,7 @@
         "id": "cough-watch",
         "kind": "step",
         "text": "Deja que siga tosiendo y anímalo a toser. No le des golpes en la espalda ni le metas los dedos en la boca. Quédate a su lado y vigílalo.",
-        "sourceRefs": [0, 3, 5, 6],
+        "sourceRefs": [0, 5, 6],
         "next": "cough-check"
       },
       {
@@ -127,15 +135,14 @@
         "id": "call-help",
         "kind": "step",
         "text": "Pide ayuda en voz alta. Que alguien llame al 112. Si estás solo, llama al 112 con el manos libres. No retrases la maniobra.",
-        "sourceRefs": [2, 0, 5, 3, 7],
-        "next": "back-blows",
-        "note": "También puedes llamar al 061."
+        "sourceRefs": [2, 0, 5, 7],
+        "next": "back-blows"
       },
       {
         "id": "back-blows",
         "kind": "step",
         "text": "Inclina al niño hacia delante. Da hasta 5 golpes secos y firmes entre los omóplatos con el talón de la mano.",
-        "sourceRefs": [0, 5, 3, 2, 1, 7],
+        "sourceRefs": [0, 5, 2, 1, 7],
         "next": "back-check",
         "note": "Si ves el objeto con claridad en la boca, sácalo. No metas los dedos a ciegas."
       },
@@ -163,14 +170,14 @@
         "id": "abdominal-thrusts",
         "kind": "step",
         "text": "Colócate detrás del niño y rodea su abdomen con los brazos. Cierra el puño y ponlo entre el ombligo y el final del esternón. Cúbrelo con tu otra mano. Tira con fuerza hacia dentro y hacia arriba, hasta 5 veces.",
-        "sourceRefs": [0, 5, 3, 1, 2, 7],
+        "sourceRefs": [0, 5, 1, 2, 7],
         "next": "look-mouth"
       },
       {
         "id": "look-mouth",
         "kind": "step",
         "text": "Mira en la boca. Si ves el objeto con claridad, sácalo. No metas los dedos a ciegas.",
-        "sourceRefs": [0, 2, 5, 3],
+        "sourceRefs": [0, 2, 5],
         "next": "abdominal-check"
       },
       {
@@ -203,8 +210,8 @@
       {
         "id": "u-call",
         "kind": "step",
-        "text": "Pide ayuda en voz alta. Si nadie ha llamado todavía, llama ya al 112 con el manos libres. Si estás solo y sin teléfono, haz RCP durante 1 minuto antes de ir a buscar ayuda.",
-        "sourceRefs": [2, 3, 0, 7],
+        "text": "Pide ayuda en voz alta. Si nadie ha llamado todavía, llama ya al 112 con el manos libres. Si hay alguien más, envíalo a buscar un DEA (desfibrilador). Si estás solo y sin teléfono, haz RCP durante 1 minuto antes de ir a buscar ayuda.",
+        "sourceRefs": [2, 0, 7],
         "next": "u-look"
       },
       {
@@ -217,28 +224,28 @@
       {
         "id": "u-breaths",
         "kind": "step",
-        "text": "Inclina la cabeza hacia atrás y levanta la barbilla. Da 5 insuflaciones boca a boca de 1 segundo cada una. El pecho debe elevarse con cada una. Si no se eleva, mira la boca, recoloca la cabeza e inténtalo de nuevo.",
-        "sourceRefs": [2, 7, 1],
+        "text": "Inclina la cabeza hacia atrás y levanta la barbilla. Pellízcale la nariz y cubre su boca con la tuya. Da 5 insuflaciones de 1 segundo cada una. El pecho debe elevarse con cada una. Si no se eleva, mira la boca, recoloca la cabeza e inténtalo de nuevo.",
+        "sourceRefs": [2, 7, 1, 8],
         "next": "u-cpr",
         "note": "Si no puedes o no quieres dar insuflaciones, sigue con las compresiones sin parar."
       },
       {
         "id": "u-cpr",
         "kind": "cpr",
-        "text": "Haz 30 compresiones. Pon una mano, o las dos si hace falta, en la mitad inferior del esternón. Hunde el pecho al menos un tercio de su grosor, entre 100 y 120 veces por minuto. Deja que el pecho suba del todo cada vez.",
-        "sourceRefs": [2, 7, 1, 4],
+        "text": "Haz 30 compresiones. Pon una mano, o las dos si hace falta, en la mitad inferior del esternón. Hunde el pecho al menos un tercio de su grosor (unos 5 cm), entre 100 y 120 veces por minuto. Deja que el pecho suba del todo cada vez.",
+        "sourceRefs": [2, 7, 1],
         "next": "u-breaths2",
         "compressions": 30,
         "breaths": 2,
         "rateMin": 100,
         "rateMax": 120,
-        "depth": "al menos un tercio del grosor del tórax"
+        "depth": "al menos un tercio del grosor del tórax, unos 5 cm"
       },
       {
         "id": "u-breaths2",
         "kind": "step",
-        "text": "Mira en la boca y saca el objeto solo si lo ves con claridad. Inclina la cabeza, levanta la barbilla y da 2 insuflaciones de 1 segundo cada una.",
-        "sourceRefs": [2, 7, 1, 0],
+        "text": "Mira en la boca y saca el objeto solo si lo ves con claridad. Inclina la cabeza, levanta la barbilla, pellízcale la nariz y da 2 insuflaciones de 1 segundo cada una.",
+        "sourceRefs": [2, 7, 1, 0, 8],
         "next": "u-check",
         "note": "Si no puedes o no quieres dar insuflaciones, sigue con las compresiones sin parar."
       },
@@ -246,7 +253,7 @@
         "id": "u-check",
         "kind": "decision",
         "text": "¿El niño respira, se mueve o tose?",
-        "sourceRefs": [1, 2, 4],
+        "sourceRefs": [1, 2],
         "options": [
           {
             "label": "No, sigue",
