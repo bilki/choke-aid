@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useT } from '../i18n/useT';
 import { useInstallPrompt } from './useInstallPrompt';
 import { isStandalone, shouldShowIosHint } from './platform';
 
@@ -13,6 +14,7 @@ function readDismissed(): boolean {
 }
 
 export default function InstallHint() {
+  const t = useT();
   const { canInstall, prompt } = useInstallPrompt();
   const [dismissed, setDismissed] = useState(readDismissed);
 
@@ -39,7 +41,7 @@ export default function InstallHint() {
     return (
       <div className="install-hint">
         <button type="button" onClick={() => void prompt()}>
-          Install app
+          {t('installApp')}
         </button>
       </div>
     );
@@ -48,9 +50,9 @@ export default function InstallHint() {
   if (showIos) {
     return (
       <div className="install-hint">
-        <p>Install: tap Share, then Add to Home Screen.</p>
+        <p>{t('installIosHint')}</p>
         <button type="button" onClick={dismiss}>
-          Dismiss
+          {t('installDismiss')}
         </button>
       </div>
     );

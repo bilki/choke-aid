@@ -123,6 +123,9 @@ const en = {
   saveErrorMessage:
     'Your changes could not be saved on this device, so they will be lost when you close the app. Export a backup to keep them.',
   saveErrorDismiss: 'Dismiss',
+  installApp: 'Install app',
+  installIosHint: 'Install: tap Share, then Add to Home Screen.',
+  installDismiss: 'Dismiss',
   updateSettingsLabel: 'App update',
   contentVersionLabel: 'Protocol content version',
   contentVersionUnknown: 'not available yet',
@@ -288,6 +291,10 @@ const es: Record<TranslationKey, string> = {
   saveErrorMessage:
     'No se han podido guardar tus cambios en este dispositivo y se perderán al cerrar la app. Exporta una copia de seguridad para conservarlos.',
   saveErrorDismiss: 'Cerrar aviso',
+  installApp: 'Instala la app',
+  installIosHint:
+    'Para instalar: toca Compartir y luego Añadir a pantalla de inicio.',
+  installDismiss: 'Cerrar',
   updateSettingsLabel: 'Actualización de la app',
   contentVersionLabel: 'Versión del contenido de protocolos',
   contentVersionUnknown: 'aún no disponible',

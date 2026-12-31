@@ -9,7 +9,7 @@ import {
   useNavigate,
 } from 'react-router-dom';
 import DisclaimerModal from './DisclaimerModal';
-import { useT } from './i18n/useT';
+import { useDocumentLang, useT } from './i18n/useT';
 import GuideView from './modes/guide/GuideView';
 import PlaceholderBanner from './modes/PlaceholderBanner';
 import ProtocolView from './modes/protocol/ProtocolView';
@@ -57,6 +57,7 @@ function Home() {
 function Shell() {
   const { data, acceptDisclaimer } = useStore();
   const t = useT();
+  useDocumentLang();
   const location = useLocation();
   const navigate = useNavigate();
   const [onboarded, setOnboarded] = useState(data.country !== null);
