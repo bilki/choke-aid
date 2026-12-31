@@ -2,7 +2,7 @@
 
 Every real disagreement found between sources during Phase 2, how it was resolved under the hierarchy in [METHODOLOGY.md](METHODOLOGY.md), and which data files carry the result. Source ids (US-nn, UK-nn, ES-nn, SUP-nn) refer to [SOURCES.md](SOURCES.md) and the notes in [research/](research/README.md). The longer reasoning per country is in [decisions-us.md](research/decisions-us.md), [decisions-uk.md](research/decisions-uk.md) and [decisions-es.md](research/decisions-es.md). Differences that are not a clash of sources are in [DIFFERENCES.md](DIFFERENCES.md).
 
-**All resolutions are pending clinician review.** Entries marked "clinician: check" are the places where the rule changes what a national source says in a clinically important way. The matching questions (M1 to M25) and their status are in [METHODOLOGY.md](METHODOLOGY.md), section "Medical questions for the owner and the clinician".
+**All resolutions are pending clinician review.** Entries marked "clinician: check" are the places where the rule changes what a national source says in a clinically important way. The matching questions (M1 to M31) and their status are in [METHODOLOGY.md](METHODOLOGY.md), section "Medical questions for the owner and the clinician".
 
 Date and reviewer on every entry: 2026-12-31 (sandbox clock, see the limitations in METHODOLOGY.md), written by the implementing agent, not yet reviewed by a clinician.
 
@@ -80,6 +80,7 @@ Date and reviewer on every entry: 2026-12-31 (sandbox clock, see the limitations
 - Source B: ERC 2025 SUP-01: "A single rescuer without a mobile phone, should perform CPR for 1 min before going to seek help." Call at once on speaker if a phone is available. RCUK UK-16, UK-18 and SJA UK-14: call first, 1 minute only without a phone.
 - Resolution: if no one has called yet, call now on speaker. A lone rescuer without a phone does 1 minute of CPR, then goes for help (R1). No UK, ES or US adult source gives a no-phone rule for adults (the only source behind it is the ERC paediatric text), so the three older files say only to send someone for an AED and, in the UK and ES older files, not to leave the person to fetch it. Review finding: the US older file used to carry the rule and it was removed.
 - Clinician: check, for the US where the teaching is 2 minutes.
+- Time limits research (2026-12-31, [research/time-limits.md](research/time-limits.md)): re-read. The 1 minute rule is sourced for infants and children (ERC 2025 paediatric text, RCUK, SJA, NHS, BRC, CERCP translation). The US sources say about 2 minutes. No adult source in any country gives a time. Question M26.
 - Files: `u-call` in `us/infant`, `us/child`, `uk/infant`, `uk/child`, `es/infant`, `es/child`. `us/older`, `uk/older` and `es/older` have no no-phone rule.
 
 ### C-019 Breathing check or response check before CPR
@@ -118,6 +119,7 @@ Date and reviewer on every entry: 2026-12-31 (sandbox clock, see the limitations
 - Source A: US sources (Sacramento, MedlinePlus, AHA 2025): pauses "less than 10 seconds".
 - Source B: ERC 2025 SUP-01: "minimise pauses in chest compressions (<5 s)".
 - Resolution: no file states a number. The text says "Let the chest come back up each time" and to keep going. Recorded as an open question, not a resolution (R3).
+- Time limits research (2026-12-31): the ERC lay text read (paediatric 2025 PBLS section and the lay booklet) says "Minimise chest compression pauses." and "Do not interrupt chest compressions except when giving ventilations, or if you are instructed to do so by the AED." with no number. The "(<5 s)" in the ERC paediatric text belongs to rhythm checks and shocks in advanced life support ("Reassess the cardiac rhythm every 2 min (<5 s)."), not to lay rescuers, so Source B above should not be read as an ERC lay rule. The US "less than 10 seconds" is confirmed (Sacramento, MedlinePlus, American Red Cross, AHA 2025 for infants and children). Question M27.
 - Files: none (not in the data).
 
 ### C-017 Compression hand position
@@ -173,6 +175,30 @@ Date and reviewer on every entry: 2026-12-31 (sandbox clock, see the limitations
 - Source B: AEPED, Madrid, ERC: encourage coughing, begin back blows only when coughing fails.
 - Resolution: no conflict in practice (R5). The `cough-watch` node says do not hit the back and do not put fingers in the mouth. Back blows start only after the call node.
 - Files: `cough-watch` in all nine files.
+
+### C-024 How long to check for breathing
+
+- Source A: ERC 2025 paediatric (SUP-01): "assess breathing and look for signs of life for no longer than 10 s". ERC lay booklet (SUP-03): "for a maximum of 10 seconds". NHS UK-08, SJA UK-13 to UK-15, BRC UK-05, American Red Cross US-13, US-14, US-15: no more than 10 seconds.
+- Source B: MedlinePlus US-08 (unconscious choking): "Look, listen, and feel for breathing for 5 seconds". The Spanish national sources (AEPED, semFYC, Canal Salut) give no duration. The CERCP translation gives 10 seconds for children and none for adults.
+- Resolution: 10 seconds is the only limit with a supranational source (R1). The unresponsive branch has no breathing check step (see C-019), so no timer is shown. Any later check step says "no more than 10 seconds".
+- Clinician: check, question M30.
+- Files: none (not in the data). Source text in [research/time-limits.md](research/time-limits.md), rule e.
+
+### C-025 Mouth check after each blow and thrust, after each set, or not stated
+
+- Source A: SJA UK-10, UK-12: "After each back blow, check" the mouth and again "after every thrust". NHS UK-07: "check if the object has come out between each blow" and "between each thrust (you may not need to use all 5 thrusts)".
+- Source B: MedlinePlus US-06: "Check if the object is dislodged." after each set of blows and each set of thrusts. semFYC ES-02: "observe si expulsa el objeto o respira" after the blows, "Revise la boca." ERC 2025 (SUP-01, SUP-02), AHA 2025, BRC and AEPED: no check wording. ERC says to stop immediately at signs of relief and not to sweep blindly.
+- Resolution: unchanged (this repeats C-013). No source gives a pace for blows or thrusts, so no pace is stated anywhere. The loop screens need no tap for the check, because the two exit buttons stay visible.
+- Clinician: check, question M30.
+- Files: UK `back-blows` notes only (current data). Source text in [research/time-limits.md](research/time-limits.md), rule f.
+
+### C-026 CERCP translation after the 5 initial breaths
+
+- Source A: ERC 2025 paediatric (SUP-01, English, PDF page 13): "Give five initial rescue breaths" then "Immediately proceed with chest compressions". The ratio follows in the next sentence: "Use a compression-to-ventilation ratio of 15:2 if you are specifically trained in PBLS ... otherwise use a ratio of 30:2."
+- Source B: CERCP translation of the ERC 2025 executive summary (ES-04, PDF page 128): "Proceda inmediatamente con 15 compresiones torácicas." The next sentence gives 15:2 or 30:2.
+- Resolution: the Spanish files keep 30 compressions per cycle for lay rescuers (as C-011). The "15 compresiones" in the translation is not used. It may reflect the 15:2 ratio of rescuers trained in paediatric BLS, but it is not in the English text that was read.
+- Clinician: check.
+- Files: none.
 
 ## Other
 
