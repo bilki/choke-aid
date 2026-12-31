@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { startRun } from './helpers';
 
 const SEED = {
   version: 1,
@@ -36,13 +37,13 @@ for (const scheme of ['light', 'dark'] as const) {
       await expect(page.getByRole('dialog')).toHaveCount(0);
       const call = page.getByRole('link', { name: /Call 911/ });
       await expect(call).toBeVisible();
-      await page.getByRole('button', { name: /Baby/ }).click();
+      await startRun(page);
       await expect(page.getByRole('status')).toHaveCount(0);
 
       const check = async () => {
         const bar = page.locator('.emergency-bar');
         const buttons = page.locator(
-          '.player-actions button, .voice-controls button, .cpr-aid button',
+          '.player-actions button, .player-secondary button',
         );
         const n = await buttons.count();
         for (let i = 0; i < n; i++) {
@@ -66,6 +67,11 @@ for (const scheme of ['light', 'dark'] as const) {
       };
 
       await check();
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollHeight <= innerHeight,
+        ),
+      ).toBe(true);
       // Decision answers and Next are at least 72 px tall.
       for (const btn of await page
         .locator('.player-actions .big-button-primary')
@@ -102,7 +108,7 @@ test('bundled voice clips play from the precache offline and the screen works wi
   await context.setOffline(true);
   await page.reload();
   await page.getByRole('link', { name: /Protocol/ }).click();
-  await page.getByRole('button', { name: /Baby/ }).click();
+  await startRun(page);
 
   const manifest = JSON.parse(
     readFileSync('src/data/audio-manifest.json', 'utf8'),

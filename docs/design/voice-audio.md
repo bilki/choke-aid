@@ -39,7 +39,7 @@ Mono MP3 at 32 kbps plays on every target browser, including iOS Safari, which d
 
 See [player.md](player.md#voice) for the player. Two platform rules shape it:
 
-- **Autoplay.** Mobile browsers (iOS Safari in particular) allow audio only after a user gesture. The first tap on any protocol button or link plays a short silent clip on the one reused audio element, which unlocks it for later clips. A direct link to `#/protocol` shows the step at once with a "Play voice" button and does not autoplay.
+- **Autoplay.** Mobile browsers (iOS Safari in particular) allow audio only after a user gesture. The Start tap on the protocol start screen plays a short silent clip on the one reused audio element, which unlocks it for later clips, and the first step's clip plays at once. Every later step autoplays and stops the previous clip. There are no repeat or mute controls.
 - **Range requests and the Blob workaround.** A clip is fetched with `fetch()` and played from a Blob URL. Setting `audio.src` to a precached URL makes the browser send Range requests, and iOS Safari fails when the service worker answers one from the cache with a plain 200. A Blob needs no range support.
 
 ## Caveats and limitations

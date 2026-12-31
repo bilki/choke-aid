@@ -15,7 +15,7 @@ Defined as CSS variables in `src/styles/theme.css`. WCAG 2.x contrast ratios bel
 
 White text on #B00020 meets 7:1 (WCAG AAA for normal text). Black text on #B00020 would be only 2.87:1, so white is used. Darker alternative if needed: #8E0019 gives 9.70:1 with white.
 
-Minimum touch target is 64px (44px elsewhere), base font size 1.375rem. Decision answers, Next, Start, Repeat and Mute are at least 72px tall (`max(72px, 4.5rem)`). The age group and profile switchers are compact (3rem) because they are not answers.
+Minimum touch target is 64px (44px elsewhere), base font size 1.375rem. Decision answers, Next and the start buttons are at least 72px tall. Back and Start over are compact (48px) secondary actions.
 
 ### Dark theme (`prefers-color-scheme: dark`)
 
@@ -29,7 +29,7 @@ Only the variables change. The emergency bar and call button keep the light them
 
 In the light theme the accent is #B00020 on white (7.33). Borders and the CPR pulse need 3:1, both pass.
 
-Pressed toggles (age group, Mute, Mute ticks) are drawn inverted and start with a check mark, so the state is not carried by colour alone. The primary action is a filled button, secondary actions are outlined, Restart is a dashed outline.
+Pressed toggles (the phone Yes and No) are drawn inverted and start with a check mark, so the state is not carried by colour alone. The primary action is a filled button, secondary actions are outlined, Restart is a dashed outline.
 
 ## Guide mode (body class `mode-guide`)
 

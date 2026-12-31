@@ -117,3 +117,8 @@ export async function seedInfant(page: Page, country: Country) {
     [country, d.getFullYear(), d.getMonth() + 1] as const,
   );
 }
+
+/** Taps the primary start button of the protocol start screen (phone: yes). */
+export async function startRun(page: Page) {
+  await page.locator('.start-who button').first().click();
+}

@@ -1,6 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { infantGraph, pathTo, seedInfant, type Country } from './helpers';
+import {
+  infantGraph,
+  pathTo,
+  seedInfant,
+  startRun,
+  type Country,
+} from './helpers';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa'];
 
@@ -68,6 +74,9 @@ for (const scheme of SCHEMES) {
         test(`protocol ${country}`, async ({ page }) => {
           await seedInfant(page, country);
           await page.goto('/choke-aid/#/protocol');
+          await expect(page.locator('.start-screen')).toBeVisible();
+          await audit(page, `protocol ${country} start screen`);
+          await startRun(page);
           await expect(page.locator('.step-text')).toBeVisible();
           await audit(page, `protocol ${country} decision`);
           if (country === 'US') {
