@@ -438,6 +438,18 @@ describe('child or adult question on the older flows', () => {
   });
 });
 
+describe('protocol screen', () => {
+  it('shows no disclaimer copy or review banner', async () => {
+    seed('US');
+    const user = userEvent.setup();
+    sessionStorage.setItem('choke-aid:disclaimer-seen', '1');
+    render(<App />);
+    await user.click(screen.getByRole('link', { name: /Protocol/ }));
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent(/substitute|pending/i);
+  });
+});
+
 describe('guide mode', () => {
   it('shows the short not-medical-advice notice but no disclaimer section', async () => {
     seed('US');
