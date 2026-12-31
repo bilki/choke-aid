@@ -17,6 +17,7 @@ import {
 } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { spokenUnits } from './spoken.mjs';
 
 const COUNTRY_ORDER = ['US', 'UK', 'ES'];
 const BAND_ORDER = ['infant', 'child', 'older'];
@@ -40,7 +41,7 @@ function listJson(dir) {
 /**
  * Pure: protocol files and voices.json to the manifest and the clips it needs.
  * Manifest shape: {voices: {US: {voice, license, attribution}},
- * nodes: {US: {infant: {nodeId: key}}}}.
+ * nodes: {US: {infant: {clipId: key} (a node id, or an id from spokenUnits)}}}.
  */
 export function buildManifest(files, cfg) {
   const voices = {};
@@ -61,9 +62,11 @@ export function buildManifest(files, cfg) {
     };
     const byBand = ((nodes[f.country] ??= {})[f.ageBand] = {});
     for (const n of f.graph.nodes) {
-      const key = clipKey(v.id, n.spoken);
-      byBand[n.id] = key;
-      clips.set(key, { voice: f.country, key, text: n.spoken });
+      for (const u of spokenUnits(n)) {
+        const key = clipKey(v.id, u.holder.spoken);
+        byBand[u.id] = key;
+        clips.set(key, { voice: f.country, key, text: u.holder.spoken });
+      }
     }
   }
   return { manifest: { voices, nodes }, clips: [...clips.values()] };

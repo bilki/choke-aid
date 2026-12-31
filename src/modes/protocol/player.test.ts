@@ -4,7 +4,11 @@ import {
   INITIAL_CPR,
   cprBeat,
   cprRate,
+  cprTick,
   createPlayer,
+  loopAdvance,
+  loopStart,
+  loopTick,
   type PlayerAction,
   type PlayerState,
 } from './player';
@@ -51,7 +55,7 @@ describe('player navigation', () => {
     s = run(p, s, { type: 'answer', option: 1 });
     expect(current(s)).toBe('call-help');
     s = run(p, s, { type: 'next' });
-    expect(current(s)).toBe('bb-position');
+    expect(current(s)).toBe('maneuver');
     s = run(p, s, { type: 'back' });
     expect(current(s)).toBe('call-help');
   });
@@ -91,8 +95,7 @@ describe('player auto answers', () => {
     const p = createPlayer(file('UK', 'older'));
     let s = p.initial({ ageMonths: months });
     s = run(p, s, answer(p, s, /^No, silent/), { type: 'next' });
-    s = run(p, s, { type: 'next' }, { type: 'next' });
-    s = run(p, s, answer(p, s, /^Limp, not responding/));
+    s = run(p, s, { type: 'next' }, { type: 'exit', exit: 'unresponsive' });
     s = run(p, s, { type: 'next' }, { type: 'next' }, { type: 'next' });
     return { p, s };
   };
@@ -212,7 +215,7 @@ describe('cpr counter', () => {
     let c = INITIAL_CPR;
     for (let i = 1; i <= node.compressions; i++) {
       c = cprBeat(c, node);
-      expect(c).toEqual({ count: i });
+      expect(c).toMatchObject({ count: i, phase: 'compressions' });
     }
     expect(cprBeat(c, node)).toBe(c);
   });
@@ -260,6 +263,15 @@ describe('every protocol file can be completed', () => {
           node.options.forEach((_o, option) =>
             queue.push(p.reduce(s, { type: 'answer', option })),
           );
+        } else if (node?.kind === 'maneuver' || node?.kind === 'cpr') {
+          for (const exit of Object.keys(node.exits)) {
+            queue.push(
+              p.reduce(s, {
+                type: 'exit',
+                exit: exit as 'recovered' | 'unresponsive' | 'helpArrives',
+              }),
+            );
+          }
         } else {
           queue.push(p.reduce(s, { type: 'next' }));
         }
@@ -275,5 +287,204 @@ describe('every protocol file can be completed', () => {
       }
     }
     expect(all.size).toBe(f.graph.nodes.length);
+  });
+});
+
+/** Run to a node by id with exits and next, from the entry of a real file. */
+function toNode(s: PlayerState, id: string): PlayerState {
+  return { ...s, history: [...s.history, id] };
+}
+
+describe('maneuver loop state machine', () => {
+  const f = file('UK', 'infant');
+  const p = createPlayer(f);
+  const node = f.graph.nodes.find((n) => n.kind === 'maneuver');
+  if (node?.kind !== 'maneuver') throw new Error('no maneuver node');
+  const fresh = () => {
+    let s = p.initial({ ageMonths: null });
+    s = run(p, s, answer(p, s, /^No, silent/));
+    return run(p, s, { type: 'next' });
+  };
+
+  it('starts on the setup of the first action with cycle 1', () => {
+    const s = fresh();
+    expect(current(s)).toBe('maneuver');
+    expect(s.loop).toEqual({
+      actionIndex: 0,
+      step: 'setup',
+      setupIndex: 0,
+      repetition: 0,
+      cycle: 1,
+    });
+    expect(loopStart(node)).toEqual(s.loop);
+  });
+
+  it('walks setup, counting, the next action and wraps with a new cycle', () => {
+    const [first, second] = node.actions;
+    let l = loopStart(node);
+    // setup items of the first action, then counting
+    for (let i = 1; i < (first.setup?.length ?? 0); i++) {
+      l = loopAdvance(l, node);
+      expect(l).toMatchObject({ step: 'setup', setupIndex: i });
+    }
+    l = loopAdvance(l, node);
+    expect(l).toMatchObject({ actionIndex: 0, step: 'count', repetition: 0 });
+    for (let i = 1; i <= first.count; i++) {
+      l = loopTick(l, node);
+      expect(l.repetition).toBe(i);
+    }
+    // Counting stops at the count until the loop advances.
+    expect(loopTick(l, node)).toBe(l);
+    l = loopAdvance(l, node);
+    expect(l).toMatchObject({ actionIndex: 1, cycle: 1, repetition: 0 });
+    expect(l.step).toBe(second.setup?.length ? 'setup' : 'count');
+    // Through the second action: back to the first with cycle 2.
+    for (let i = 0; i < 20 && l.cycle === 1; i++) {
+      l = loopAdvance(l, node);
+      l = loopTick(l, node);
+    }
+    expect(l).toMatchObject({ actionIndex: 0, cycle: 2 });
+  });
+
+  it('ignores ticks while in a setup step', () => {
+    const l = loopStart(node);
+    expect(loopTick(l, node)).toBe(l);
+  });
+
+  it('with no input but ticks the loop never leaves the node', () => {
+    let s = fresh();
+    for (let i = 0; i < 5000; i++) {
+      s = run(
+        p,
+        s,
+        { type: 'loopTick' },
+        { type: 'loopAdvance' },
+        { type: 'elapse', ms: 2000 },
+      );
+    }
+    expect(current(s)).toBe('maneuver');
+    expect(s.loop?.cycle).toBeGreaterThan(100);
+    expect(s.elapsedMs).toBe(5000 * 2000);
+    // No taps happened: nothing but exits moves on, not even next or answer.
+    expect(run(p, s, { type: 'next' })).toBe(s);
+    expect(run(p, s, { type: 'answer', option: 0 })).toBe(s);
+    expect(run(p, s, { type: 'cprTick' })).toBe(s);
+  });
+
+  it('leaves only by its exits: recovered and unresponsive', () => {
+    const s = fresh();
+    expect(current(run(p, s, { type: 'exit', exit: 'recovered' }))).toBe(
+      'recovered',
+    );
+    expect(current(run(p, s, { type: 'exit', exit: 'unresponsive' }))).toBe(
+      'u-lay',
+    );
+    // Exits the node does not have are ignored.
+    expect(run(p, s, { type: 'exit', exit: 'helpArrives' })).toBe(s);
+  });
+
+  it('Back from the first step after a loop returns to the loop, fresh', () => {
+    let s = fresh();
+    s = run(p, s, { type: 'loopAdvance' }, { type: 'elapse', ms: 500 });
+    const out = run(p, s, { type: 'exit', exit: 'unresponsive' });
+    const back = run(p, out, { type: 'back' });
+    expect(current(back)).toBe('maneuver');
+    expect(back.loop).toEqual(loopStart(node));
+    expect(back.elapsedMs).toBe(0);
+    // Back from the loop goes to the previous non loop step.
+    expect(current(run(p, back, { type: 'back' }))).toBe('call-help');
+    // Restart keeps the run options and drops the loop.
+    const again = run(p, s, { type: 'restart' });
+    expect(again.loop).toBeNull();
+  });
+
+  it('loop actions are ignored on other nodes', () => {
+    const s = p.initial({ ageMonths: null });
+    expect(run(p, s, { type: 'loopTick' })).toBe(s);
+    expect(run(p, s, { type: 'loopAdvance' })).toBe(s);
+    expect(run(p, s, { type: 'exit', exit: 'recovered' })).toBe(s);
+    expect(run(p, s, { type: 'elapse', ms: 100 })).toBe(s);
+  });
+});
+
+describe('automatic CPR state machine', () => {
+  const f = file('UK', 'child');
+  const p = createPlayer(f);
+  const node = f.graph.nodes.find((n) => n.kind === 'cpr');
+  if (node?.kind !== 'cpr') throw new Error('no cpr node');
+  const atCpr = (canCall: boolean) =>
+    toNode(p.initial({ ageMonths: null, canCall }), 'u-cpr');
+
+  it('runs 30 compressions, then breaths, then 30 again with a new cycle', () => {
+    let c = INITIAL_CPR;
+    for (let i = 1; i <= 30; i++) {
+      c = cprTick(c, node, 0, true);
+      expect(c).toMatchObject({ count: i, phase: 'compressions', cycle: 1 });
+    }
+    c = cprTick(c, node, 0, true);
+    expect(c).toMatchObject({ count: 30, phase: 'breaths', cycle: 1 });
+    c = cprTick(c, node, 0, true);
+    expect(c).toMatchObject({ count: 0, phase: 'compressions', cycle: 2 });
+    for (let i = 0; i < 31; i++) c = cprTick(c, node, 0, true);
+    expect(c).toMatchObject({ phase: 'breaths', cycle: 2 });
+  });
+
+  it('never leaves the node on ticks and time alone', () => {
+    let s = atCpr(true);
+    for (let i = 0; i < 3000; i++) {
+      s = run(p, s, { type: 'cprTick' }, { type: 'elapse', ms: 545 });
+    }
+    expect(current(s)).toBe('u-cpr');
+    expect(s.cpr.cycle).toBeGreaterThan(80);
+    expect(run(p, s, { type: 'next' })).toBe(s);
+    expect(run(p, s, { type: 'loopTick' })).toBe(s);
+  });
+
+  it('exits to recovered or the emergency services only', () => {
+    const s = atCpr(true);
+    expect(current(run(p, s, { type: 'exit', exit: 'recovered' }))).toBe(
+      'recovered',
+    );
+    expect(current(run(p, s, { type: 'exit', exit: 'helpArrives' }))).toBe(
+      'emergency-services',
+    );
+    expect(run(p, s, { type: 'exit', exit: 'unresponsive' })).toBe(s);
+  });
+
+  it('shows the 1 minute cue once, at a phase change, only without a phone', () => {
+    expect(node.cue?.afterSeconds).toBe(60);
+    const ticks = (s: PlayerState, n: number, ms: number) => {
+      for (let i = 0; i < n; i++) {
+        s = run(p, s, { type: 'cprTick' }, { type: 'elapse', ms });
+      }
+      return s;
+    };
+    // Before 60 s the phase change does not set the cue.
+    let no = ticks(atCpr(false), 31, 1000);
+    expect(no.cpr.phase).toBe('breaths');
+    expect(no.cpr.cueDue).toBe(false);
+    // Past 60 s the next phase change sets it, and it stays set.
+    no = ticks(no, 1, 1000);
+    no = ticks(no, 31, 1000);
+    expect(no.elapsedMs).toBeGreaterThan(60000);
+    expect(no.cpr.cueDue).toBe(true);
+    no = ticks(no, 40, 1000);
+    expect(no.cpr.cueDue).toBe(true);
+    // The run goes on: the cue starts nothing.
+    expect(current(no)).toBe('u-cpr');
+    // With a phone it never shows.
+    const can = ticks(atCpr(true), 100, 1000);
+    expect(can.cpr.cueDue).toBe(false);
+  });
+
+  it('adult files have no cue', () => {
+    const older = file('US', 'older').graph.nodes.find((n) => n.kind === 'cpr');
+    expect(older?.kind === 'cpr' && older.cue).toBeFalsy();
+  });
+
+  it('time passing on other nodes is ignored', () => {
+    const s = p.initial({ ageMonths: null });
+    expect(run(p, s, { type: 'cprTick' })).toBe(s);
+    expect(run(p, s, { type: 'elapse', ms: 10 })).toBe(s);
   });
 });

@@ -1,9 +1,9 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "country": "ES",
   "language": "es",
   "ageBand": "child",
-  "contentVersion": "0.3.1",
+  "contentVersion": "0.4.0",
   "contentDate": "2026-12-31",
   "reviewStatus": "pending-clinician-review",
   "ageCoverage": {
@@ -157,90 +157,60 @@
         "animation": "call-emergency",
         "sourceRefs": [0, 2, 5, 7],
         "note": "No retrases la maniobra.",
-        "next": "bb-position",
+        "next": "maneuver",
         "when": "cannot-call"
       },
       {
-        "id": "bb-position",
-        "kind": "step",
-        "text": "Colócate detrás, inclina al niño hacia delante y sujeta su pecho.",
-        "spoken": "Colócate detrás, inclina al niño hacia delante y sujeta su pecho.",
-        "animation": "back-blows-child",
+        "id": "maneuver",
+        "kind": "maneuver",
         "sourceRefs": [0, 1, 2, 5, 7],
-        "next": "back-blows"
-      },
-      {
-        "id": "back-blows",
-        "kind": "step",
-        "text": "Da hasta 5 golpes secos entre los omóplatos con el talón de la mano.",
-        "spoken": "Da hasta 5 golpes secos entre los omóplatos con el talón de la mano. Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas.",
-        "animation": "back-blows-child",
-        "sourceRefs": [0, 1, 2, 5, 7],
-        "note": "Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas.",
-        "next": "back-check"
-      },
-      {
-        "id": "back-check",
-        "kind": "decision",
-        "text": "¿Ha salido el objeto, o el niño tose, habla o respira?",
-        "spoken": "¿Ha salido el objeto, o el niño tose, habla o respira?",
-        "animation": "check-breathing",
-        "sourceRefs": [0, 2, 7],
-        "options": [
+        "actions": [
           {
-            "label": "Sí, respira o habla",
+            "id": "back-blows",
+            "setup": [
+              {
+                "text": "Colócate detrás, inclina al niño hacia delante y sujeta su pecho.",
+                "spoken": "Colócate detrás, inclina al niño hacia delante y sujeta su pecho.",
+                "animation": "back-blows-child"
+              }
+            ],
+            "text": "Da hasta 5 golpes secos entre los omóplatos con el talón de la mano.",
+            "spoken": "Da hasta 5 golpes secos entre los omóplatos con el talón de la mano. Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas.",
+            "animation": "back-blows-child",
+            "count": 5,
+            "note": "Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas.",
+            "sourceRefs": [0, 1, 2, 5, 7]
+          },
+          {
+            "id": "abdominal-thrusts",
+            "setup": [
+              {
+                "text": "Colócate detrás, rodea su abdomen y pon el puño entre ombligo y esternón.",
+                "spoken": "Colócate detrás, rodea su abdomen y pon el puño entre ombligo y esternón.",
+                "animation": "abdominal-thrusts"
+              }
+            ],
+            "text": "Da hasta 5 tirones hacia dentro y arriba, con la otra mano encima.",
+            "spoken": "Da hasta 5 tirones hacia dentro y arriba, con la otra mano encima.",
+            "animation": "abdominal-thrusts",
+            "count": 5,
+            "sourceRefs": [0, 1, 2, 5, 7]
+          }
+        ],
+        "caution": {
+          "text": "Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas.",
+          "spoken": "Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas."
+        },
+        "exits": {
+          "recovered": {
+            "label": "Ha salido",
             "next": "recovered"
           },
-          {
-            "label": "No, sigue atragantado",
-            "next": "at-position"
-          },
-          {
-            "label": "Flácido, no responde",
+          "unresponsive": {
+            "label": "No responde",
             "next": "u-lay"
           }
-        ]
-      },
-      {
-        "id": "at-position",
-        "kind": "step",
-        "text": "Colócate detrás, rodea su abdomen y pon el puño entre ombligo y esternón.",
-        "spoken": "Colócate detrás, rodea su abdomen y pon el puño entre ombligo y esternón.",
-        "animation": "abdominal-thrusts",
-        "sourceRefs": [0, 1, 2, 5, 7],
-        "next": "abdominal-thrusts"
-      },
-      {
-        "id": "abdominal-thrusts",
-        "kind": "step",
-        "text": "Da hasta 5 tirones hacia dentro y arriba, con la otra mano encima.",
-        "spoken": "Da hasta 5 tirones hacia dentro y arriba, con la otra mano encima.",
-        "animation": "abdominal-thrusts",
-        "sourceRefs": [0, 1, 2, 5, 7],
-        "next": "abdominal-check"
-      },
-      {
-        "id": "abdominal-check",
-        "kind": "decision",
-        "text": "¿Ha salido el objeto, o el niño tose, habla o respira?",
-        "spoken": "¿Ha salido el objeto, o el niño tose, habla o respira? Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas.",
-        "animation": "check-breathing",
-        "sourceRefs": [0, 2, 5, 7],
-        "note": "Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas.",
-        "options": [
-          {
-            "label": "Sí, respira o habla",
-            "next": "recovered"
-          },
-          {
-            "label": "No, sigue atragantado",
-            "next": "bb-position"
-          },
-          {
-            "label": "Flácido, no responde",
-            "next": "u-lay"
-          }
-        ]
+        }
       },
       {
         "id": "u-lay",
@@ -308,45 +278,41 @@
         "animation": "cpr-compressions-child",
         "sourceRefs": [1, 2, 7],
         "note": "Hunde un tercio (unos 5 cm), 100 a 120 por minuto. Deja que el pecho suba.",
-        "next": "u-breaths2",
         "compressions": 30,
         "breaths": 2,
         "rateMin": 100,
         "rateMax": 120,
-        "depth": "al menos un tercio del grosor del tórax, unos 5 cm"
-      },
-      {
-        "id": "u-breaths2",
-        "kind": "step",
-        "text": "Inclina la cabeza, levanta la barbilla, pellízcale la nariz y da 2 insuflaciones.",
-        "spoken": "Inclina la cabeza, levanta la barbilla, pellízcale la nariz y da 2 insuflaciones. Saca el objeto solo si lo ves con claridad.",
-        "animation": "rescue-breaths",
-        "sourceRefs": [0, 1, 2, 7, 8],
-        "note": "Saca el objeto solo si lo ves con claridad.",
-        "next": "u-check"
-      },
-      {
-        "id": "u-check",
-        "kind": "decision",
-        "text": "¿El niño respira, se mueve o tose?",
-        "spoken": "¿El niño respira, se mueve o tose? Sigue hasta que llegue la ayuda, se recupere o no puedas continuar.",
-        "animation": "check-breathing",
-        "sourceRefs": [1, 2],
-        "options": [
-          {
-            "label": "No, sigue",
-            "next": "u-cpr"
-          },
-          {
-            "label": "Sí, respira",
+        "depth": "al menos un tercio del grosor del tórax, unos 5 cm",
+        "breathPhase": {
+          "text": "Inclina la cabeza, levanta la barbilla, pellízcale la nariz y da 2 insuflaciones.",
+          "spoken": "Inclina la cabeza, levanta la barbilla, pellízcale la nariz y da 2 insuflaciones.",
+          "animation": "rescue-breaths",
+          "sourceRefs": [0, 1, 2, 7, 8]
+        },
+        "caution": {
+          "text": "Sigue hasta que llegue la ayuda, se recupere o no puedas continuar.",
+          "spoken": "Sigue hasta que llegue la ayuda, se recupere o no puedas continuar."
+        },
+        "breathCaution": {
+          "text": "Saca el objeto solo si lo ves con claridad.",
+          "spoken": "Saca el objeto solo si lo ves con claridad."
+        },
+        "cue": {
+          "afterSeconds": 60,
+          "text": "Si estás solo, haz RCP durante 1 minuto antes de ir a buscar ayuda.",
+          "spoken": "Si estás solo, haz RCP durante 1 minuto antes de ir a buscar ayuda.",
+          "sourceRefs": [0, 2, 7]
+        },
+        "exits": {
+          "recovered": {
+            "label": "Respira o se mueve",
             "next": "recovered"
           },
-          {
+          "helpArrives": {
             "label": "Ha llegado la ayuda",
             "next": "emergency-services"
           }
-        ],
-        "note": "Sigue hasta que llegue la ayuda, se recupere o no puedas continuar."
+        }
       },
       {
         "id": "recovered",

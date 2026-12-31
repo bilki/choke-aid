@@ -30,3 +30,25 @@ Each cell is `CPR / Out`.
 | ES older  | 14 / 6            | 14 / 6               | 13 / 6              | 13 / 6                 |
 
 Notes: for the older band, the anonymous count is the shortest over all answers to the age question, while a profile fixes the answer (120 months). Regenerate by calling `countTaps` for each file.
+
+## After (maneuver loops and automatic CPR, schema version 3)
+
+Same definitions as above. The maneuver loop and the automatic CPR have exit buttons only, so loop passes and CPR cycles cost no taps. Each cell is `CPR / Out`. A regression test (`src/data/tapCount.test.ts`) fails if any cell grows or is no longer below the Before number.
+
+| File      | Profile, can call | Profile, cannot call | Anonymous, can call | Anonymous, cannot call |
+| --------- | ----------------- | -------------------- | ------------------- | ---------------------- |
+| US infant | 10 / 4            | 11 / 4               | 10 / 4              | 11 / 4                 |
+| US child  | 10 / 4            | 11 / 4               | 10 / 4              | 11 / 4                 |
+| US older  | 8 / 5             | 8 / 5                | 8 / 5               | 8 / 5                  |
+| UK infant | 10 / 4            | 11 / 4               | 10 / 4              | 11 / 4                 |
+| UK child  | 10 / 4            | 11 / 4               | 10 / 4              | 11 / 4                 |
+| UK older  | 10 / 4            | 10 / 4               | 9 / 4               | 9 / 4                  |
+| ES infant | 10 / 4            | 11 / 4               | 10 / 4              | 11 / 4                 |
+| ES child  | 10 / 4            | 11 / 4               | 10 / 4              | 11 / 4                 |
+| ES older  | 11 / 5            | 11 / 5               | 10 / 5              | 10 / 5                 |
+
+Where the taps went:
+
+- **Out path**: Start, the first answer ("No, silent or turning blue"), the call step, then one exit button ("It came out"). The five screens of back blows (position, blows, check) are one loop screen. The US and ES older files add one tap, the which-thrust question, which now comes before the loop (4 + 1 = 5).
+- **CPR path**: the pre-CPR steps (lay down, AED, lone rescuer, look in the mouth, airway, 5 breaths, age question) are unchanged. The three screens after the compressions (compressions Next, 2 breaths, check question) are gone: the CPR screen runs by itself and ends on an exit button.
+- Without a phone the lone rescuer step `u-alone` stays, which is the one extra tap in the "cannot call" columns.

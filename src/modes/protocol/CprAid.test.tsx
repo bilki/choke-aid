@@ -12,12 +12,16 @@ const node = (over: Partial<CprNode> = {}): CprNode => ({
   spoken: 's',
   animation: 'none',
   sourceRefs: [0],
-  next: 'n',
   compressions: 5,
   breaths: 2,
   rateMin: 100,
   rateMax: 120,
   depth: 'deep',
+  breathPhase: { text: 'b', spoken: 'b', animation: 'none', sourceRefs: [0] },
+  exits: {
+    recovered: { label: 'r', next: 'r' },
+    helpArrives: { label: 'h', next: 'h' },
+  },
   ...over,
 });
 

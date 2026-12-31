@@ -21,6 +21,10 @@ const WHEN_LABEL = { 'can-call': '(phone)', 'cannot-call': '(no phone)' };
 function nodeLine(node) {
   const id = mermaidId(node.id);
   const tag = node.when ? ` ${WHEN_LABEL[node.when]}` : '';
+  if (node.kind === 'maneuver') {
+    const steps = node.actions.map((a) => `${a.count} x ${a.text}`);
+    return `  ${id}{{"${mermaidText(`Repeat until an exit: ${steps.join(' then ')}`)}"}}`;
+  }
   const text = mermaidText(`${node.text}${tag}`);
   switch (node.kind) {
     case 'decision':
@@ -42,6 +46,11 @@ function edgeLines(node) {
     );
   }
   if (node.kind === 'terminal') return [];
+  if (node.kind === 'maneuver' || node.kind === 'cpr') {
+    return Object.values(node.exits).map(
+      (e) => `  ${from} -->|"${mermaidText(e.label)}"| ${mermaidId(e.next)}`,
+    );
+  }
   return [`  ${from} --> ${mermaidId(node.next)}`];
 }
 
@@ -71,6 +80,19 @@ function whenLegend(nodes) {
     : '';
 }
 
+/** Source refs of a node and of its parts, without repeats, in order. */
+function allRefs(node) {
+  const parts =
+    node.kind === 'maneuver'
+      ? node.actions.map((a) => a.sourceRefs)
+      : node.kind === 'cpr'
+        ? [node.breathPhase.sourceRefs, node.cue?.sourceRefs ?? []]
+        : [];
+  return [...new Set([...node.sourceRefs, ...parts.flat()])].sort(
+    (a, b) => a - b,
+  );
+}
+
 /** Markdown for one protocol file. */
 export function renderFlow(file) {
   const { nodes, entry } = file.graph;
@@ -92,13 +114,15 @@ export function renderFlow(file) {
     ...autoLines(nodes),
     '```',
     '',
-    `Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = end.${autoLegend(nodes)}${whenLegend(nodes)}`,
+    `Legend: rectangle = step, diamond = decision, hexagon = maneuver loop (runs until a button is tapped), double rectangle = automatic CPR (runs until a button is tapped), rounded = end.${autoLegend(nodes)}${whenLegend(nodes)}`,
     '',
     '## Node sources',
     '',
     ...nodes.map(
       (n) =>
-        `- \`${n.id}\`: ${n.sourceRefs.map((i) => `[${i + 1}]`).join(' ')}`,
+        `- \`${n.id}\`: ${allRefs(n)
+          .map((i) => `[${i + 1}]`)
+          .join(' ')}`,
     ),
     '',
     '## Sources',

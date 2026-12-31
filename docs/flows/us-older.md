@@ -4,7 +4,7 @@
 
 - Country: US (en)
 - Age band: older (96 to under 216 months)
-- Content version: 0.2.1 (2026-12-31)
+- Content version: 0.3.0 (2026-12-31)
 - Review status: pending-clinician-review
 
 ```mermaid
@@ -15,20 +15,12 @@ flowchart TD
   n_cough_check{"Is the cough weak or silent, or is it hard to breathe?"}
   n_call_help["Call 911 and put it on speaker. (phone)"]
   n_call_shout["Shout for help and send someone to call 911. (no phone)"]
-  n_bb_position["Stand behind, lean the person forward and support the chest."]
-  n_back_blows["Give 5 firm blows between the shoulder blades with the heel of your hand."]
-  n_back_check{"Is the object out, or can the person cough, speak or breathe?"}
   n_which_thrust{"Late pregnancy, or can you not reach around the belly?"}
-  n_at_position["Stand behind, arms round the belly, fist above the navel."]
-  n_abdominal_thrusts["Give 5 quick thrusts in and up, other hand over the fist."]
-  n_ct_position["Stand behind, arms round the chest, fist on the breastbone, between the nipples."]
-  n_chest_thrusts["Cover the fist with your other hand and thrust straight back 5 times."]
-  n_thrust_check{"Is the object out, or can the person cough, speak or breathe?"}
+  n_maneuver{{"Repeat until an exit: 5 x Give 5 firm blows between the shoulder blades with the heel of your hand. then 5 x Give 5 quick thrusts in and up, other hand over the fist."}}
+  n_maneuver_chest{{"Repeat until an exit: 5 x Give 5 firm blows between the shoulder blades with the heel of your hand. then 5 x Cover the fist with your other hand and thrust straight back 5 times."}}
   n_u_lay["Lay the person on the back on a firm, flat surface."]
   n_u_aed["If someone else is there, send them for an AED."]
   n_u_cpr[["Push 30 times in the centre of the chest, hands stacked, arms straight."]]
-  n_u_breaths["Tilt the head, lift the chin, pinch the nose, give 2 one-second breaths."]
-  n_u_check{"Is the person breathing or moving?"}
   n_recovered(["Get the person checked by a doctor, even if they seem fine."])
   n_emergency_services(["Let the emergency team take over and follow their instructions."])
   n_assess -->|"Yes, strong cough"| n_cough_watch
@@ -38,31 +30,20 @@ flowchart TD
   n_cough_check -->|"Still coughing hard"| n_cough_watch
   n_cough_check -->|"No, breathing normally"| n_recovered
   n_call_help --> n_call_shout
-  n_call_shout --> n_bb_position
-  n_bb_position --> n_back_blows
-  n_back_blows --> n_back_check
-  n_back_check -->|"Yes, breathing or talking"| n_recovered
-  n_back_check -->|"No, still choking"| n_which_thrust
-  n_back_check -->|"Limp, not responding"| n_u_lay
-  n_which_thrust -->|"No, use abdominal thrusts"| n_at_position
-  n_which_thrust -->|"Yes, use chest thrusts"| n_ct_position
-  n_at_position --> n_abdominal_thrusts
-  n_abdominal_thrusts --> n_thrust_check
-  n_ct_position --> n_chest_thrusts
-  n_chest_thrusts --> n_thrust_check
-  n_thrust_check -->|"Yes, breathing or talking"| n_recovered
-  n_thrust_check -->|"No, still choking"| n_bb_position
-  n_thrust_check -->|"Limp, not responding"| n_u_lay
+  n_call_shout --> n_which_thrust
+  n_which_thrust -->|"No, use abdominal thrusts"| n_maneuver
+  n_which_thrust -->|"Yes, use chest thrusts"| n_maneuver_chest
+  n_maneuver -->|"It came out"| n_recovered
+  n_maneuver -->|"Not responding"| n_u_lay
+  n_maneuver_chest -->|"It came out"| n_recovered
+  n_maneuver_chest -->|"Not responding"| n_u_lay
   n_u_lay --> n_u_aed
   n_u_aed --> n_u_cpr
-  n_u_cpr --> n_u_breaths
-  n_u_breaths --> n_u_check
-  n_u_check -->|"No, keep going"| n_u_cpr
-  n_u_check -->|"Yes, breathing"| n_recovered
-  n_u_check -->|"Help is here"| n_emergency_services
+  n_u_cpr -->|"Breathing or moving"| n_recovered
+  n_u_cpr -->|"Help is here"| n_emergency_services
 ```
 
-Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = end. "(phone)" and "(no phone)" steps are shown only when the user can or cannot call; the other kind is skipped.
+Legend: rectangle = step, diamond = decision, hexagon = maneuver loop (runs until a button is tapped), double rectangle = automatic CPR (runs until a button is tapped), rounded = end. "(phone)" and "(no phone)" steps are shown only when the user can or cannot call; the other kind is skipped.
 
 ## Node sources
 
@@ -71,20 +52,12 @@ Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = 
 - `cough-check`: [1] [2] [3]
 - `call-help`: [1] [2] [3] [4]
 - `call-shout`: [1] [2] [3] [4]
-- `bb-position`: [1] [2] [3] [5]
-- `back-blows`: [1] [2] [3] [5]
-- `back-check`: [1] [3]
 - `which-thrust`: [1] [2] [6]
-- `at-position`: [1] [2] [3] [6]
-- `abdominal-thrusts`: [1] [2] [3] [6]
-- `ct-position`: [1] [2] [6]
-- `chest-thrusts`: [1] [2] [6]
-- `thrust-check`: [1] [3] [4] [6]
+- `maneuver`: [1] [2] [3] [4] [5] [6]
+- `maneuver-chest`: [1] [2] [3] [4] [5] [6]
 - `u-lay`: [2] [7] [8] [9]
 - `u-aed`: [2] [7] [8] [9]
-- `u-cpr`: [8] [9] [10] [11] [12]
-- `u-breaths`: [2] [7] [8] [9]
-- `u-check`: [8] [9] [12]
+- `u-cpr`: [2] [7] [8] [9] [10] [11] [12]
 - `recovered`: [1] [3] [4]
 - `emergency-services`: [9]
 

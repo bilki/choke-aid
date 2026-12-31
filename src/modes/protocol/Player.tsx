@@ -3,7 +3,11 @@ import { StepAnimation } from '../../animation/StepAnimation';
 import { clipUrl } from '../../audio/manifest';
 import { useVoice } from '../../audio/useVoice';
 import { getVoicePlayer } from '../../audio/voice';
-import type { ProtocolAgeGroup, ProtocolFile } from '../../data/schema';
+import {
+  clipId,
+  type ProtocolAgeGroup,
+  type ProtocolFile,
+} from '../../data/schema';
 import type { Country } from '../../domain/countries';
 import { useT } from '../../i18n/useT';
 import CprAid from './CprAid';
@@ -45,7 +49,29 @@ export default function Player({
   const first = state.history.length === 1;
   const confirmingRestart = confirmingAt === state.history;
 
-  useVoice(nodeId, clipUrl(country, group, nodeId));
+  // TEMPORARY (FEAT-004 replaces it): a maneuver shows the current setup or
+  // action text with a Next button and the exit buttons, no timers.
+  const loop = node?.kind === 'maneuver' ? state.loop : null;
+  const action =
+    node?.kind === 'maneuver' && loop && node.actions[loop.actionIndex];
+  const setup =
+    action && loop?.step === 'setup'
+      ? action.setup?.[loop.setupIndex]
+      : undefined;
+  const shown =
+    node?.kind === 'maneuver'
+      ? (setup ?? action ?? null)
+      : node
+        ? { text: node.text, note: node.note, animation: node.animation }
+        : null;
+  const voiceId =
+    node?.kind === 'maneuver' && action
+      ? setup
+        ? clipId.setup(node.id, action.id, loop?.setupIndex ?? 0)
+        : clipId.action(node.id, action.id)
+      : nodeId;
+
+  useVoice(voiceId, clipUrl(country, group, voiceId));
 
   // Warm the clips this step can lead to, so the next step starts at once.
   // Targets are resolved like a real move, so a skipped step is not warmed.
@@ -65,13 +91,13 @@ export default function Player({
     headingRef.current?.focus({ preventScroll: true });
   }, [nodeId]);
 
-  if (!node) return null;
+  if (!node || !shown) return null;
 
   return (
     <div className="player">
       <div className="player-info">
         <div className="player-media">
-          <StepAnimation id={node.animation} />
+          <StepAnimation id={shown.animation} />
         </div>
         <div className="player-text">
           <div aria-live="polite" aria-atomic="true">
@@ -80,9 +106,9 @@ export default function Player({
               tabIndex={-1}
               className={`step-text step-${node.kind}`}
             >
-              {node.text}
+              {shown.text}
             </h3>
-            {node.note && <p className="step-note">{node.note}</p>}
+            {shown.note && <p className="step-note">{shown.note}</p>}
           </div>
         </div>
       </div>
@@ -107,7 +133,50 @@ export default function Player({
                 {o.label}
               </button>
             ))}
-          {(node.kind === 'step' || node.kind === 'cpr') && (
+          {node.kind === 'maneuver' && (
+            <>
+              <button
+                type="button"
+                className="big-button big-button-primary"
+                onClick={() => dispatch({ type: 'loopAdvance' })}
+              >
+                {t('next')}
+              </button>
+              <button
+                type="button"
+                className="big-button big-button-primary"
+                onClick={() => dispatch({ type: 'exit', exit: 'recovered' })}
+              >
+                {node.exits.recovered.label}
+              </button>
+              <button
+                type="button"
+                className="big-button big-button-primary"
+                onClick={() => dispatch({ type: 'exit', exit: 'unresponsive' })}
+              >
+                {node.exits.unresponsive.label}
+              </button>
+            </>
+          )}
+          {node.kind === 'cpr' && (
+            <>
+              <button
+                type="button"
+                className="big-button big-button-primary"
+                onClick={() => dispatch({ type: 'exit', exit: 'recovered' })}
+              >
+                {node.exits.recovered.label}
+              </button>
+              <button
+                type="button"
+                className="big-button big-button-primary"
+                onClick={() => dispatch({ type: 'exit', exit: 'helpArrives' })}
+              >
+                {node.exits.helpArrives.label}
+              </button>
+            </>
+          )}
+          {node.kind === 'step' && (
             <button
               type="button"
               className="big-button big-button-primary"

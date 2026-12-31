@@ -4,7 +4,7 @@
 
 - Country: ES (es)
 - Age band: child (12 to under 96 months)
-- Content version: 0.3.1 (2026-12-31)
+- Content version: 0.4.0 (2026-12-31)
 - Review status: pending-clinician-review
 
 ```mermaid
@@ -15,12 +15,7 @@ flowchart TD
   n_cough_check{"¿La tos es débil o no suena, o le cuesta respirar?"}
   n_call_help["Llama al 112 y ponlo en manos libres. (phone)"]
   n_call_shout["Pide ayuda a gritos y que alguien llame al 112. (no phone)"]
-  n_bb_position["Colócate detrás, inclina al niño hacia delante y sujeta su pecho."]
-  n_back_blows["Da hasta 5 golpes secos entre los omóplatos con el talón de la mano."]
-  n_back_check{"¿Ha salido el objeto, o el niño tose, habla o respira?"}
-  n_at_position["Colócate detrás, rodea su abdomen y pon el puño entre ombligo y esternón."]
-  n_abdominal_thrusts["Da hasta 5 tirones hacia dentro y arriba, con la otra mano encima."]
-  n_abdominal_check{"¿Ha salido el objeto, o el niño tose, habla o respira?"}
+  n_maneuver{{"Repeat until an exit: 5 x Da hasta 5 golpes secos entre los omóplatos con el talón de la mano. then 5 x Da hasta 5 tirones hacia dentro y arriba, con la otra mano encima."}}
   n_u_lay["Pon al niño boca arriba."]
   n_u_aed["Si hay alguien más, que busque un DEA (desfibrilador)."]
   n_u_alone["Si estás solo, haz RCP durante 1 minuto antes de ir a buscar ayuda. (no phone)"]
@@ -28,8 +23,6 @@ flowchart TD
   n_u_airway["Inclina la cabeza hacia atrás y levanta la barbilla."]
   n_u_breaths["Pellízcale la nariz y da 5 insuflaciones de 1 segundo, boca con boca."]
   n_u_cpr[["Haz 30 compresiones con una o dos manos en la mitad inferior del esternón."]]
-  n_u_breaths2["Inclina la cabeza, levanta la barbilla, pellízcale la nariz y da 2 insuflaciones."]
-  n_u_check{"¿El niño respira, se mueve o tose?"}
   n_recovered(["Lleva al niño a un médico, aunque parezca estar bien."])
   n_emergency_services(["Deja que los servicios de emergencia se hagan cargo y sigue sus instrucciones."])
   n_assess -->|"Sí, tose con fuerza"| n_cough_watch
@@ -39,31 +32,20 @@ flowchart TD
   n_cough_check -->|"Sigue tosiendo con fuerza"| n_cough_watch
   n_cough_check -->|"No, respira con normalidad"| n_recovered
   n_call_help --> n_call_shout
-  n_call_shout --> n_bb_position
-  n_bb_position --> n_back_blows
-  n_back_blows --> n_back_check
-  n_back_check -->|"Sí, respira o habla"| n_recovered
-  n_back_check -->|"No, sigue atragantado"| n_at_position
-  n_back_check -->|"Flácido, no responde"| n_u_lay
-  n_at_position --> n_abdominal_thrusts
-  n_abdominal_thrusts --> n_abdominal_check
-  n_abdominal_check -->|"Sí, respira o habla"| n_recovered
-  n_abdominal_check -->|"No, sigue atragantado"| n_bb_position
-  n_abdominal_check -->|"Flácido, no responde"| n_u_lay
+  n_call_shout --> n_maneuver
+  n_maneuver -->|"Ha salido"| n_recovered
+  n_maneuver -->|"No responde"| n_u_lay
   n_u_lay --> n_u_aed
   n_u_aed --> n_u_alone
   n_u_alone --> n_u_look
   n_u_look --> n_u_airway
   n_u_airway --> n_u_breaths
   n_u_breaths --> n_u_cpr
-  n_u_cpr --> n_u_breaths2
-  n_u_breaths2 --> n_u_check
-  n_u_check -->|"No, sigue"| n_u_cpr
-  n_u_check -->|"Sí, respira"| n_recovered
-  n_u_check -->|"Ha llegado la ayuda"| n_emergency_services
+  n_u_cpr -->|"Respira o se mueve"| n_recovered
+  n_u_cpr -->|"Ha llegado la ayuda"| n_emergency_services
 ```
 
-Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = end. "(phone)" and "(no phone)" steps are shown only when the user can or cannot call; the other kind is skipped.
+Legend: rectangle = step, diamond = decision, hexagon = maneuver loop (runs until a button is tapped), double rectangle = automatic CPR (runs until a button is tapped), rounded = end. "(phone)" and "(no phone)" steps are shown only when the user can or cannot call; the other kind is skipped.
 
 ## Node sources
 
@@ -72,21 +54,14 @@ Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = 
 - `cough-check`: [1] [3] [6]
 - `call-help`: [1] [3] [6] [8]
 - `call-shout`: [1] [3] [6] [8]
-- `bb-position`: [1] [2] [3] [6] [8]
-- `back-blows`: [1] [2] [3] [6] [8]
-- `back-check`: [1] [3] [8]
-- `at-position`: [1] [2] [3] [6] [8]
-- `abdominal-thrusts`: [1] [2] [3] [6] [8]
-- `abdominal-check`: [1] [3] [6] [8]
+- `maneuver`: [1] [2] [3] [6] [8]
 - `u-lay`: [1] [2] [3] [5] [8]
 - `u-aed`: [1] [2] [3] [5] [8]
 - `u-alone`: [1] [3] [8]
 - `u-look`: [1] [3] [6] [8]
 - `u-airway`: [2] [3] [8] [9]
 - `u-breaths`: [2] [3] [8] [9]
-- `u-cpr`: [2] [3] [8]
-- `u-breaths2`: [1] [2] [3] [8] [9]
-- `u-check`: [2] [3]
+- `u-cpr`: [1] [2] [3] [8] [9]
 - `recovered`: [3] [4]
 - `emergency-services`: [3]
 

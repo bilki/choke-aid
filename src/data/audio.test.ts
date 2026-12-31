@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { ANIMATION_IDS } from '../animation/ids';
-import { deriveSpoken } from '../../scripts/spoken.mjs';
+import { deriveSpoken, spokenUnits } from '../../scripts/spoken.mjs';
 import voicesConfig from '../../scripts/tts/voices.json';
 import manifest from './audio-manifest.json';
 import { protocolEntries } from './loader';
@@ -40,21 +40,37 @@ describe('audio manifest', () => {
     }
   });
 
-  it('every node has spoken text, a valid animation and a matching clip', () => {
+  it('every voiced part of a node has spoken text, a valid animation and a matching clip', () => {
     const used = new Set<string>();
     for (const f of files) {
       const voice = m.voices[f.country]?.voice;
       expect(voice, `voice for ${f.country}`).toBeTruthy();
       const entries = m.nodes[f.country]?.[f.ageBand] ?? {};
+      const parts = f.graph.nodes.flatMap((n) => spokenUnits(n));
       expect(Object.keys(entries).sort(), `${f.country}/${f.ageBand}`).toEqual(
-        f.graph.nodes.map((n) => n.id).sort(),
+        parts.map((u) => u.id).sort(),
       );
       for (const n of f.graph.nodes) {
         const where = `${f.country}/${f.ageBand}/${n.id}`;
-        expect(n.spoken.trim(), where).not.toBe('');
-        expect(ANIMATION_IDS, where).toContain(n.animation);
-        expect(entries[n.id], `${where} ${hint}`).toBe(key(voice, n.spoken));
-        used.add(entries[n.id]);
+        const anims = [
+          ...('animation' in n ? [n.animation] : []),
+          ...(n.kind === 'maneuver'
+            ? n.actions.flatMap((a) => [
+                a.animation,
+                ...(a.setup ?? []).map((s) => s.animation),
+              ])
+            : []),
+          ...(n.kind === 'cpr' ? [n.breathPhase.animation] : []),
+        ];
+        for (const a of anims) expect(ANIMATION_IDS, where).toContain(a);
+      }
+      for (const u of parts) {
+        const where = `${f.country}/${f.ageBand}/${u.id}`;
+        expect(u.holder.spoken.trim(), where).not.toBe('');
+        expect(entries[u.id], `${where} ${hint}`).toBe(
+          key(voice, u.holder.spoken),
+        );
+        used.add(entries[u.id]);
       }
     }
     const onDisk = readdirSync(audioDir).filter((n) => n.endsWith('.mp3'));
@@ -82,11 +98,14 @@ describe('spoken covers text and note', () => {
   };
   const count = (s: string, re: RegExp) => s.match(re)?.length ?? 0;
   const nodes = files.flatMap((f) =>
-    f.graph.nodes.map((n) => ({
-      f,
-      n,
-      where: `${f.country}/${f.ageBand}/${n.id}`,
-    })),
+    f.graph.nodes.flatMap((node) =>
+      spokenUnits(node).map((u) => ({
+        f,
+        // text, note and spoken of one voiced part of a node
+        n: { text: u.text, note: u.note, spoken: u.holder.spoken },
+        where: `${f.country}/${f.ageBand}/${u.id}`,
+      })),
+    ),
   );
 
   it('is derived from text and note', () => {

@@ -1,19 +1,26 @@
-import { createPlayer, type PlayerState } from '../modes/protocol/player';
+import {
+  createPlayer,
+  type PlayerAction,
+  type PlayerState,
+} from '../modes/protocol/player';
 import type { ProtocolFile } from './schema';
 
 /**
  * Minimal number of user taps from the Start tap to a terminal.
  *
  * A tap is: the Start tap (1), each Next, each decision answer and each exit
- * button. Steps skipped by `when` and decisions answered by `autoAnswer` cost
- * nothing, because the player never shows them. A CPR cycle counts once.
+ * button (a maneuver loop and the automatic CPR have only exit buttons).
+ * Steps skipped by `when` and decisions answered by `autoAnswer` cost
+ * nothing, because the player never shows them. Loop passes and CPR cycles
+ * need no taps and are not counted.
  */
 export interface TapCounts {
   /** Choking unresolved, then unresponsive, then CPR, ending on a terminal. */
   cpr: number | null;
   /**
    * The object comes out after the first set: a recovered terminal reached
-   * after a maneuver node (see MANEUVER_NODE_IDS) and without CPR.
+   * after the first maneuver (a `maneuver` node, or the back blows step of the
+   * older graph) and without CPR.
    */
   recovered: number | null;
 }
@@ -25,11 +32,13 @@ export interface TapOptions {
 }
 
 /**
- * Ids of the nodes that perform the first maneuver set (back blows). Update
- * when the graph changes shape. Used to tell "object out after the first set"
- * from leaving early because the cough is effective.
+ * Whether a node performs the first maneuver set (back blows): a `maneuver`
+ * node, or the `back-blows` step of the graph before loops. Used to tell
+ * "object out after the first set" from leaving early because the cough is
+ * effective.
  */
-export const MANEUVER_NODE_IDS = ['back-blows', 'maneuver'];
+const isManeuver = (node: { id: string; kind: string }) =>
+  node.kind === 'maneuver' || node.id === 'back-blows';
 
 /** Breadth first search over the player, so every move is a real player action. */
 export function countTaps(file: ProtocolFile, opts: TapOptions): TapCounts {
@@ -56,8 +65,7 @@ export function countTaps(file: ProtocolFile, opts: TapOptions): TapCounts {
       const node = player.nodes.get(idOf(item.state));
       if (!node) continue;
       const viaCpr = item.viaCpr || node.kind === 'cpr';
-      const viaManeuver =
-        item.viaManeuver || MANEUVER_NODE_IDS.includes(node.id);
+      const viaManeuver = item.viaManeuver || isManeuver(node);
       if (node.kind === 'terminal') {
         if (viaCpr && result.cpr === null) result.cpr = taps;
         if (
@@ -70,12 +78,15 @@ export function countTaps(file: ProtocolFile, opts: TapOptions): TapCounts {
         }
         continue;
       }
-      const actions =
+      const actions: PlayerAction[] =
         node.kind === 'decision'
-          ? node.options.map(
-              (_, option) => ({ type: 'answer', option }) as const,
-            )
-          : ([{ type: 'next' }] as const);
+          ? node.options.map((_, option) => ({ type: 'answer', option }))
+          : node.kind === 'maneuver' || node.kind === 'cpr'
+            ? Object.keys(node.exits).map((exit) => ({
+                type: 'exit',
+                exit: exit as 'recovered' | 'unresponsive' | 'helpArrives',
+              }))
+            : [{ type: 'next' }];
       for (const action of actions) {
         const state = player.reduce(item.state, action);
         const next = { state, viaCpr, viaManeuver };
