@@ -1,10 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import {
+  expectNode,
   infantGraph,
   pathTo,
   seedInfant,
   startRun,
+  takeMove,
   type Country,
 } from './helpers';
 
@@ -23,17 +25,11 @@ async function audit(page: Page, label: string) {
 /** Moves the player forward along the shortest path to a node kind. */
 async function advanceTo(page: Page, country: Country, kind: string) {
   const { entry, nodes } = infantGraph(country);
-  const path = pathTo(nodes, entry, (n) => n.kind === kind);
-  // Each move names the node it leaves and the option taken there.
-  for (const move of path) {
-    const node = nodes.get(move.id)!;
-    await expect(page.locator('.step-text')).toHaveText(node.text);
-    if (node.kind === 'decision') {
-      await page.locator('.player-actions button').nth(move.option!).click();
-    } else {
-      await page.getByRole('button', { name: /^(Next|Siguiente)$/ }).click();
-    }
-  }
+  await advanceToMoves(
+    page,
+    nodes,
+    pathTo(nodes, entry, (n) => n.kind === kind),
+  );
 }
 
 async function advanceToMoves(
@@ -41,14 +37,11 @@ async function advanceToMoves(
   nodes: ReturnType<typeof infantGraph>['nodes'],
   path: ReturnType<typeof pathTo>,
 ) {
+  // Each move names the node it leaves and the button taken there.
   for (const move of path) {
     const node = nodes.get(move.id)!;
-    await expect(page.locator('.step-text')).toHaveText(node.text);
-    if (node.kind === 'decision') {
-      await page.locator('.player-actions button').nth(move.option!).click();
-    } else {
-      await page.getByRole('button', { name: /^(Next|Siguiente)$/ }).click();
-    }
+    await expectNode(page, node);
+    await takeMove(page, node, move);
   }
 }
 
@@ -109,7 +102,9 @@ for (const scheme of SCHEMES) {
       }
 
       for (const country of ['US', 'UK', 'ES'] as const) {
-        test(`protocol ${country} note and cpr steps`, async ({ page }) => {
+        test(`protocol ${country} note, loop and cpr screens`, async ({
+          page,
+        }) => {
           await seedInfant(page, country);
           await page.goto('/choke-aid/#/protocol');
           await startRun(page);
@@ -120,13 +115,14 @@ for (const scheme of SCHEMES) {
             await expect(page.locator('.step-note')).toBeVisible();
             await audit(page, `protocol ${country} step with note`);
           }
-          if (country === 'US') {
+          for (const kind of ['maneuver', 'cpr']) {
             await page.goto('/choke-aid/#/protocol');
             await page.reload();
             await startRun(page);
-            await advanceTo(page, country, 'cpr');
-            await expect(page.locator('.step-cpr')).toBeVisible();
-            await audit(page, 'protocol US cpr step');
+            await advanceTo(page, country, kind);
+            await expect(page.locator('.exit-button')).toHaveCount(2);
+            await expect(page.locator('.mute-toggle')).toBeVisible();
+            await audit(page, `protocol ${country} ${kind} screen`);
           }
         });
       }

@@ -1,10 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import {
+  expectNode,
   infantGraph,
+  isLoop,
   pathTo,
   seedInfant,
   startRun,
+  takeMove,
   type Country,
 } from './helpers';
 
@@ -95,6 +98,7 @@ for (const vp of VIEWPORTS) {
       page,
       context,
     }) => {
+      test.setTimeout(120_000);
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await seedInfant(page, country);
       await trackPlayback(page);
@@ -169,9 +173,10 @@ for (const vp of VIEWPORTS) {
       const moves = [...toCpr, ...toEnd];
 
       let heard = 0;
+      expect(moves.some((m) => isLoop(nodes.get(m.id)!))).toBe(true);
       for (const move of moves) {
         const node = nodes.get(move.id)!;
-        await expect(page.locator('.step-text')).toHaveText(node.text);
+        await expectNode(page, node);
         // The Start tap unlocked audio: every step, the first included, plays
         // by itself.
         await expect
@@ -182,23 +187,37 @@ for (const vp of VIEWPORTS) {
         await expect(page.getByRole('status')).toHaveCount(0);
         await expectNoOverlap(page);
         if (node.kind === 'cpr')
-          await expect(page.locator('.cpr-aid')).toBeVisible();
+          await expect(page.locator('.loop-count')).toBeVisible();
         // One viewport per step: the document never scrolls.
         expect(
           await page.evaluate(
             () => document.documentElement.scrollHeight <= innerHeight,
           ),
         ).toBe(true);
-        if (node.kind === 'decision') {
-          await page
-            .locator('.player-actions button')
-            .nth(move.option!)
-            .click();
-        } else {
-          await page
-            .getByRole('button', { name: /^(Next|Siguiente)$/ })
-            .click();
+        if (node.kind === 'maneuver') {
+          // The loop runs by itself: the setup clip ends, the counter starts
+          // and a second cached clip (the action) is spoken.
+          await expect(page.locator('.loop-count')).toHaveText(/^0\D+5$/);
+          await expect
+            .poll(() => playingCount(page), {
+              message: 'second clip of the loop',
+              timeout: 20_000,
+            })
+            .toBeGreaterThan(heard);
+          await expect(page.locator('.loop-count')).toHaveText(/^[1-5]\D+5$/, {
+            timeout: 20_000,
+          });
+          heard = await playingCount(page);
         }
+        if (node.kind === 'cpr') {
+          // CPR counts compressions by itself (the tick runs on the real
+          // clock) once the opening instruction has been spoken.
+          await expect(page.locator('.loop-count')).toHaveText(
+            /^[1-9]\d*\D+30$/,
+            { timeout: 45_000 },
+          );
+        }
+        await takeMove(page, node, move);
       }
       // Terminal step: voice plays and Start over is offered.
       const end = nodes.get(moves[moves.length - 1].to)!;
