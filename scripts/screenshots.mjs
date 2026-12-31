@@ -104,6 +104,19 @@ for (const scheme of ['light', 'dark']) {
     await page.locator('.player-actions button').first().click();
   await shoot(page, scheme, 'protocol-cpr');
   await page.close();
+
+  // Guide: the top and each section (viewport shots, infant band).
+  page = await open(true, true);
+  await page.goto(`${base}#/guide?band=infant`);
+  await page.waitForSelector('.guide-hero');
+  await shoot(page, scheme, 'guide-top');
+  for (const section of ['recognise', 'act', 'rhythm', 'dont']) {
+    await page.goto(`${base}#/guide?band=infant&section=${section}`);
+    await page.waitForSelector(`#guide-${section}`);
+    await page.waitForTimeout(400);
+    await shoot(page, scheme, `guide-${section}`);
+  }
+  await page.close();
   for (const c of ctxs) await c.close();
 }
 await browser.close();
