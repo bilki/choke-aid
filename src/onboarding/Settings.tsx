@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, useSyncExternalStore } from 'react';
 import { ageInMonths, ageInYears, isValidBirth } from '../domain/age';
 import {
   COUNTRIES,
@@ -6,6 +6,8 @@ import {
   languageFor,
   type Country,
 } from '../domain/countries';
+import { contentVersion } from '../data/contentVersion';
+import { applyUpdate, getUpdateState, subscribeUpdate } from '../pwa/updates';
 import { translate, type TranslationKey } from '../i18n/dictionary';
 import { useT } from '../i18n/useT';
 import {
@@ -47,6 +49,8 @@ export default function Settings({
     text: string;
   } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const update = useSyncExternalStore(subscribeUpdate, getUpdateState);
+  const content = contentVersion();
   const current = now ?? new Date();
 
   const ageText = (p: Profile) => {
@@ -194,6 +198,22 @@ export default function Settings({
         <p role={message.kind === 'error' ? 'alert' : 'status'}>
           {message.text}
         </p>
+      )}
+
+      <h3>{t('updateSettingsLabel')}</h3>
+      <p>
+        {t('appVersionLabel')}: {__APP_VERSION__}
+      </p>
+      <p>
+        {t('contentVersionLabel')}:{' '}
+        {content
+          ? `${content.version} (${content.date})`
+          : t('contentVersionUnknown')}
+      </p>
+      {update.needRefresh && (
+        <button type="button" onClick={applyUpdate}>
+          {t('updateAction')}
+        </button>
       )}
 
       <button type="button" onClick={onClose}>

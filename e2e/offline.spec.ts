@@ -42,3 +42,36 @@ test('app shell and protocol screen work offline after the first load', async ({
   await expect(call).toBeVisible();
   await expect(call).toHaveAttribute('href', 'tel:911');
 });
+
+test('service worker registration does not reload or interrupt the protocol screen', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('choke-aid:v1:data')) {
+      localStorage.setItem(
+        'choke-aid:v1:data',
+        JSON.stringify({
+          version: 1,
+          country: 'US',
+          profiles: [],
+          lastUsedProfileId: null,
+        }),
+      );
+    }
+    sessionStorage.setItem('choke-aid:disclaimer-seen', '1');
+  });
+  await page.goto('/choke-aid/');
+  await page.getByRole('link', { name: /Protocol/ }).click();
+  await page.evaluate(async () => {
+    (window as unknown as { __marker: string }).__marker = 'same-page';
+    await navigator.serviceWorker.ready;
+  });
+  await page.waitForTimeout(1000);
+  expect(
+    await page.evaluate(
+      () => (window as unknown as { __marker?: string }).__marker,
+    ),
+  ).toBe('same-page');
+  await expect(page.getByRole('link', { name: /Call 911/ })).toBeVisible();
+  await expect(page.getByRole('status')).toHaveCount(0);
+});

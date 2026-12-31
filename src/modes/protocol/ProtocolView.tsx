@@ -8,6 +8,7 @@ import {
 import type { Country } from '../../domain/countries';
 import type { TranslationKey } from '../../i18n/dictionary';
 import { useT } from '../../i18n/useT';
+import { dismissUpdate } from '../../pwa/updates';
 import { useStore } from '../../storage/store';
 import PlaceholderBanner from '../PlaceholderBanner';
 import { ageGroupForProfile } from './ageGroup';
@@ -101,7 +102,13 @@ export default function ProtocolView({
     : null;
 
   return (
-    <div className="protocol">
+    <div
+      className="protocol"
+      onClickCapture={(e) => {
+        // Pressing any protocol button or link hides a pending update toast.
+        if ((e.target as Element).closest?.('button, a')) dismissUpdate();
+      }}
+    >
       <EmergencyBar country={country} />
       <PlaceholderBanner />
       {who && (

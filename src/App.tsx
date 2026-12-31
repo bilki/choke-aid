@@ -15,6 +15,7 @@ import PlaceholderBanner from './modes/PlaceholderBanner';
 import ProtocolView from './modes/protocol/ProtocolView';
 import Onboarding from './onboarding/Onboarding';
 import Settings from './onboarding/Settings';
+import UpdateToast from './pwa/UpdateToast';
 import InstallHint from './pwa/InstallHint';
 import { StoreProvider, useStore } from './storage/store';
 
@@ -81,6 +82,7 @@ function Shell() {
     <main className="app">
       {!accepted && <DisclaimerModal onAccept={accept} />}
       <h1>{t('appTitle')}</h1>
+      <UpdateToast />
       {!onboarded || !country ? (
         <Onboarding onDone={() => setOnboarded(true)} />
       ) : (

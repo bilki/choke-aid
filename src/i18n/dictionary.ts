@@ -85,6 +85,13 @@ const en = {
   guideDisclaimer2:
     'All medical content in this version is placeholder content and has not been verified.',
   guideDocsLink: 'Project documentation (roadmap, methodology, sources)',
+  updateAvailable: 'A new version is ready.',
+  updateAction: 'Update',
+  updateDismiss: 'Later',
+  updateSettingsLabel: 'App update',
+  contentVersionLabel: 'Protocol content version',
+  contentVersionUnknown: 'not available yet',
+  appVersionLabel: 'App version',
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -175,6 +182,13 @@ const es: Record<TranslationKey, string> = {
     'Todo el contenido médico de esta versión es provisional y no ha sido verificado.',
   guideDocsLink:
     'Documentación del proyecto (hoja de ruta, metodología, fuentes)',
+  updateAvailable: 'Hay una nueva versión lista.',
+  updateAction: 'Actualizar',
+  updateDismiss: 'Más tarde',
+  updateSettingsLabel: 'Actualización de la app',
+  contentVersionLabel: 'Versión del contenido de protocolos',
+  contentVersionUnknown: 'aún no disponible',
+  appVersionLabel: 'Versión de la app',
 };
 
 export const dictionaries: Record<Language, Record<TranslationKey, string>> = {
