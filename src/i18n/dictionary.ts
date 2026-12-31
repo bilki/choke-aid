@@ -40,6 +40,15 @@ const en = {
   exportBackup: 'Export backup',
   importBackup: 'Import backup',
   importSuccess: 'Backup imported.',
+  importConfirmTitle: 'Replace your data with this backup?',
+  importConfirmBody:
+    'Importing replaces all profiles and the country on this device. This cannot be undone.',
+  importConfirmCurrent:
+    'On this device now. Profiles: {n}. Country: {country}.',
+  importConfirmIncoming: 'In the backup. Profiles: {n}. Country: {country}.',
+  importConfirmAction: 'Replace my data',
+  importCancelled: 'Import cancelled. Your data was not changed.',
+  countryNotSet: 'not set',
   importErrorInvalidJson:
     'This file is not valid JSON. Your data was not changed.',
   importErrorNotObject:
@@ -195,6 +204,15 @@ const es: Record<TranslationKey, string> = {
   exportBackup: 'Exportar copia',
   importBackup: 'Importar copia',
   importSuccess: 'Copia importada.',
+  importConfirmTitle: '¿Reemplazar tus datos con esta copia?',
+  importConfirmBody:
+    'Al importar, se reemplazan todos los perfiles y el país de este dispositivo. No se puede deshacer.',
+  importConfirmCurrent:
+    'Ahora en este dispositivo. Perfiles: {n}. País: {country}.',
+  importConfirmIncoming: 'En la copia. Perfiles: {n}. País: {country}.',
+  importConfirmAction: 'Reemplazar mis datos',
+  importCancelled: 'Importación cancelada. Tus datos no se han cambiado.',
+  countryNotSet: 'sin definir',
   importErrorInvalidJson:
     'Este archivo no es JSON válido. Tus datos no se han cambiado.',
   importErrorNotObject:

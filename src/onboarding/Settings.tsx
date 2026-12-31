@@ -1,4 +1,4 @@
-import { useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { ageInMonths, ageInYears, isValidBirth } from '../domain/age';
 import {
   COUNTRIES,
@@ -16,7 +16,7 @@ import {
   importBackup,
   type BackupError,
 } from '../storage/backup';
-import type { Profile } from '../storage/schema';
+import type { Profile, StoreData } from '../storage/schema';
 import SaveWarning from '../storage/SaveWarning';
 import { useStore } from '../storage/store';
 import ProfileForm from './ProfileForm';
@@ -50,11 +50,21 @@ export default function Settings({
     kind: 'error' | 'ok';
     text: string;
   } | null>(null);
+  const [pendingImport, setPendingImport] = useState<StoreData | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const cancelImportRef = useRef<HTMLButtonElement>(null);
   const update = useSyncExternalStore(subscribeUpdate, getUpdateState);
   const content = contentVersion();
   const credits = voiceAttributions();
   const current = now ?? new Date();
+
+  // Cancel is the default focus so Enter or Space never replaces data by accident.
+  useEffect(() => {
+    if (pendingImport) cancelImportRef.current?.focus();
+  }, [pendingImport]);
+
+  const countryName = (c: Country | null) =>
+    c ? t(COUNTRY_KEYS[c]) : t('countryNotSet');
 
   const ageText = (p: Profile) => {
     const birth = { year: p.birthYear, month: p.birthMonth };
@@ -79,14 +89,26 @@ export default function Settings({
       setMessage({ kind: 'error', text: t(IMPORT_ERRORS[result.error]) });
       return;
     }
-    store.replaceAll(result.value);
+    setMessage(null);
+    setPendingImport(result.value);
+  };
+
+  const confirmImport = () => {
+    if (!pendingImport) return;
+    store.replaceAll(pendingImport);
     setMessage({
       kind: 'ok',
       text: translate(
-        result.value.country ? languageFor(result.value.country) : 'en',
+        pendingImport.country ? languageFor(pendingImport.country) : 'en',
         'importSuccess',
       ),
     });
+    setPendingImport(null);
+  };
+
+  const cancelImport = () => {
+    setPendingImport(null);
+    setMessage({ kind: 'ok', text: t('importCancelled') });
   };
 
   const editingProfile = data.profiles.find((p) => p.id === editing);
@@ -198,6 +220,39 @@ export default function Settings({
           }}
         />
       </div>
+      {pendingImport && (
+        <div
+          role="alertdialog"
+          aria-labelledby="import-confirm-title"
+          aria-describedby="import-confirm-body"
+          className="import-confirm"
+        >
+          <h4 id="import-confirm-title">{t('importConfirmTitle')}</h4>
+          <div id="import-confirm-body">
+            <p>{t('importConfirmBody')}</p>
+            <p>
+              {t('importConfirmCurrent', {
+                n: data.profiles.length,
+                country: countryName(data.country),
+              })}
+            </p>
+            <p>
+              {t('importConfirmIncoming', {
+                n: pendingImport.profiles.length,
+                country: countryName(pendingImport.country),
+              })}
+            </p>
+          </div>
+          <div className="button-row">
+            <button type="button" ref={cancelImportRef} onClick={cancelImport}>
+              {t('cancel')}
+            </button>
+            <button type="button" onClick={confirmImport}>
+              {t('importConfirmAction')}
+            </button>
+          </div>
+        </div>
+      )}
       {message && (
         <p role={message.kind === 'error' ? 'alert' : 'status'}>
           {message.text}
