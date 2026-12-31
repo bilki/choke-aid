@@ -101,6 +101,8 @@ const en = {
   guideIntro:
     'Learn what to do before it happens. Every step comes from the same sources as the step by step help.',
   guideAgeLabel: 'Age group',
+  guideLoading: 'Loading the guide',
+  guideJump: 'Jump to a section',
   guideBandInfant: 'Baby, under 1',
   guideBandChild: 'Child, 1 to 7',
   guideBandOlder: 'Age 8 and up, adults',
@@ -112,7 +114,6 @@ const en = {
   guideSectionSources: 'Sources',
   guideMild: 'Mild: coughing',
   guideSevere: 'Severe: cannot cough or breathe',
-  guideWorsening: 'It is getting worse',
   guidePhaseChoking: 'While they are awake',
   guidePhaseUnresponsive: 'If they become unresponsive',
   guideStepCall: 'Call',
@@ -295,6 +296,8 @@ const es: Record<TranslationKey, string> = {
   guideIntro:
     'Aprende qué hacer antes de que ocurra. Cada paso sale de las mismas fuentes que la ayuda paso a paso.',
   guideAgeLabel: 'Grupo de edad',
+  guideLoading: 'Cargando la guía',
+  guideJump: 'Ir a una sección',
   guideBandInfant: 'Bebé, menos de 1 año',
   guideBandChild: 'Niño, de 1 a 7 años',
   guideBandOlder: 'Desde 8 años y adultos',
@@ -306,7 +309,6 @@ const es: Record<TranslationKey, string> = {
   guideSectionSources: 'Fuentes',
   guideMild: 'Leve: tose',
   guideSevere: 'Grave: no puede toser ni respirar',
-  guideWorsening: 'Va a peor',
   guidePhaseChoking: 'Mientras está consciente',
   guidePhaseUnresponsive: 'Si deja de responder',
   guideStepCall: 'Llamar',

@@ -61,6 +61,26 @@
   --radius-card: 16px;
   --radius-sheet: 20px;
 
+  /* Guide: illustration and hero palette (src/modes/guide). The art is
+     decoration, so these are fills; text on them uses the roles above. */
+  --guide-hero-a: #b00020;
+  --guide-hero-b: #6a0013;
+  --guide-on-hero: #ffffff;
+  --guide-hero-pill: #ffffff; /* call pill on the hero, with --guide-hero-pill-ink */
+  --guide-hero-pill-ink: #8f0019;
+  --guide-plate-a: #fde9ed;
+  --guide-plate-b: #f3d0d8;
+  --guide-skin-a: #f8cfae;
+  --guide-skin-b: #dfa07a;
+  --guide-cloth-a: #4f77b0;
+  --guide-cloth-b: #34527f;
+  --guide-accent-a: #e8405c;
+  --guide-accent-b: #b00020;
+  --guide-outline: #7a4a36;
+  --guide-screen: #eef3fb;
+  --guide-mouth: #6b1020;
+  --guide-ok: #1b6e2e; /* mild case rule, 5.9:1 on --surface */
+
   /* Touch targets */
   --touch-min: 44px;
 
@@ -93,6 +113,22 @@
     --tint-soft-pressed: #43242a;
     --destructive: #ff8a9b;
     --scrim: rgb(0 0 0 / 0.6);
+
+    --guide-hero-a: #c8102e;
+    --guide-hero-b: #4a0912;
+    --guide-hero-pill-ink: #8f0019;
+    --guide-plate-a: #3b2328;
+    --guide-plate-b: #2a181c;
+    --guide-skin-a: #f3c6a4;
+    --guide-skin-b: #d3926c;
+    --guide-cloth-a: #86a9e0;
+    --guide-cloth-b: #5f84c0;
+    --guide-accent-a: #ff9aa9;
+    --guide-accent-b: #e0475f;
+    --guide-outline: #d9a083;
+    --guide-screen: #1d2b42;
+    --guide-mouth: #3a0a12;
+    --guide-ok: #7fd48f;
   }
 }
 
