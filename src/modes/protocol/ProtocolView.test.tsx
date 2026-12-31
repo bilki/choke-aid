@@ -122,7 +122,11 @@ describe('start screen', () => {
         addEventListener() {}
         pause() {}
         play() {
-          plays.push(this.src);
+          // The start screen is still mounted only while the click handler
+          // runs. An unlock moved into an effect runs after the run rendered.
+          plays.push(
+            `${document.querySelector('.player') ? 'after' : 'during'}:${this.src.slice(0, 20)}`,
+          );
           return Promise.resolve();
         }
       },
@@ -131,10 +135,8 @@ describe('start screen', () => {
       render(<App />);
       fireEvent.click(screen.getByRole('link', { name: /Protocol/ }));
       expect(plays).toEqual([]);
-      // fireEvent is synchronous: nothing awaited between click and assert.
       fireEvent.click(screen.getAllByRole('button', { name: /^Start:/ })[0]);
-      expect(plays).toHaveLength(1);
-      expect(plays[0]).toMatch(/^data:audio\/wav/);
+      expect(plays[0]).toMatch(/^during:data:audio\/wav/);
     } finally {
       vi.unstubAllGlobals();
     }
@@ -225,6 +227,27 @@ describe('protocol mode', () => {
     expect(screen.getByRole('link', { name: /911/ })).toBeInTheDocument();
     expect(document.body).not.toHaveTextContent(/not a substitute/i);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('closes the restart confirmation when the step changes, even back onto the same step', async () => {
+    seed('US', [profile('a', 'Mia', 0)]);
+    const user = await openProtocol();
+    await user.click(screen.getByRole('button', { name: /^No, silent/ }));
+    const callText = screen.getByRole('heading', { level: 3 }).textContent;
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.click(screen.getByRole('button', { name: 'Start over' }));
+    expect(screen.getByText('Yes, start over')).toBeInTheDocument();
+    // Back, then Next: the same step again, with a new history.
+    await user.click(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.queryByText('Yes, start over')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByRole('heading', { level: 3 }).textContent).not.toBe(
+      callText,
+    );
+    expect(screen.queryByText('Yes, start over')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Start over' }),
+    ).toBeInTheDocument();
   });
 
   it('reaches the recovered end with the medical check advice', async () => {

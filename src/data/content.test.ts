@@ -96,18 +96,35 @@ describe('retained safety content', () => {
   describe.each(files.map((f) => [label(f), f] as const))('%s', (_n, f) => {
     const nodes = f.graph.nodes;
     const byId = (id: string) => nodes.find((n) => n.id === id);
-    const all = nodes.map((n) => `${n.text} ${n.note ?? ''}`).join('\n');
     const es = f.language === 'es';
     const young = f.ageBand !== 'older';
+    const hasBoth = (id: string, re: RegExp) => {
+      const n = byId(id);
+      return { note: n?.note ?? '', spoken: n?.spoken ?? '', re };
+    };
 
-    it('never sweep the mouth blindly', () => {
-      expect(all).toMatch(/sweep blindly|a ciegas/i);
+    it('never sweep the mouth blindly, written and spoken, on the check after the thrusts', () => {
+      const id = ['abdominal-check', 'chest-check', 'thrust-check'].find((x) =>
+        byId(x),
+      );
+      expect(id).toBeDefined();
+      const c = hasBoth(id ?? '', /sweep blindly|a ciegas/i);
+      expect(c.note).toMatch(c.re);
+      expect(c.spoken).toMatch(c.re);
     });
 
-    it('keep pushing when you cannot or will not give breaths', () => {
-      expect(all).toMatch(
+    it('keep pushing when you cannot or will not give breaths, on the airway step', () => {
+      const id = young
+        ? 'u-airway'
+        : f.country === 'US'
+          ? 'u-breaths'
+          : 'u-airway5';
+      const c = hasBoth(
+        id,
         /keep pushing|sigue con las compresiones|sigue comprimiendo/i,
       );
+      expect(c.note).toMatch(c.re);
+      expect(c.spoken).toMatch(c.re);
     });
 
     it('stay with the coughing person and do not hit or finger sweep', () => {
@@ -130,9 +147,9 @@ describe('retained safety content', () => {
     });
 
     it('the CPR check keeps the stop rule', () => {
-      expect(byId('u-check')?.note).toMatch(
-        es ? /no puedas continuar/i : /you cannot continue/i,
-      );
+      const re = es ? /no puedas continuar/i : /you cannot continue/i;
+      expect(byId('u-check')?.note).toMatch(re);
+      expect(byId('u-check')?.spoken).toMatch(re);
     });
 
     it('has a call step for each phone answer', () => {

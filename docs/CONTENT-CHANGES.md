@@ -53,7 +53,7 @@ A new test group, `retained safety content` in `src/data/content.test.ts`, now f
 Removed or merged nodes:
 
 - `look-mouth` ("Look in the mouth. If you can see the object, take it out. Never sweep blindly with a finger."): Folded into the note of the check decision that follows the thrusts.
-- `u-call` ("Shout for help. If no one has called yet, call 911 now on speaker. Send someone to get an AED. If you are alone with no phone, start CPR and go for help after 1 minute."): Removed. The call already happened in `call-help` on every route, so the repeated call is gone. The AED instruction moved to the note of `u-lay` and the lone rescuer rule to `u-alone`.
+- `u-call` ("Shout for help. If no one has called yet, call 911 now on speaker. Send someone to get an AED. If you are alone with no phone, start CPR and go for help after 1 minute."): Removed. The call already happened in `call-help` on every route, so the repeated call is gone. The AED instruction moved to its own step `u-aed` and the lone rescuer rule to `u-alone`.
 
 New nodes:
 
@@ -90,7 +90,7 @@ Changed wording (same node id):
 Removed or merged nodes:
 
 - `look-mouth` ("Look in the mouth. If you can see the object, take it out. Never sweep blindly with a finger."): Folded into the note of the check decision that follows the thrusts.
-- `u-call` ("Shout for help. If no one has called yet, call 911 now on speaker. Send someone to get an AED. If you are alone with no phone, start CPR and go for help after 1 minute."): Removed. The call already happened in `call-help` on every route, so the repeated call is gone. The AED instruction moved to the note of `u-lay` and the lone rescuer rule to `u-alone`.
+- `u-call` ("Shout for help. If no one has called yet, call 911 now on speaker. Send someone to get an AED. If you are alone with no phone, start CPR and go for help after 1 minute."): Removed. The call already happened in `call-help` on every route, so the repeated call is gone. The AED instruction moved to its own step `u-aed` and the lone rescuer rule to `u-alone`.
 
 New nodes:
 
@@ -124,7 +124,7 @@ Changed wording (same node id):
 Removed or merged nodes:
 
 - `look-mouth` ("Look in the mouth. If you can see the object, take it out. Never sweep blindly with a finger."): Folded into the note of the check decision that follows the thrusts.
-- `u-call` ("Shout for help. If no one has called yet, call 911 now on speaker. Send someone to get an AED."): Removed. The call already happened in `call-help` on every route, so the repeated call is gone. The AED instruction moved to the note of `u-lay` and the lone rescuer rule to `u-alone`.
+- `u-call` ("Shout for help. If no one has called yet, call 911 now on speaker. Send someone to get an AED."): Removed. The call already happened in `call-help` on every route, so the repeated call is gone. The AED instruction moved to its own step `u-aed` and the lone rescuer rule to `u-alone`.
 
 New nodes:
 
@@ -159,7 +159,7 @@ Changed wording (same node id):
 Removed or merged nodes:
 
 - `look-mouth` ("Look in the mouth. If you can see the object, take it out. Never sweep blindly with a finger."): Folded into the note of the check decision that follows the thrusts.
-- `u-call` ("Shout for help. If no one has called yet, call 999 now on speaker. Send someone to get an AED. If you are alone with no phone, do CPR for 1 minute, then take the baby with you to get help."): Removed. The call already happened in `call-help` on every route, so the repeated call is gone. The AED instruction moved to the note of `u-lay` and the lone rescuer rule to `u-alone`.
+- `u-call` ("Shout for help. If no one has called yet, call 999 now on speaker. Send someone to get an AED. If you are alone with no phone, do CPR for 1 minute, then take the baby with you to get help."): Removed. The call already happened in `call-help` on every route, so the repeated call is gone. The AED instruction moved to its own step `u-aed` and the lone rescuer rule to `u-alone`.
 
 New nodes:
 
@@ -196,7 +196,7 @@ Changed wording (same node id):
 Removed or merged nodes:
 
 - `look-mouth` ("Look in the mouth. If you can see the object, take it out. Never sweep blindly with a finger."): Folded into the note of the check decision that follows the thrusts.
-- `u-call` ("Shout for help. If no one has called yet, call 999 now on speaker. Send someone to get an AED. If you are alone with no phone, do CPR for 1 minute, then take the child with you to get help."): Removed. The call already happened in `call-help` on every route, so the repeated call is gone. The AED instruction moved to the note of `u-lay` and the lone rescuer rule to `u-alone`.
+- `u-call` ("Shout for help. If no one has called yet, call 999 now on speaker. Send someone to get an AED. If you are alone with no phone, do CPR for 1 minute, then take the child with you to get help."): Removed. The call already happened in `call-help` on every route, so the repeated call is gone. The AED instruction moved to its own step `u-aed` and the lone rescuer rule to `u-alone`.
 
 New nodes:
 
@@ -230,7 +230,7 @@ Changed wording (same node id):
 Removed or merged nodes:
 
 - `look-mouth` ("Look in the mouth. If you can see the object, take it out. Never sweep blindly with a finger."): Folded into the note of the check decision that follows the thrusts.
-- `u-call` ("Shout for help. If no one has called yet, call 999 now on speaker. If someone else can, send them for an AED. Do not leave the person to fetch one yourself."): Removed. The call already happened in `call-help` on every route, so the repeated call is gone. The AED instruction moved to the note of `u-lay` and the lone rescuer rule to `u-alone`.
+- `u-call` ("Shout for help. If no one has called yet, call 999 now on speaker. If someone else can, send them for an AED. Do not leave the person to fetch one yourself."): Removed. The call already happened in `call-help` on every route, so the repeated call is gone. The AED instruction moved to its own step `u-aed` and the lone rescuer rule to `u-alone`.
 
 New nodes:
 
@@ -265,7 +265,7 @@ Changed wording (same node id):
 Removed or merged nodes:
 
 - `look-mouth` ("Mira en la boca. Si ves el objeto con claridad, sácalo. No metas los dedos a ciegas."): Folded into the note of the check decision that follows the thrusts.
-- `u-call` ("Pide ayuda en voz alta. Si nadie ha llamado todavía, llama ya al 112 con el manos libres. Si hay alguien más, envíalo a buscar un DEA (desfibrilador). Si estás solo y sin teléfono, haz RCP durante 1 minuto antes de ir a buscar ayuda."): Removed. The call already happened in `call-help` on every route, so the repeated call is gone. The AED instruction moved to the note of `u-lay` and the lone rescuer rule to `u-alone`.
+- `u-call` ("Pide ayuda en voz alta. Si nadie ha llamado todavía, llama ya al 112 con el manos libres. Si hay alguien más, envíalo a buscar un DEA (desfibrilador). Si estás solo y sin teléfono, haz RCP durante 1 minuto antes de ir a buscar ayuda."): Removed. The call already happened in `call-help` on every route, so the repeated call is gone. The AED instruction moved to its own step `u-aed` and the lone rescuer rule to `u-alone`.
 
 New nodes:
 
@@ -300,7 +300,7 @@ Changed wording (same node id):
 Removed or merged nodes:
 
 - `look-mouth` ("Mira en la boca. Si ves el objeto con claridad, sácalo. No metas los dedos a ciegas."): Folded into the note of the check decision that follows the thrusts.
-- `u-call` ("Pide ayuda en voz alta. Si nadie ha llamado todavía, llama ya al 112 con el manos libres. Si hay alguien más, envíalo a buscar un DEA (desfibrilador). Si estás solo y sin teléfono, haz RCP durante 1 minuto antes de ir a buscar ayuda."): Removed. The call already happened in `call-help` on every route, so the repeated call is gone. The AED instruction moved to the note of `u-lay` and the lone rescuer rule to `u-alone`.
+- `u-call` ("Pide ayuda en voz alta. Si nadie ha llamado todavía, llama ya al 112 con el manos libres. Si hay alguien más, envíalo a buscar un DEA (desfibrilador). Si estás solo y sin teléfono, haz RCP durante 1 minuto antes de ir a buscar ayuda."): Removed. The call already happened in `call-help` on every route, so the repeated call is gone. The AED instruction moved to its own step `u-aed` and the lone rescuer rule to `u-alone`.
 
 New nodes:
 
@@ -334,7 +334,7 @@ Changed wording (same node id):
 Removed or merged nodes:
 
 - `look-mouth` ("Mira en la boca. Si ves el objeto con claridad, sácalo. No metas los dedos a ciegas."): Folded into the note of the check decision that follows the thrusts.
-- `u-call` ("Pide ayuda en voz alta. Si nadie ha llamado todavía, llama ya al 112 con el manos libres. Si hay alguien más, envíalo a buscar un DEA (desfibrilador). No dejes a la persona para ir a buscarlo tú."): Removed. The call already happened in `call-help` on every route, so the repeated call is gone. The AED instruction moved to the note of `u-lay` and the lone rescuer rule to `u-alone`.
+- `u-call` ("Pide ayuda en voz alta. Si nadie ha llamado todavía, llama ya al 112 con el manos libres. Si hay alguien más, envíalo a buscar un DEA (desfibrilador). No dejes a la persona para ir a buscarlo tú."): Removed. The call already happened in `call-help` on every route, so the repeated call is gone. The AED instruction moved to its own step `u-aed` and the lone rescuer rule to `u-alone`.
 
 New nodes:
 

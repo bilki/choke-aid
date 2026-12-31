@@ -35,13 +35,15 @@ export default function Player({
     { ageMonths, canCall },
     player.initial,
   );
-  // The step the restart confirmation was opened on; it closes on any move.
-  const [confirmingFor, setConfirmingFor] = useState<string | null>(null);
+  // The history the restart confirmation was opened on. Every move builds a
+  // new history, so the confirmation closes on any move, even back onto a
+  // step that was shown before.
+  const [confirmingAt, setConfirmingAt] = useState<string[] | null>(null);
 
   const nodeId = state.history[state.history.length - 1];
   const node = player.nodes.get(nodeId);
   const first = state.history.length === 1;
-  const confirmingRestart = confirmingFor === nodeId;
+  const confirmingRestart = confirmingAt === state.history;
 
   useVoice(nodeId, clipUrl(country, group, nodeId));
 
@@ -153,7 +155,7 @@ export default function Player({
                 <button
                   type="button"
                   className="restart-button"
-                  onClick={() => setConfirmingFor(null)}
+                  onClick={() => setConfirmingAt(null)}
                 >
                   {t('restartCancel')}
                 </button>
@@ -162,7 +164,7 @@ export default function Player({
               <button
                 type="button"
                 className="restart-button"
-                onClick={first ? onLeave : () => setConfirmingFor(nodeId)}
+                onClick={first ? onLeave : () => setConfirmingAt(state.history)}
               >
                 {t('startOver')}
               </button>
