@@ -148,11 +148,17 @@ for (const vp of VIEWPORTS) {
 
       // Offline: the clips must now come from the service worker.
       await context.setOffline(true);
-      clipResponses.length = 0;
-      failed.length = 0;
       await page.goto('/choke-aid/#/protocol');
       await page.reload();
       await expect(page.getByRole('dialog')).toHaveCount(0);
+      // The start screen preloads the first clip of each age group. The reload
+      // above aborts the ones the previous document still had in flight
+      // (net::ERR_ABORTED, more likely when the service worker is slow to
+      // wake on a busy runner). Those are not offline failures: judge only
+      // what the reloaded page requests.
+      await expect(page.locator('.start-screen')).toBeVisible();
+      clipResponses.length = 0;
+      failed.length = 0;
       await startRun(page);
       await expect(page.locator('.step-text')).toBeVisible();
 
