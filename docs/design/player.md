@@ -48,7 +48,7 @@ The floating toggle (`MuteToggle`, 44 px, `aria-pressed`, speaker with waves or 
 
 ## Wake lock
 
-`useWakeLock` asks for `navigator.wakeLock.request('screen')` at the Start tap, asks again on `visibilitychange` when the page is visible and the lock was released, and releases it when the run ends. Unsupported browsers and every error are ignored. The Screen Wake Lock API is in Chrome and Edge on Android and in Safari from iOS 16.4. Behaviour in an installed home screen app on iOS and on real devices has not been checked.
+The screen stays awake for the whole run and the lock is asked for again after the page was hidden. Details, platform support and the manual check are in [wake-lock.md](wake-lock.md).
 
 ## Accessibility
 
@@ -56,4 +56,14 @@ The step text and note sit in an `aria-live="polite"` region. On the loop and CP
 
 ## Tests
 
-Unit tests cover the reducer, the CPR counter and the voice service. `e2e/a11y.spec.ts` runs axe (wcag2a, wcag2aa, wcag21aa) on Home, Settings, the disclaimer dialog and the Protocol screens (decision and CPR steps, all three countries) in light and dark with reduced motion on and off. `e2e/offline-flow.spec.ts` walks a full infant flow to a CPR step and a terminal step offline for US, UK and ES in portrait and landscape and checks that clips come from the service worker cache and play. `e2e/player.spec.ts` checks button sizes and that the document does not scroll. `e2e/layout.spec.ts` visits every node of all nine files at six viewports and font scales up to 200% and fails on any scroll, clipped or covered control (see [layout.md](layout.md)). The a11y spec also covers a step with a note, the Settings About dialog and a keyboard only path through the start screen.
+Unit tests cover the reducer, the loop and CPR screens (`HandsFree.test.tsx`), the clock, the wake lock and the voice service. State machine tests prove the default rule: with no action but time passing the loop and CPR never leave their node, and only an exit action does.
+
+End to end (Chromium, `npm run e2e`):
+
+- `e2e/loop.spec.ts` for every protocol file: the loop progresses with no taps (instruction, counter, cycle and time change, the screen stays on the loop), the exit buttons are one half of the action area each and at least 72 px, "Not responding" leads to CPR and CPR alternates compressions and breaths by itself, "It came out" and both CPR exits reach their terminal. Per country: tapping the call link mutes the voice (real clips, spy on `HTMLMediaElement.play`) while the ticks continue (spy on `OscillatorNode.start`). The same file runs both hands free screens through the whole layout matrix on a fake clock (`page.clock`): six viewports, four font scales, phone yes and no, floating mute 44 px and not overlapping or covered, exits equal and at least 72 px, no scroll in the strict tier, with the wide font (see [layout.md](layout.md)).
+- `e2e/layout.spec.ts` visits every node of all nine files (loop and CPR nodes through their exit buttons) at the same viewports and scales, with the wide font.
+- `e2e/a11y.spec.ts` runs axe (wcag2a, wcag2aa, wcag21aa) on Home, Settings, the disclaimer dialog and the Protocol screens (start, decision, a step with a note, the loop and the CPR screen for all three countries) in light and dark with reduced motion on and off, plus a keyboard only path through the start screen.
+- `e2e/offline-flow.spec.ts` walks the infant flow offline for US, UK and ES in portrait and landscape: through the loop (setup clip, counter starts, action clip) and CPR (counting) to a terminal, with every clip served by the service worker and playing.
+- `e2e/player.spec.ts` checks button sizes and that the document does not scroll.
+
+Not tested here: iOS Safari autoplay, the silent switch, audio focus and the dialer on real phones, and the wake lock on a real screen (see [voice-audio.md](voice-audio.md#caveats-and-limitations) and [wake-lock.md](wake-lock.md)).

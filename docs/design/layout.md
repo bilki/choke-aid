@@ -41,7 +41,13 @@ Portrait: at most 30dvh and the first thing to give up space. Landscape: at most
 
 ## The test
 
-`e2e/layout.spec.ts` loads each of the nine protocol files, picks the age group on the start screen (phone Yes and then No), and visits every node with a depth first walk using the real answer buttons and Back. On every node it asserts the rules above in one `page.evaluate`: scroll sizes, scroll containers, text that does not fit its own box, controls inside the viewport and topmost at their centre (`elementFromPoint`), button heights, emergency bar and tel link, and the instruction size. It also checks the start screen with a profile and the three groups, in English and Spanish. At the degraded tier it checks reachability by scrolling and that the animation is hidden at 200%.
+`e2e/layout.spec.ts` loads each of the nine protocol files, picks the age group on the start screen (phone Yes and then No), and visits every node with a depth first walk using the real answer buttons, exit buttons and Back. On every node it asserts the rules above in one `page.evaluate`: scroll sizes, scroll containers, text that does not fit its own box, controls inside the viewport and topmost at their centre (`elementFromPoint`), button heights, emergency bar and tel link, and the instruction size. It also checks the start screen with a profile and the three groups, in English and Spanish. At the degraded tier it checks reachability by scrolling and that the animation is hidden at 200%. The shared checks live in `e2e/layoutKit.ts`.
+
+`e2e/loop.spec.ts` runs the same matrix on the `maneuver` and `cpr` nodes with a fake clock (`page.clock`, voice muted): for 90 seconds of choking loop, and for 70 seconds (130 seconds without a phone) of CPR, it checks every distinct screen state (each instruction, each note, the breath phase, the lone rescuer cue). Besides the common rules it checks that the floating mute toggle is at least 44 px, does not overlap any button or link, is not covered and covers no text, and that the exit buttons are equal and at least 72 px tall. Separate tests check that the exit buttons are half of the action area (side by side, or stacked in landscape, within 1 px).
+
+### Wide font
+
+Spanish strings are longer than English ones, and CI runners (ubuntu) have wider fonts than a developer machine. Both specs therefore force `font-family: 'DejaVu Sans', Verdana, sans-serif` (`WIDE_FONT_CSS` in `e2e/layoutKit.ts`) on every run, through an injected stylesheet next to the font scale. DejaVu Sans is one of the widest common fonts and is installed on the ubuntu runners (`fonts-dejavu-core`). Where it is not installed the fallback applies and the check is weaker. To check that locally, `fc-match "DejaVu Sans"` must print DejaVu Sans, otherwise install the font or point `FONTCONFIG_FILE` at a fontconfig file that lists a directory with it. Set `WIDE_FONT=0` to keep the default font.
 
 ## Not covered
 

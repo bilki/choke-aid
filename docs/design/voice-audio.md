@@ -33,7 +33,7 @@ This text is also in `src/data/audio-manifest.json` (`voices.UK.attribution`). T
 
 ## Why MP3
 
-Mono MP3 at 32 kbps plays on every target browser, including iOS Safari, which does not play Ogg Vorbis or Opus in every version. Speech stays clear at this rate and the 123 clips total about 4.2 MiB.
+Mono MP3 at 32 kbps plays on every target browser, including iOS Safari, which does not play Ogg Vorbis or Opus in every version. Speech stays clear at this rate and the 138 clips total about 2.8 MiB.
 
 ## Playback in the browser
 
@@ -42,6 +42,26 @@ See [player.md](player.md#voice) for the player. Two platform rules shape it:
 - **Autoplay.** Mobile browsers (iOS Safari in particular) allow audio only after a user gesture. The Start tap on the protocol start screen plays a short silent clip on the one reused audio element, which unlocks it for later clips, and the first step's clip plays at once. Every later step autoplays and stops the previous clip. There is no repeat control. The voice can be muted for the run with the floating toggle or by tapping the call link (see [player.md](player.md#voice-mute)). Ticks are never muted.
 - **Preload and silent failure.** On Start and on every step the clips of the current step and its possible successors are fetched into a small blob cache (12 clips), so the next clip starts without waiting for the cache or network. If a clip cannot load or the browser refuses to play, nothing is shown: the text is the primary channel. Android Chrome also needs the first play to follow a gesture, which the Start tap provides.
 - **Range requests and the Blob workaround.** A clip is fetched with `fetch()` and played from a Blob URL. Setting `audio.src` to a precached URL makes the browser send Range requests, and iOS Safari fails when the service worker answers one from the cache with a plain 200. A Blob needs no range support.
+
+## Voice mute, ticks and the call
+
+The hands free screens add a second sound, the tick (WebAudio, no files, `src/audio/ticker.ts`). The rules:
+
+- **Voice mute.** The floating speaker toggle (`MuteToggle`) mutes the voice for the rest of the run. Muting stops the clip that is playing, and no clip starts again until the run ends. The state lives in `VoicePlayer.setMuted`, is not stored, and is off at the next Start.
+- **Call to mute.** Tapping the `tel:` link in the emergency bar mutes the voice in the same click, before the browser follows the link (the app never prevents the click). The user is then on the phone with the dispatcher, who must be heard over the app. If the call is placed another way (another app, a second phone, dialing by hand), the app cannot know, and the user can still tap the mute icon.
+- **Ticks are never muted.** Not by the toggle and not by the call. They are the counting aid of the loop and the compression rhythm of CPR, and a muted phone call does not need them silent. The choking tick is soft (triangle, 520 Hz, half the gain), the CPR tick is the louder 880 Hz square click at the midpoint rate (110 a minute).
+- **Voice and ticks do not overlap.** In the choking loop the count waits while a clip plays (setup, action and caution are spoken, then counting starts). In CPR the voice is silent during compressions and speaks only at the phase changes (the opening instruction, the breath phase, the caution, the cue), when no tick plays. A clip that never ends is stopped after 20 seconds (`VOICE_WAIT_MAX_MS`) so the loop cannot stall.
+- **Failure is silent.** A blocked or failed clip leaves the text and the counter working, and the setup and breath phases fall back to their named hold times.
+
+### Audio focus, the dialer and the silent switch (not testable here)
+
+The checks below need real phones. Nothing in headless Chromium tests them.
+
+- **The call takes audio focus.** When the user places a phone call, the OS gives the call the audio route. On Android, a web page that has been playing usually loses focus and may be paused by the system, then does not resume by itself. On iOS, opening the dialer through a `tel:` link sends the app to the background, and Safari may pause or interrupt page audio (the WebAudio context can end up `suspended` or `interrupted`). This is why the voice is muted at the tap: the call should not compete with the dispatcher, and the app should not try to talk over it.
+- **Coming back.** After the call the page becomes visible again. The tick context is resumed from a user tap, so after an interruption on iOS the ticks may stay silent until the user taps something. The counter and the text keep running either way. The wake lock is asked for again (see [wake-lock.md](wake-lock.md)). Whether ticks resume by themselves on a real iPhone or Android phone has not been checked.
+- **Silent switch.** On iPhone, the ring/silent switch can silence web audio in some iOS versions (media played through an audio element and WebAudio do not behave the same on every version). A silenced phone gives no voice and may give no ticks. The text, the counter and the pulse on screen always carry the same information, and the app has no way to detect the switch.
+- **Volume and other audio.** Music or another app playing audio may be paused or ducked by the OS when the voice starts. The app does not request or release audio focus itself, because the web gives it no API for that.
+- **Manual release check.** On an iPhone (Safari and the installed app) and an Android phone: run the loop with voice, tap the call link, check the voice stops, answer or cancel the call, come back, and check the screen, the counter and (if they return) the ticks. Repeat with the silent switch on.
 
 ## Caveats and limitations
 
@@ -54,15 +74,15 @@ See [player.md](player.md#voice) for the player. Two platform rules shape it:
 
 ## Offline size budget
 
-`npm run size` (after `npm run build`) reads the precache list in `dist/sw.js` and prints the totals by type. Measured at the end of Phase 3:
+`npm run size` (after `npm run build`) reads the precache list in `dist/sw.js` and prints the totals by type. Measured after the hands free loops:
 
 | Type  | Files |    KiB |
 | ----- | ----: | -----: |
-| audio |   151 | 3369.4 |
-| js    |     2 |  495.8 |
-| css   |     1 |   13.3 |
+| audio |   138 | 2836.0 |
+| js    |     2 |  506.1 |
+| css   |     1 |   16.3 |
 | svg   |     2 |    0.5 |
 | other |    10 |   37.5 |
-| total |   166 | 3916.5 |
+| total |   153 | 3396.4 |
 
-Measured after the protocol UX rework. The total was 4820.7 KiB before it (the shorter, de-duplicated steps made the clips shorter even though there are more of them), so it dropped by about 19%. The budget is 4700 KiB (the measured total plus about 20%), set as `BUDGET_KIB` in `scripts/precache-size.mjs`. It was 3600 KiB until `spoken` was changed to read the full text and note, and 5800 KiB until the rework. The script exits with an error above it, and CI runs it after the build. Adding a protocol or lengthening the spoken text grows the audio part by about 20 KiB per new clip. Raise the budget deliberately, with a reason, not to get a build through.
+History: 3916.5 KiB at the end of Phase 3, 4820.7 KiB before the protocol UX rework, 4015.4 KiB after it, 3396.4 KiB now (15% lower again: one loop screen and one CPR screen replace many steps, so fewer and shorter clips). The budget is 4700 KiB, set as `BUDGET_KIB` in `scripts/precache-size.mjs`. It was 3600 KiB until `spoken` was changed to read the full text and note, and 5800 KiB until the rework. The script exits with an error above it, and CI runs it after the build. Adding a protocol or lengthening the spoken text grows the audio part by about 20 KiB per new clip. Raise the budget deliberately, with a reason, not to get a build through.
