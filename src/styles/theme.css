@@ -151,12 +151,15 @@ html {
 
 .emergency-call {
   display: inline-flex;
-  flex: none;
-  white-space: nowrap;
+  /* May shrink and wrap: a wider fallback font or a longer translation must
+     never push the call button past the right edge of the screen. */
+  flex: 0 1 auto;
+  min-width: 0;
   align-items: center;
   justify-content: center;
   min-height: 48px;
-  padding: 0 1.25rem;
+  padding: 0.25rem 1.25rem;
+  text-align: center;
   border-radius: 0.5rem;
   background: var(--protocol-on-emergency);
   color: var(--protocol-emergency);
@@ -465,6 +468,8 @@ body.mode-protocol .app-protocol {
   }
   .emergency-call {
     flex: 1;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
   }
 }
 
@@ -669,6 +674,20 @@ body.mode-protocol .app-protocol {
   }
   .start-who {
     gap: 0.25rem;
+  }
+}
+
+/* Landscape phone with larger text: the two-column start list gets the
+   smallest start screen type too, so longer translations and wider fallback
+   fonts still fit without scrolling. */
+@container proto (max-height: 20rem) and (orientation: landscape) {
+  .start-question,
+  .start-screen .big-button {
+    font-size: 0.9375rem;
+    line-height: 1.2;
+  }
+  .start-screen .big-button {
+    padding: 0.25rem 0.5rem;
   }
 }
 
