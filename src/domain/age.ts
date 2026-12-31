@@ -8,6 +8,8 @@
  * never stored; it is always computed from the birth month and `now`.
  */
 
+import type { Country } from './countries';
+
 export interface BirthMonth {
   year: number;
   /** 1 to 12 */
@@ -17,8 +19,8 @@ export interface BirthMonth {
 export type AgeBand = 'infant' | 'child' | 'older' | 'adult';
 
 /**
- * Lower bounds in whole months. Single config so Phase 2 can adjust per
- * country. infant: below `child`; child: [child, older); older: [older, adult);
+ * Lower bounds in whole months. Single config, with an optional per-country
+ * override in `COUNTRY_AGE_BAND_THRESHOLDS_MONTHS`. infant: below `child`; child: [child, older); older: [older, adult);
  * adult: [adult, ...).
  */
 export interface AgeBandThresholds {
@@ -32,6 +34,21 @@ export const AGE_BAND_THRESHOLDS_MONTHS: AgeBandThresholds = {
   older: 8 * 12,
   adult: 18 * 12,
 };
+
+/**
+ * Per-country overrides. Empty because the sources read in Phase 2 support the
+ * same thresholds for every country (see docs/METHODOLOGY.md, age bands).
+ */
+export const COUNTRY_AGE_BAND_THRESHOLDS_MONTHS: Partial<
+  Record<Country, AgeBandThresholds>
+> = {};
+
+export function thresholdsFor(country?: Country): AgeBandThresholds {
+  return (
+    (country && COUNTRY_AGE_BAND_THRESHOLDS_MONTHS[country]) ||
+    AGE_BAND_THRESHOLDS_MONTHS
+  );
+}
 
 export function isValidBirthMonth(birth: BirthMonth): boolean {
   return (
