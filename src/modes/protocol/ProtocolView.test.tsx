@@ -144,11 +144,21 @@ describe('protocol mode', () => {
     expect(screen.getByRole('link', { name: /999/ })).toBeInTheDocument();
   });
 
-  it('shows the fallback in Spanish for Spain while ES content is missing', async () => {
-    seed('ES');
+  it('shows the Spanish flow with 112 and two thumbs for a baby', async () => {
+    seed('ES', [profile('a', 'Mia', 0)]);
     const user = await openProtocol();
-    await user.click(screen.getByRole('button', { name: /Bebé/ }));
-    expect(screen.getByText('Aún no disponible')).toBeInTheDocument();
+    expect(screen.getByText(/¿El bebé tose con fuerza/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^No, no puede/ }));
+    expect(screen.getByText(/llame al 112/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Siguiente' }));
+    expect(screen.getByText(/hasta 5 golpes secos/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Siguiente' }));
+    await user.click(screen.getByRole('button', { name: /^No, sigue/ }));
+    expect(screen.getByText(/los dos pulgares/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /112/ })).toBeInTheDocument();
+    expect(
+      screen.getByText(/CONTENIDO PENDIENTE DE REVISIÓN CLÍNICA/),
+    ).toBeInTheDocument();
   });
 });
 
