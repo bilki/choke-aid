@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import {
   HashRouter,
   Link,
@@ -10,7 +10,6 @@ import {
 } from 'react-router-dom';
 import DisclaimerModal from './DisclaimerModal';
 import { useDocumentLang, useT } from './i18n/useT';
-import GuideView from './modes/guide/GuideView';
 import ProtocolView from './modes/protocol/ProtocolView';
 import Onboarding from './onboarding/Onboarding';
 import Settings from './onboarding/Settings';
@@ -20,6 +19,9 @@ import { useThemeColor } from './pwa/themeColor';
 import SaveWarning from './storage/SaveWarning';
 import { StoreProvider, useStore } from './storage/store';
 import Icon from './ui/Icon';
+
+/** Lazy so the illustrated Guide stays out of the first load. The PWA precaches the chunk. */
+const GuideView = lazy(() => import('./modes/guide/GuideView'));
 
 export const DISCLAIMER_SESSION_KEY = 'choke-aid:disclaimer-seen';
 
@@ -126,7 +128,20 @@ function Shell() {
             path="/protocol"
             element={<ProtocolView country={country} />}
           />
-          <Route path="/guide" element={<GuideView />} />
+          <Route
+            path="/guide"
+            element={
+              <Suspense
+                fallback={
+                  <p className="lead" role="status">
+                    {t('guideLoading')}
+                  </p>
+                }
+              >
+                <GuideView country={country} />
+              </Suspense>
+            }
+          />
           <Route
             path="/settings"
             element={<Settings onClose={() => navigate('/')} />}

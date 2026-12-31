@@ -61,6 +61,29 @@ Scenes show only what the node text says. Rescuer heads are solid, casualty head
 
 `check-response`, `call-emergency` and `recovered` have no movement arrows because their cue is a symbol (sound lines, check mark).
 
+## Guide animations
+
+The Guide has its own CSS only animations in `src/styles/guide.css` (transform and opacity only, no JS timers). All looping art is paused while off screen (`.is-live` is set by an IntersectionObserver) and when the tab is hidden (`.guide-hidden`). Under `prefers-reduced-motion: reduce` they are all off (global rule in `base.css` plus the `guide-static` class) and every item is visible.
+
+| Name                      | Where                          | Motion                                                                   |
+| ------------------------- | ------------------------------ | ------------------------------------------------------------------------ |
+| `guide-rise`              | hero title, intro, call pill   | enters from below, once                                                  |
+| `guide-float`             | hero blobs                     | slow drift, loop                                                         |
+| `ga-strike`               | back blows art                 | hand taps between the shoulder blades                                    |
+| `ga-thrust`               | abdominal and chest thrust art | inward and upward push                                                   |
+| `ga-compress`             | CPR art                        | hands press down at the beat                                             |
+| `ga-ring` (and `ga-beat`) | CPR art, rhythm dial           | ring expands and fades                                                   |
+| `ga-puff`                 | cough art                      | puffs rise and fade                                                      |
+| `ga-flash` (and `ga-ecg`) | alert badge                    | opacity blink                                                            |
+| `ga-bob`                  | call and shout art             | small vertical bob                                                       |
+| `ga-tilt`                 | lay on back art                | rocking tilt                                                             |
+| `ga-pulse`                | rhythm dots and core           | scale pulse at the beat                                                  |
+| `ga-chase`                | rhythm dots                    | highlight runs along the 30 plus 2 sequence                              |
+| reveal                    | cards, steps, numerals         | fade and rise when scrolled into view (transition, staggered with `--i`) |
+| stepper line              | Act timeline                   | `scaleY` draws the line (transition)                                     |
+
+The beat length is 60 divided by the middle of the rate range in the CPR node, as a counting aid and not a clinical statement.
+
 ## Deliberate omissions
 
 `rescue-breaths` is shared by infant (head neutral, mouth over mouth and nose), child and adult (head tilt, chin lift, pinch nose) steps and US child text differs again ("a little past neutral"). To avoid contradicting any of them, the drawing shows no head tilt and no nose pinch; the step text carries those details. The same applies to the `back-blows-infant` thigh (only the UK text mentions it) and the exact breath counts.

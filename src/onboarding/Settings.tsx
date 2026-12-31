@@ -20,7 +20,7 @@ import type { Profile, StoreData } from '../storage/schema';
 import SaveWarning from '../storage/SaveWarning';
 import { useStore } from '../storage/store';
 import DisclaimerModal from '../DisclaimerModal';
-import { DOCS_URL } from '../modes/guide/GuideView';
+import { DOCS_URL } from '../modes/guide/docsUrl';
 import Icon from '../ui/Icon';
 import ProfileForm from './ProfileForm';
 

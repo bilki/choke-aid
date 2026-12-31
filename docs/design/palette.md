@@ -46,6 +46,10 @@ The tint is the brand red. It is also the destructive colour, so Delete and the 
 
 Every text pair meets AA (4.5:1). The emergency bar and the call pill meet AAA (7:1) in both themes. Black text on #B00020 would be only 2.87:1, so white is used. A darker red if needed: #8E0019 gives 9.70:1 with white. Pressed toggles are filled and start with a check mark, and a muted voice shows a crossed speaker, so state is never carried by colour alone.
 
+## Guide tokens
+
+The Guide (`src/modes/guide`) adds `--guide-*` tokens in `tokens.css`, each with a dark value. Hero: `--guide-hero-a` and `--guide-hero-b` (gradient), `--guide-on-hero` (white text), `--guide-hero-pill` and `--guide-hero-pill-ink` (call pill, ink on white is 8.5:1 or more). Art: `--guide-plate-a/b` (round plate behind a drawing), `--guide-skin-a/b`, `--guide-cloth-a/b`, `--guide-accent-a/b`, `--guide-outline`, `--guide-screen`, `--guide-mouth`. `--guide-ok` is the green rule and label of the mild card (light #1b6e2e, dark #7fd48f). The drawings are decorative or have a text alternative next to them, and colour is never the only carrier: the two sign cards are named in text by the protocol answers and the severe card has an alert badge. `e2e/guide.spec.ts` runs axe contrast on all bands and countries in both themes.
+
 ## Sizing
 
 Minimum touch target is 64px in protocol mode (44px on other screens), body size 1.375rem in protocol mode and 17px elsewhere. Decision answers, Next, the start buttons and the two exit buttons are at least 72px tall, the emergency bar at least 56px. Back and Start over are compact (48px) plain text actions.

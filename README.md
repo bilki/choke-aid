@@ -18,7 +18,7 @@ Hands free loops: the choking maneuvers and CPR run on one screen each with no t
 
 UI redesign: one HIG-inspired visual language for iOS and Android (design tokens, system font, grouped lists, sheet, button hierarchy, dark surfaces), see [docs/design/ui-redesign.md](docs/design/ui-redesign.md).
 
-The Guide is still a stub. See [docs/ROADMAP.md](docs/ROADMAP.md).
+Phase 4 (Guide) is delivered and not verified on real devices: an illustrated, animated infographic built from the protocol files (age band selector, signs, steps, rhythm, what not to do, country notes, sources, deep links), CSS only animations that stop under reduced motion, light and dark, works offline. The same notice (not medical advice, pending clinician review) is shown on it. See [docs/design/guide.md](docs/design/guide.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Development
 
@@ -65,4 +65,4 @@ This repository uses the SHA-256 git object format, so the workflows require `ac
 - [Research notes](docs/research/README.md): per-source notes and per-country decisions
 - [Decision flow diagrams](docs/flows/README.md): Mermaid diagrams generated from the protocol JSON (`npm run docs:flows`)
 - [Conflict log](docs/CONFLICTS.md) and [differences log](docs/DIFFERENCES.md)
-- Design: [protocol selection](docs/design/protocol-selection.md), [palette and contrast](docs/design/palette.md), [protocol player](docs/design/player.md), [voice audio](docs/design/voice-audio.md), [animations](docs/design/animations.md), [layout](docs/design/layout.md), [tap count](docs/design/tap-count.md), [wake lock](docs/design/wake-lock.md)
+- Design: [protocol selection](docs/design/protocol-selection.md), [palette and contrast](docs/design/palette.md), [protocol player](docs/design/player.md), [voice audio](docs/design/voice-audio.md), [animations](docs/design/animations.md), [Guide](docs/design/guide.md), [layout](docs/design/layout.md), [tap count](docs/design/tap-count.md), [wake lock](docs/design/wake-lock.md)

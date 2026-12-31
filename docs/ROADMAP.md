@@ -64,9 +64,12 @@ Only tested in Chromium: iOS Safari autoplay unlock and Range requests, real dev
 
 Not checked, needs real phones: wake lock on iOS (including the installed app) and Android, audio focus when the dialer opens, whether ticks come back after a call, the iPhone silent switch, iOS Safari autoplay and the voice clips by ear.
 
-## Phase 4: Guide infographic (next)
+## Phase 4: Guide infographic (done, delivered and not verified)
 
-- Illustrated, readable guide for learning before an emergency.
+- Illustrated, readable guide for learning before an emergency: age band selector, signs, steps, rhythm, what not to do, country notes, sources. Content derives from the protocol JSON ([design/guide.md](design/guide.md)).
+- Lazy route, in the offline precache, light and dark, CSS only animations that respect reduced motion.
+- Unit tests tie every string to the protocol data. e2e: axe in light and dark, overflow at five viewports and three font scales, offline load, animation state.
+- Not verified: real devices, screen readers, clinician review of the wording and drawings.
 
 ## Phase 5: Polish
 

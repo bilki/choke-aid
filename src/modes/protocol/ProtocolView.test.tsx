@@ -438,17 +438,30 @@ describe('child or adult question on the older flows', () => {
   });
 });
 
-describe('guide mode', () => {
+describe('protocol screen', () => {
   it('shows no disclaimer copy or review banner', async () => {
+    seed('US');
+    const user = userEvent.setup();
+    sessionStorage.setItem('choke-aid:disclaimer-seen', '1');
+    render(<App />);
+    await user.click(screen.getByRole('link', { name: /Protocol/ }));
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent(/substitute|pending/i);
+  });
+});
+
+describe('guide mode', () => {
+  it('shows the short not-medical-advice notice but no disclaimer section', async () => {
     seed('US');
     const user = userEvent.setup();
     sessionStorage.setItem('choke-aid:disclaimer-seen', '1');
     render(<App />);
     expect(screen.queryByRole('note')).not.toBeInTheDocument();
     await user.click(screen.getByRole('link', { name: /Guide/ }));
-    expect(screen.queryByRole('note')).not.toBeInTheDocument();
+    expect(await screen.findByRole('note')).toHaveTextContent(
+      /pending clinician review/,
+    );
     expect(screen.queryByText('Disclaimers')).not.toBeInTheDocument();
-    expect(document.body).not.toHaveTextContent(/substitute|pending/i);
     expect(
       screen.getByRole('link', { name: /documentation/ }),
     ).toBeInTheDocument();
