@@ -1,4 +1,8 @@
-import { loadProtocol, protocolEntries } from '../../data/loader';
+import {
+  loadProtocol,
+  protocolEntries,
+  type ProtocolEntry,
+} from '../../data/loader';
 import { PROTOCOL_AGE_GROUPS, type ProtocolFile } from '../../data/schema';
 import { COUNTRIES, emergencyNumberFor } from '../../domain/countries';
 import { dictionaries } from '../../i18n/dictionary';
@@ -46,6 +50,10 @@ describe.each(combos)('guideData %s %s', (country, band) => {
       ...guide.steps.flatMap((s) => [
         s.text,
         ...(s.note ? [s.note] : []),
+        ...(s.setup ?? []).flatMap((x) => [
+          x.text,
+          ...(x.note ? [x.note] : []),
+        ]),
         ...(s.condition ? [s.condition.question, s.condition.answer] : []),
       ]),
       guide.rhythm.depth,
@@ -54,10 +62,19 @@ describe.each(combos)('guideData %s %s', (country, band) => {
       guide.rhythm.breathPhaseText,
       ...(guide.rhythm.caution ? [guide.rhythm.caution] : []),
       ...(guide.rhythm.breathCaution ? [guide.rhythm.breathCaution] : []),
-      ...guide.donts.map((d) => d.text),
+      ...guide.donts.flatMap((d) => [...(d.context ? [d.context] : [])]),
       ...guide.sources.flatMap((s) => [s.title, s.url, s.publisher, s.issuer]),
     ];
     for (const text of used) expect(known.has(text)).toBe(true);
+    // A Take care item may be a subset of the sentences of one JSON string.
+    const sentences = new Set(
+      [...known].flatMap((k) => k.split(/(?<=[.!?])\s+/)),
+    );
+    for (const d of guide.donts) {
+      for (const sentence of d.text.split(/(?<=[.!?])\s+/)) {
+        expect(sentences.has(sentence)).toBe(true);
+      }
+    }
     for (const n of guide.countryNotes) {
       if (n.id === 'emergencyNumber') continue;
       if (n.id === 'under18') {
@@ -125,7 +142,7 @@ describe.each(combos)('guideData %s %s', (country, band) => {
     }
   });
 
-  it('has Do not items, country notes and resolvable sources', () => {
+  it('has Take care items, country notes and resolvable sources', () => {
     if (!guide) return;
     expect(guide.donts.length).toBeGreaterThanOrEqual(3);
     expect(guide.countryNotes.length).toBeGreaterThanOrEqual(3);
@@ -171,6 +188,53 @@ describe('guideData variants', () => {
       deriveGuide('UK', 'child')?.steps.find((s) => s.kind === 'loneRescuer')
         ?.text,
     ).toContain('1 minute');
+  });
+
+  it('carries the setup text of every maneuver action', () => {
+    const lookup = loadProtocol('US', 'infant');
+    if (lookup.status !== 'ok') throw new Error('protocol file missing');
+    const m = lookup.file.graph.nodes.find((n) => n.kind === 'maneuver');
+    if (m?.kind !== 'maneuver') throw new Error('no maneuver');
+    const steps = deriveGuide('US', 'infant')?.steps ?? [];
+    for (const a of m.actions) {
+      expect(steps.find((s) => s.id === `${m.id}.${a.id}`)?.setup).toEqual(
+        a.setup?.map((x) => ({
+          text: x.text,
+          ...(x.note ? { note: x.note } : {}),
+        })),
+      );
+    }
+    expect(steps.some((s) => s.setup?.length)).toBe(true);
+  });
+
+  it('lists no sentence twice and gives the AED note its step', () => {
+    for (const c of COUNTRIES) {
+      for (const b of PROTOCOL_AGE_GROUPS) {
+        const sentences = (deriveGuide(c, b)?.donts ?? []).flatMap((d) =>
+          d.text.split(/(?<=[.!?])\s+/),
+        );
+        expect(new Set(sentences).size).toBe(sentences.length);
+      }
+    }
+    const aed = deriveGuide('UK', 'older')?.donts.find((d) => d.id === 'u-aed');
+    expect(aed?.context).toBeTruthy();
+    expect(aed?.text).toBe('Do not fetch it yourself.');
+  });
+
+  it('returns null when a node the Guide needs is missing', () => {
+    const lookup = loadProtocol('US', 'infant');
+    if (lookup.status !== 'ok') throw new Error('protocol file missing');
+    const entry = protocolEntries.find(
+      (e) => e.result.success && e.result.data === lookup.file,
+    );
+    if (!entry) throw new Error('entry missing');
+    const broken = structuredClone(lookup.file);
+    broken.graph.nodes = broken.graph.nodes.filter((n) => n.id !== 'assess');
+    expect(
+      deriveGuide('US', 'infant', [
+        { path: entry.path, result: { success: true, data: broken } },
+      ] as ProtocolEntry[]),
+    ).toBeNull();
   });
 
   it('returns null without a valid protocol file', () => {

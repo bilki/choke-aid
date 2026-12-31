@@ -58,6 +58,8 @@ export interface GuideStep {
   note?: string;
   /** Repetitions per pass for back blows and thrusts. */
   count?: number;
+  /** Positioning lines of the action, as the Protocol screen shows them before the repetitions. */
+  setup?: { text: string; note?: string }[];
   /** Only for a run where the user can (or cannot) call. */
   when?: StepWhen;
   /** Only when the answer applies (thrust choice in the older band, under 18 breaths). */
@@ -99,6 +101,8 @@ export interface GuideRhythm {
 
 export interface GuideDont {
   id: string;
+  /** The step the sentence belongs to, when it makes no sense alone ("Do not fetch it yourself."). */
+  context?: string;
   text: string;
   sourceRefs: number[];
 }
@@ -149,10 +153,13 @@ const ACTION_KINDS: Record<string, GuideStepKind | undefined> = {
 };
 
 /**
- * Nodes and actions whose `note` or `caution` is a "do not" rule. Listed by id
- * so no language specific wording is matched. Missing ones are skipped.
+ * Nodes and actions whose `note` or `caution` is a warning. Listed by id so no
+ * language specific wording is matched. Missing ones are skipped. Not every
+ * item is a prohibition, so the section is titled "Take care".
  */
 const DONT_NODE_NOTES = ['cough-watch', 'call-help', 'u-aed', 'u-look'];
+/** Notes that need their step text in front to be understood. */
+const DONT_WITH_CONTEXT = ['u-aed'];
 const DONT_ACTION_NOTES = ['chest-thrusts', 'abdominal-thrusts'];
 
 function nodeOf(file: ProtocolFile, id: string): ProtocolNode | undefined {
@@ -262,6 +269,14 @@ function deriveSteps(file: ProtocolFile): GuideStep[] {
         text: a.text,
         ...(a.note ? { note: a.note } : {}),
         count: a.count,
+        ...(a.setup
+          ? {
+              setup: a.setup.map((x) => ({
+                text: x.text,
+                ...(x.note ? { note: x.note } : {}),
+              })),
+            }
+          : {}),
         ...(condition && kind !== 'backBlows' ? { condition } : {}),
         animation: a.animation,
         sourceRefs: a.sourceRefs,
@@ -357,14 +372,35 @@ function deriveRhythm(file: ProtocolFile): GuideRhythm {
 function deriveDonts(file: ProtocolFile): GuideDont[] {
   const out: GuideDont[] = [];
   const seen = new Set<string>();
-  const add = (id: string, text: string | undefined, refs: number[]) => {
-    if (!text || seen.has(text)) return;
-    seen.add(text);
-    out.push({ id, text, sourceRefs: refs });
+  // Sentences are de-duplicated one by one, so a caution that repeats a
+  // sentence of an earlier note only keeps what is new.
+  const add = (
+    id: string,
+    text: string | undefined,
+    refs: number[],
+    context?: string,
+  ) => {
+    if (!text) return;
+    const fresh = text
+      .split(/(?<=[.!?])\s+/)
+      .filter((sentence) => !seen.has(sentence));
+    if (fresh.length === 0) return;
+    fresh.forEach((sentence) => seen.add(sentence));
+    out.push({
+      id,
+      ...(context ? { context } : {}),
+      text: fresh.join(' '),
+      sourceRefs: refs,
+    });
   };
   for (const id of DONT_NODE_NOTES) {
     const n = stepNode(file, id);
-    add(id, n?.note, n?.sourceRefs ?? []);
+    add(
+      id,
+      n?.note,
+      n?.sourceRefs ?? [],
+      DONT_WITH_CONTEXT.includes(id) ? n?.text : undefined,
+    );
   }
   for (const m of file.graph.nodes) {
     if (m.kind !== 'maneuver') continue;
@@ -430,7 +466,8 @@ function collectRefs(data: Omit<GuideData, 'sources'>): number[] {
 
 /**
  * Guide content for a country and age group, or null when no valid protocol
- * file exists for them (the screen then shows the safe fallback).
+ * file exists for them or the file lacks a node the Guide needs (the screen
+ * then says the Guide is unavailable and points to the Protocol screen).
  */
 export function deriveGuide(
   country: Country,
@@ -440,29 +477,33 @@ export function deriveGuide(
   const lookup = loadProtocol(country, band, entries);
   if (lookup.status !== 'ok') return null;
   const file = lookup.file;
-  const base: Omit<GuideData, 'sources'> = {
-    country,
-    band,
-    emergencyNumber: emergencyNumberFor(country),
-    title: file.title,
-    contentVersion: file.contentVersion,
-    contentDate: file.contentDate,
-    pendingReview: isPendingReview(file),
-    signs: deriveSigns(file),
-    steps: deriveSteps(file),
-    rhythm: deriveRhythm(file),
-    donts: deriveDonts(file),
-    countryNotes: deriveCountryNotes(file, country),
-  };
-  const sources = collectRefs(base).map((index) => {
-    const s = need(file.sources[index], `source ${index}`);
-    return {
-      index,
-      title: s.title,
-      url: s.url,
-      publisher: s.publisher,
-      issuer: s.issuer,
+  try {
+    const base: Omit<GuideData, 'sources'> = {
+      country,
+      band,
+      emergencyNumber: emergencyNumberFor(country),
+      title: file.title,
+      contentVersion: file.contentVersion,
+      contentDate: file.contentDate,
+      pendingReview: isPendingReview(file),
+      signs: deriveSigns(file),
+      steps: deriveSteps(file),
+      rhythm: deriveRhythm(file),
+      donts: deriveDonts(file),
+      countryNotes: deriveCountryNotes(file, country),
     };
-  });
-  return { ...base, sources };
+    const sources = collectRefs(base).map((index) => {
+      const s = need(file.sources[index], `source ${index}`);
+      return {
+        index,
+        title: s.title,
+        url: s.url,
+        publisher: s.publisher,
+        issuer: s.issuer,
+      };
+    });
+    return { ...base, sources };
+  } catch {
+    return null;
+  }
 }
