@@ -51,26 +51,29 @@ describe('protocol mode', () => {
     seed('US');
     const user = await openProtocol();
     expect(screen.getByText('Choose an age group')).toBeInTheDocument();
-    expect(screen.queryByText(/Step 1 of/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/coughing hard or crying/),
+    ).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Baby/ }));
-    expect(screen.getByText(/Step 1 of/)).toBeInTheDocument();
+    expect(screen.getByText(/coughing hard or crying/)).toBeInTheDocument();
   });
 
   it('starts at once for a stored infant profile with zero selection taps', async () => {
     seed('US', [profile('a', 'Mia', 0)]);
     await openProtocol();
     expect(screen.getByText(/Showing: Mia, Baby/)).toBeInTheDocument();
-    expect(screen.getByText(/Step 1 of/)).toBeInTheDocument();
+    expect(screen.getByText(/coughing hard or crying/)).toBeInTheDocument();
   });
 
-  it('switches age group with one tap and shows a safe fallback without data', async () => {
+  it('switches age group with one tap and shows that group flow', async () => {
     seed('US', [profile('a', 'Mia', 0)]);
     const user = await openProtocol();
     await user.click(screen.getByRole('button', { name: /^Child/ }));
     expect(screen.getByText(/Showing: Child \(1 to 7\)/)).toBeInTheDocument();
-    expect(screen.getByText('Not available yet')).toBeInTheDocument();
+    expect(screen.getByText(/Can the child cough/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^Older/ }));
+    expect(screen.getByText(/Can the person cough/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /911/ })).toBeInTheDocument();
-    expect(screen.queryByText(/Step 1 of/)).not.toBeInTheDocument();
   });
 
   it('switches between profiles with one tap', async () => {
@@ -81,31 +84,56 @@ describe('protocol mode', () => {
     expect(screen.getByText(/Showing: Mia, Baby/)).toBeInTheDocument();
   });
 
-  it('follows question options and shows the placeholder banner and no disclaimer', async () => {
+  it('walks the graph with back and restart, keeps the emergency bar and shows the review banner', async () => {
     seed('US', [profile('a', 'Mia', 0)]);
     const user = await openProtocol();
     const banner = () =>
       expect(screen.getByRole('note')).toHaveTextContent(
-        'PLACEHOLDER CONTENT, NOT VERIFIED MEDICAL GUIDANCE',
+        'CONTENT PENDING CLINICIAN REVIEW',
       );
     banner();
+    expect(
+      screen.queryByRole('button', { name: 'Back' }),
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^No, cannot/ }));
+    expect(screen.getByText(/Shout for help/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByText(/5 firm blows/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Next' }));
-    await user.click(screen.getByRole('button', { name: 'Next' }));
-    expect(screen.getByText(/What is happening now/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /not responding/ }));
-    expect(screen.getByText(/Start CPR/)).toBeInTheDocument();
+    await user.click(
+      screen.getByRole('button', { name: /limp or not responding/ }),
+    );
+    expect(screen.getByText(/Lay the baby on the back/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /911/ })).toBeInTheDocument();
     banner();
+    await user.click(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.getByText(/Is the object out/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Start over' }));
+    expect(screen.getByText(/coughing hard or crying/)).toBeInTheDocument();
     expect(document.body).not.toHaveTextContent(/not a substitute/i);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('shows Spanish banner and fallback for Spain', async () => {
+  it('reaches the recovered end with the medical check advice', async () => {
+    seed('US', [profile('a', 'Mia', 0)]);
+    const user = await openProtocol();
+    await user.click(screen.getByRole('button', { name: /^Yes, strong/ }));
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.click(
+      screen.getByRole('button', { name: /^No, breathing normally/ }),
+    );
+    expect(screen.getByText(/checked by a doctor/)).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Next' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Start over' }),
+    ).toBeInTheDocument();
+  });
+
+  it('shows the fallback in Spanish for Spain while ES content is missing', async () => {
     seed('ES');
     const user = await openProtocol();
-    expect(screen.getByRole('note')).toHaveTextContent(
-      'CONTENIDO PROVISIONAL, NO ES UNA GUÍA MÉDICA VERIFICADA',
-    );
     await user.click(screen.getByRole('button', { name: /Bebé/ }));
     expect(screen.getByText('Aún no disponible')).toBeInTheDocument();
   });

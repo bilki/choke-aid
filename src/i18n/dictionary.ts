@@ -61,6 +61,8 @@ const en = {
     'This app is not a substitute for first aid training or emergency services. The content in this version is placeholder content and has not been medically verified.',
   disclaimerContinue: 'I understand, continue',
   placeholderBanner: 'PLACEHOLDER CONTENT, NOT VERIFIED MEDICAL GUIDANCE',
+  reviewBanner:
+    'CONTENT PENDING CLINICIAN REVIEW. NOT VERIFIED MEDICAL GUIDANCE.',
   showing: 'Showing: {who}',
   groupInfant: 'Baby (under 1)',
   groupChild: 'Child (1 to 7)',
@@ -75,7 +77,6 @@ const en = {
     'Step by step help for this age group is not available yet. Call the emergency number now.',
   next: 'Next',
   startOver: 'Start over',
-  stepCount: 'Step {i} of {n}',
   backHome: 'Home',
   guideTitle: 'Guide',
   guideIntro: 'The illustrated guide arrives in a later phase.',
@@ -157,6 +158,8 @@ const es: Record<TranslationKey, string> = {
     'Esta app no sustituye la formación en primeros auxilios ni a los servicios de emergencia. El contenido de esta versión es provisional y no ha sido verificado médicamente.',
   disclaimerContinue: 'Lo entiendo, continuar',
   placeholderBanner: 'CONTENIDO PROVISIONAL, NO ES UNA GUÍA MÉDICA VERIFICADA',
+  reviewBanner:
+    'CONTENIDO PENDIENTE DE REVISIÓN CLÍNICA. NO ES UNA GUÍA MÉDICA VERIFICADA.',
   showing: 'Mostrando: {who}',
   groupInfant: 'Bebé (menos de 1 año)',
   groupChild: 'Niño (1 a 7 años)',
@@ -171,7 +174,6 @@ const es: Record<TranslationKey, string> = {
     'La ayuda paso a paso para este grupo de edad aún no está disponible. Llame ahora al número de emergencias.',
   next: 'Siguiente',
   startOver: 'Volver a empezar',
-  stepCount: 'Paso {i} de {n}',
   backHome: 'Inicio',
   guideTitle: 'Guía',
   guideIntro: 'La guía ilustrada llegará en una fase posterior.',

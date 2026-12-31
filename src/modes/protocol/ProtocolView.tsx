@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { loadProtocol } from '../../data/loader';
+import { isPendingReview, loadProtocol } from '../../data/loader';
 import {
   PROTOCOL_AGE_GROUPS,
   type ProtocolAgeGroup,
@@ -10,7 +10,6 @@ import type { TranslationKey } from '../../i18n/dictionary';
 import { useT } from '../../i18n/useT';
 import { dismissUpdate } from '../../pwa/updates';
 import { useStore } from '../../storage/store';
-import PlaceholderBanner from '../PlaceholderBanner';
 import { ageGroupForProfile } from './ageGroup';
 import EmergencyBar from './EmergencyBar';
 
@@ -20,47 +19,61 @@ const GROUP_KEYS: Record<ProtocolAgeGroup, TranslationKey> = {
   older: 'groupOlder',
 };
 
-function Steps({ file }: { file: ProtocolFile }) {
+function Flow({ file }: { file: ProtocolFile }) {
   const t = useT();
-  const [stepId, setStepId] = useState(file.steps[0].id);
-  const index = file.steps.findIndex((s) => s.id === stepId);
-  const step = file.steps[index];
-  const following = file.steps[index + 1];
+  const nodes = useMemo(
+    () => new Map(file.graph.nodes.map((n) => [n.id, n])),
+    [file],
+  );
+  const [history, setHistory] = useState<string[]>([file.graph.entry]);
+  const nodeId = history[history.length - 1];
+  const node = nodes.get(nodeId);
+  if (!node) return null;
+
+  const go = (next: string) => setHistory((h) => [...h, next]);
 
   return (
     <section aria-labelledby="protocol-step" className="protocol-step">
       <h2 id="protocol-step" className="protocol-title">
         {file.title}
       </h2>
-      <p className="step-count">
-        {t('stepCount', { i: index + 1, n: file.steps.length })}
-      </p>
-      <p className="step-text">{step.text}</p>
+      <p className={`step-text step-${node.kind}`}>{node.text}</p>
+      {node.note && <p className="step-note">{node.note}</p>}
       <div className="big-buttons">
-        {step.options?.length ? (
-          step.options.map((o) => (
+        {node.kind === 'decision' &&
+          node.options.map((o) => (
             <button
               key={o.label}
               type="button"
               className="big-button"
-              onClick={() => setStepId(o.next)}
+              onClick={() => go(o.next)}
             >
               {o.label}
             </button>
-          ))
-        ) : following ? (
+          ))}
+        {(node.kind === 'step' || node.kind === 'cpr') && (
           <button
             type="button"
             className="big-button"
-            onClick={() => setStepId(following.id)}
+            onClick={() => go(node.next)}
           >
             {t('next')}
           </button>
-        ) : (
+        )}
+        {history.length > 1 && (
           <button
             type="button"
-            className="big-button"
-            onClick={() => setStepId(file.steps[0].id)}
+            className="big-button big-button-secondary"
+            onClick={() => setHistory((h) => h.slice(0, -1))}
+          >
+            {t('back')}
+          </button>
+        )}
+        {(node.kind === 'terminal' || history.length > 1) && (
+          <button
+            type="button"
+            className="big-button big-button-secondary"
+            onClick={() => setHistory([file.graph.entry])}
           >
             {t('startOver')}
           </button>
@@ -89,8 +102,8 @@ export default function ProtocolView({
     data.profiles[0] ??
     null;
   const profileGroup = useMemo(
-    () => (profile ? ageGroupForProfile(profile, entryTime) : null),
-    [profile, entryTime],
+    () => (profile ? ageGroupForProfile(profile, entryTime, country) : null),
+    [profile, entryTime, country],
   );
   const group = override ?? profileGroup;
   const lookup = group ? loadProtocol(country, group) : null;
@@ -110,7 +123,11 @@ export default function ProtocolView({
       }}
     >
       <EmergencyBar country={country} />
-      <PlaceholderBanner />
+      {lookup?.status === 'ok' && isPendingReview(lookup.file) && (
+        <p role="note" className="placeholder-banner">
+          {t('reviewBanner')}
+        </p>
+      )}
       {who && (
         <p className="showing" aria-live="polite">
           {t('showing', { who })}
@@ -157,7 +174,7 @@ export default function ProtocolView({
       </div>
       {!group && <p className="step-text">{t('chooseGroup')}</p>}
       {lookup?.status === 'ok' && (
-        <Steps key={`${country}-${group}`} file={lookup.file} />
+        <Flow key={`${country}-${group}`} file={lookup.file} />
       )}
       {lookup?.status === 'unavailable' && (
         <section className="fallback">

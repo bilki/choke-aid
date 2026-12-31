@@ -2,28 +2,29 @@
 
 Offline-first choking first aid guide, built as an installable PWA (React, TypeScript, Vite).
 
-> **Placeholder content, not medical advice.** This app does not yet contain verified medical guidance. Do not rely on it in an emergency. Call your local emergency number.
+> **Not medical advice. Content pending clinician review.** This app does not yet contain verified medical guidance. Do not rely on it in an emergency. Call your local emergency number.
 
 ## Status
 
-Phase 1 (walking skeleton) is implemented: installable offline PWA, country and language selection, child profiles on the device with backup export and import, Guide and Protocol modes, a launch disclaimer, an always visible emergency call button in Protocol mode, a protocol data schema and one thin **placeholder** US infant protocol. The Guide is a stub. There is no verified medical content, no voice and no animations yet. See [docs/ROADMAP.md](docs/ROADMAP.md).
+Phase 1 (walking skeleton) is implemented: installable offline PWA, country and language selection, child profiles on the device with backup export and import, Guide and Protocol modes, a launch disclaimer, an always visible emergency call button in Protocol mode, a protocol data schema and a draft US choking and CPR protocol for three age bands (pending clinician review). The Guide is a stub. There is no verified medical content, no voice and no animations yet. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Development
 
 Requires Node 24 (see `.nvmrc`).
 
-| Command             | Purpose                                                            |
-| ------------------- | ------------------------------------------------------------------ |
-| `npm ci`            | Install dependencies                                               |
-| `npm run dev`       | Start the dev server                                               |
-| `npm run lint`      | ESLint                                                             |
-| `npm run format`    | Prettier                                                           |
-| `npm run typecheck` | TypeScript check                                                   |
-| `npm test`          | Unit tests (Vitest)                                                |
-| `npm run build`     | Type check and production build into `dist/`                       |
-| `npm run preview`   | Serve the production build at `/choke-aid/`                        |
-| `npm run e2e`       | Playwright offline check (needs `npx playwright install chromium`) |
-| `npm run icons`     | Regenerate PNG icons from `scripts/icon.svg`                       |
+| Command              | Purpose                                                             |
+| -------------------- | ------------------------------------------------------------------- |
+| `npm ci`             | Install dependencies                                                |
+| `npm run dev`        | Start the dev server                                                |
+| `npm run lint`       | ESLint                                                              |
+| `npm run format`     | Prettier                                                            |
+| `npm run typecheck`  | TypeScript check                                                    |
+| `npm test`           | Unit tests (Vitest)                                                 |
+| `npm run build`      | Type check and production build into `dist/`                        |
+| `npm run preview`    | Serve the production build at `/choke-aid/`                         |
+| `npm run e2e`        | Playwright offline check (needs `npx playwright install chromium`)  |
+| `npm run icons`      | Regenerate PNG icons from `scripts/icon.svg`                        |
+| `npm run docs:flows` | Regenerate Mermaid diagrams in `docs/flows/` from the protocol JSON |
 
 The app is served under the base path `/choke-aid/`.
 
@@ -36,7 +37,7 @@ This repository uses the SHA-256 git object format, so the workflows require `ac
 ## Docs
 
 - [Roadmap](docs/ROADMAP.md)
-- [Methodology](docs/METHODOLOGY.md) (skeleton)
+- [Methodology](docs/METHODOLOGY.md) (in progress)
 - [Sources](docs/SOURCES.md) (all to be reviewed in Phase 2)
 - [Differences log](docs/DIFFERENCES.md) and [conflict log](docs/CONFLICTS.md) (empty templates)
 - Design: [protocol selection](docs/design/protocol-selection.md), [palette and contrast](docs/design/palette.md)

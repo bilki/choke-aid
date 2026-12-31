@@ -23,7 +23,7 @@ export default defineConfig({
         name: 'Choke Aid',
         short_name: 'Choke Aid',
         description:
-          'Offline choking first aid guidance (placeholder content, not medical advice yet).',
+          'Offline choking first aid guidance (content pending clinician review, not medical advice yet).',
         start_url: base,
         scope: base,
         display: 'standalone',
