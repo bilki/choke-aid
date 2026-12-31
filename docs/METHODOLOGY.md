@@ -92,7 +92,7 @@ Still required before any file's `reviewStatus` changes from `pending-clinician-
 
 **Spoken wording.** From content version 0.1.2 the `spoken` field of every node is the displayed text followed by the note, with emergency numbers read digit by digit and "cm" spelled out (rule in `scripts/spoken.mjs`, enforced by `src/data/audio.test.ts`). Earlier versions (0.1.1) had hand-shortened `spoken` strings that dropped cautions, and those were replaced. The reviewer should confirm that the voiced text, including the note appended as a second sentence, reads correctly aloud. The Spanish and English clips are synthetic and have not been listened to by a native speaker or a clinician.
 
-**Notice.** Clinician review is recommended before public release. The app shows "content pending clinician review" in Protocol mode and on the home screen, and this notice is repeated in the [README](../README.md) and the [ROADMAP](ROADMAP.md).
+**Notice.** Clinician review is recommended before public release. The app shows "content pending clinician review" under Settings, About and disclaimer (and the launch disclaimer), not on protocol steps, and this notice is repeated in the [README](../README.md) and the [ROADMAP](ROADMAP.md).
 
 ## Limitations
 

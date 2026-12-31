@@ -8,6 +8,7 @@ Protocol mode opens on a start screen that asks two things and starts at once.
 - Who: the last-used profile (or the first profile) is the first button, `Start: <name>, <age group>`. One tap starts the run. Other profiles and the three age groups (Baby (under 1), Child (1 to 7), Older child or adult (8+)) are buttons that start directly. With no profile the age groups are the choices.
 - The age group is computed from the stored birth month and year and the date when the start screen is shown (`src/domain/useNow.ts`). Age is never stored.
 - The run keeps its group and age until it ends. A month rollover mid run changes nothing and shows no banner. The next run uses the new group.
+- Why not detect: `navigator.connection` describes the data network only, `tel:` support cannot be probed, and a device may be Wi-Fi only or a tablet. A wrong guess in an emergency is worse than one extra tap, so the app asks.
 - If no protocol exists for the country and age group, a safe fallback message is shown and the emergency call button stays in the bar.
 
 ## Why

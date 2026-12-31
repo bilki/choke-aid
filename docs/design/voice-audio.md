@@ -40,6 +40,7 @@ Mono MP3 at 32 kbps plays on every target browser, including iOS Safari, which d
 See [player.md](player.md#voice) for the player. Two platform rules shape it:
 
 - **Autoplay.** Mobile browsers (iOS Safari in particular) allow audio only after a user gesture. The Start tap on the protocol start screen plays a short silent clip on the one reused audio element, which unlocks it for later clips, and the first step's clip plays at once. Every later step autoplays and stops the previous clip. There are no repeat or mute controls.
+- **Preload and silent failure.** On Start and on every step the clips of the current step and its possible successors are fetched into a small blob cache (12 clips), so the next clip starts without waiting for the cache or network. If a clip cannot load or the browser refuses to play, nothing is shown: the text is the primary channel. Android Chrome also needs the first play to follow a gesture, which the Start tap provides.
 - **Range requests and the Blob workaround.** A clip is fetched with `fetch()` and played from a Blob URL. Setting `audio.src` to a precached URL makes the browser send Range requests, and iOS Safari fails when the service worker answers one from the cache with a plain 200. A Blob needs no range support.
 
 ## Caveats and limitations
@@ -57,11 +58,11 @@ See [player.md](player.md#voice) for the player. Two platform rules shape it:
 
 | Type  | Files |    KiB |
 | ----- | ----: | -----: |
-| audio |   120 | 2468.1 |
-| js    |     2 |  491.8 |
-| css   |     1 |    9.9 |
+| audio |   151 | 3369.4 |
+| js    |     2 |  495.8 |
+| css   |     1 |   13.3 |
 | svg   |     2 |    0.5 |
 | other |    10 |   37.5 |
-| total |   135 | 3007.7 |
+| total |   166 | 3916.5 |
 
-The budget is 5800 KiB (the measured total of 4818 KiB plus about 20%). It was 3600 KiB until `spoken` was changed to read the full text and note, which made the clips about 40% longer (audio part 4270 KiB for 123 clips), set as `BUDGET_KIB` in `scripts/precache-size.mjs`. The script exits with an error above it, and CI runs it after the build. Adding a protocol or lengthening the spoken text grows the audio part by about 20 KiB per new clip. Raise the budget deliberately, with a reason, not to get a build through.
+Measured after the protocol UX rework. The total was 4820.7 KiB before it (the shorter, de-duplicated steps made the clips shorter even though there are more of them), so it dropped by about 19%. The budget is 4700 KiB (the measured total plus about 20%), set as `BUDGET_KIB` in `scripts/precache-size.mjs`. It was 3600 KiB until `spoken` was changed to read the full text and note, and 5800 KiB until the rework. The script exits with an error above it, and CI runs it after the build. Adding a protocol or lengthening the spoken text grows the audio part by about 20 KiB per new clip. Raise the budget deliberately, with a reason, not to get a build through.
