@@ -40,6 +40,17 @@ Spoken wording (content version 0.1.2) is derived from the displayed text and no
 
 Still open: **clinician review** of the content, including the `spoken` strings, and a native speaker check of the Spanish and English voice clips.
 
+## Protocol UX rework (done, content still pending clinician review)
+
+- Content audit and rewrite of all nine protocols: one short instruction per screen, optional safety note, no duplicated cautions, phone branches. Changes per country are in [CONTENT-CHANGES.md](CONTENT-CHANGES.md), the audit in [AUDIT-protocol-ux.md](AUDIT-protocol-ux.md).
+- Start screen with the phone question and who needs help (one tap from the last used profile). The run is frozen at Start. [design/protocol-selection.md](design/protocol-selection.md).
+- No scroll step layout at phone sizes, landscape and large font scales, checked on every node. [design/layout.md](design/layout.md).
+- Voice autoplays after the Start tap, no repeat, mute or play controls. Single CPR counter that starts by itself.
+- Disclaimers only at launch and under Settings, About and disclaimer.
+- Precache size 3916.5 KiB, down from 4820.7 KiB.
+
+Only tested in Chromium: iOS Safari autoplay unlock and Range requests, real device font scaling. Check these on a phone.
+
 ## Phase 4: Guide infographic (next)
 
 - Illustrated, readable guide for learning before an emergency.

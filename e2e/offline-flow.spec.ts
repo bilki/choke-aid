@@ -1,6 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { infantGraph, pathTo, seedInfant, type Country } from './helpers';
+import {
+  infantGraph,
+  pathTo,
+  seedInfant,
+  startRun,
+  type Country,
+} from './helpers';
 
 const manifest = JSON.parse(
   readFileSync('src/data/audio-manifest.json', 'utf8'),
@@ -55,7 +61,7 @@ async function expectNoOverlap(page: Page) {
   const bar = await page.locator('.emergency-bar').boundingBox();
   if (!bar) throw new Error('no emergency bar');
   const buttons = page.locator(
-    '.player-actions button, .voice-controls button, .cpr-aid button',
+    '.player-actions button, .player-secondary button',
   );
   for (let i = 0; i < (await buttons.count()); i++) {
     const b = buttons.nth(i);
@@ -105,6 +111,11 @@ for (const vp of VIEWPORTS) {
           });
       });
       page.on('requestfailed', (r) => failed.push(r.url()));
+      const consoleErrors: string[] = [];
+      page.on('console', (m) => {
+        if (m.type() === 'error') consoleErrors.push(m.text());
+      });
+      page.on('pageerror', (e) => consoleErrors.push(String(e)));
 
       // Online first: install the service worker and wait for the full precache.
       await page.goto('/choke-aid/');
@@ -137,11 +148,18 @@ for (const vp of VIEWPORTS) {
 
       // Offline: the clips must now come from the service worker.
       await context.setOffline(true);
-      clipResponses.length = 0;
-      failed.length = 0;
       await page.goto('/choke-aid/#/protocol');
       await page.reload();
       await expect(page.getByRole('dialog')).toHaveCount(0);
+      // The start screen preloads the first clip of each age group. The reload
+      // above aborts the ones the previous document still had in flight
+      // (net::ERR_ABORTED, more likely when the service worker is slow to
+      // wake on a busy runner). Those are not offline failures: judge only
+      // what the reloaded page requests.
+      await expect(page.locator('.start-screen')).toBeVisible();
+      clipResponses.length = 0;
+      failed.length = 0;
+      await startRun(page);
       await expect(page.locator('.step-text')).toBeVisible();
 
       const { entry, nodes } = infantGraph(country);
@@ -151,14 +169,11 @@ for (const vp of VIEWPORTS) {
       const moves = [...toCpr, ...toEnd];
 
       let heard = 0;
-      for (const [i, move] of moves.entries()) {
+      for (const move of moves) {
         const node = nodes.get(move.id)!;
         await expect(page.locator('.step-text')).toHaveText(node.text);
-        // The first tap unlocks audio, so the first step is played by hand.
-        if (i === 0)
-          await page
-            .getByRole('button', { name: /^(Play voice|Escuchar)$/ })
-            .click();
+        // The Start tap unlocked audio: every step, the first included, plays
+        // by itself.
         await expect
           .poll(() => playingCount(page), { message: `voice of ${node.id}` })
           .toBeGreaterThan(heard);
@@ -168,6 +183,12 @@ for (const vp of VIEWPORTS) {
         await expectNoOverlap(page);
         if (node.kind === 'cpr')
           await expect(page.locator('.cpr-aid')).toBeVisible();
+        // One viewport per step: the document never scrolls.
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollHeight <= innerHeight,
+          ),
+        ).toBe(true);
         if (node.kind === 'decision') {
           await page
             .locator('.player-actions button')
@@ -202,6 +223,7 @@ for (const vp of VIEWPORTS) {
         expect(r.fromSW, `served by the service worker: ${r.url}`).toBe(true);
       }
       expect(failed).toEqual([]);
+      expect(consoleErrors).toEqual([]);
     });
   }
 }

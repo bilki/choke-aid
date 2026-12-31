@@ -11,7 +11,6 @@ import {
 import DisclaimerModal from './DisclaimerModal';
 import { useDocumentLang, useT } from './i18n/useT';
 import GuideView from './modes/guide/GuideView';
-import PlaceholderBanner from './modes/PlaceholderBanner';
 import ProtocolView from './modes/protocol/ProtocolView';
 import Onboarding from './onboarding/Onboarding';
 import Settings from './onboarding/Settings';
@@ -35,7 +34,6 @@ function Home() {
   return (
     <>
       <SaveWarning />
-      <PlaceholderBanner />
       <h2>{t('homePrompt')}</h2>
       <div className="big-buttons">
         <Link className="big-button big-button-protocol" to="/protocol">
@@ -82,13 +80,15 @@ function Shell() {
   const country = data.country;
 
   return (
-    <main className="app">
+    <main className={mode === 'protocol' ? 'app app-protocol' : 'app'}>
       {/* Never over the protocol route: the emergency bar and the call link
           must be usable at once, with nothing to dismiss. */}
       {!accepted && mode !== 'protocol' && (
         <DisclaimerModal onAccept={accept} />
       )}
-      <h1>{t('appTitle')}</h1>
+      <h1 className={mode === 'protocol' ? 'sr-only' : undefined}>
+        {t('appTitle')}
+      </h1>
       {mode !== 'protocol' && <UpdateToast />}
       {!onboarded || !country ? (
         <Onboarding onDone={() => setOnboarded(true)} />
@@ -107,12 +107,15 @@ function Shell() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       )}
-      {location.pathname !== '/' && onboarded && country && (
-        <p>
-          <Link to="/">{t('backHome')}</Link>
-        </p>
-      )}
-      <InstallHint />
+      {location.pathname !== '/' &&
+        mode !== 'protocol' &&
+        onboarded &&
+        country && (
+          <p>
+            <Link to="/">{t('backHome')}</Link>
+          </p>
+        )}
+      {mode !== 'protocol' && <InstallHint />}
     </main>
   );
 }

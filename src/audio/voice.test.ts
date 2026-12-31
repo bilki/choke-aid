@@ -1,5 +1,4 @@
 import { clipUrl, voiceAttributions } from './manifest';
-import { MUTE_KEY, readMuted, writeMuted } from './storage';
 import { VoicePlayer } from './voice';
 
 function fakeAudio() {
@@ -56,6 +55,15 @@ describe('VoicePlayer', () => {
     await voice.play('/a.mp3');
     await voice.play('/b.mp3');
     expect(createAudio).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not pause the silent unlock clip when the first clip starts', async () => {
+    const { audio, voice } = setup();
+    voice.unlock();
+    await voice.play('/a.mp3');
+    expect(audio.pause).not.toHaveBeenCalled();
+    voice.stop();
+    expect(audio.pause).toHaveBeenCalledTimes(1);
   });
 
   it('fetches a blob and plays it from an object URL', async () => {
@@ -118,32 +126,38 @@ describe('VoicePlayer', () => {
   });
 });
 
-describe('mute storage', () => {
-  beforeEach(() => localStorage.clear());
-  it('persists under choke-aid:v1:audio-muted', () => {
-    expect(readMuted()).toBe(false);
-    writeMuted(true);
-    expect(localStorage.getItem('choke-aid:v1:audio-muted')).toBe('1');
-    expect(MUTE_KEY).toBe('choke-aid:v1:audio-muted');
-    expect(readMuted()).toBe(true);
-    writeMuted(false);
-    expect(readMuted()).toBe(false);
+describe('preload', () => {
+  it('fetches clips once into the cache and plays them without a new fetch', async () => {
+    const { audio, fetchClip, voice } = setup();
+    voice.preload(['/a.mp3', null, '/b.mp3', '/a.mp3']);
+    await Promise.resolve();
+    await voice.play('/a.mp3');
+    await voice.play('/b.mp3');
+    expect(fetchClip).toHaveBeenCalledTimes(2);
+    expect(audio.play).toHaveBeenCalledTimes(2);
   });
-  it('survives a throwing storage', () => {
-    const spy = vi
-      .spyOn(Storage.prototype, 'getItem')
-      .mockImplementation(() => {
-        throw new Error('denied');
-      });
-    expect(readMuted()).toBe(false);
-    spy.mockRestore();
-    const set = vi
-      .spyOn(Storage.prototype, 'setItem')
-      .mockImplementation(() => {
-        throw new Error('denied');
-      });
-    expect(() => writeMuted(true)).not.toThrow();
-    set.mockRestore();
+
+  it('plays a cached clip synchronously after the unlock tap', async () => {
+    const { audio, voice } = setup();
+    voice.preload(['/a.mp3']);
+    await new Promise((r) => setTimeout(r, 0));
+    voice.unlock();
+    audio.play.mockClear();
+    void voice.play('/a.mp3');
+    expect(audio.src).toBe('blob:clip');
+    expect(audio.play).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignores failed preloads and keeps the cache small', async () => {
+    const bad = setup({ ok: false, status: 404 });
+    bad.voice.preload(['/x.mp3']);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(bad.voice.getStatus()).toBe('idle');
+    const { fetchClip, voice } = setup();
+    voice.preload(Array.from({ length: 20 }, (_, i) => `/c${i}.mp3`));
+    await new Promise((r) => setTimeout(r, 0));
+    await voice.play('/c0.mp3');
+    expect(fetchClip).toHaveBeenCalledTimes(21);
   });
 });
 

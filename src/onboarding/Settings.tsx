@@ -19,6 +19,8 @@ import {
 import type { Profile, StoreData } from '../storage/schema';
 import SaveWarning from '../storage/SaveWarning';
 import { useStore } from '../storage/store';
+import DisclaimerModal from '../DisclaimerModal';
+import { DOCS_URL } from '../modes/guide/GuideView';
 import ProfileForm from './ProfileForm';
 
 const COUNTRY_KEYS: Record<Country, TranslationKey> = {
@@ -51,6 +53,7 @@ export default function Settings({
     text: string;
   } | null>(null);
   const [pendingImport, setPendingImport] = useState<StoreData | null>(null);
+  const [showAbout, setShowAbout] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const cancelImportRef = useRef<HTMLButtonElement>(null);
   const update = useSyncExternalStore(subscribeUpdate, getUpdateState);
@@ -274,6 +277,18 @@ export default function Settings({
           {t('updateAction')}
         </button>
       )}
+
+      <h3>{t('aboutTitle')}</h3>
+      <p>{t('aboutReview')}</p>
+      <div className="button-row">
+        <button type="button" onClick={() => setShowAbout(true)}>
+          {t('aboutShow')}
+        </button>
+        <a href={DOCS_URL} target="_blank" rel="noreferrer">
+          {t('guideDocsLink')}
+        </a>
+      </div>
+      {showAbout && <DisclaimerModal onAccept={() => setShowAbout(false)} />}
 
       {credits.length > 0 && (
         <>

@@ -204,6 +204,22 @@ describe('schema rejects bad files', () => {
     expect(ProtocolFileSchema.safeParse(usInfant()).success).toBe(true);
   });
 
+  it('accepts step `when` values and rejects others or `when` on other kinds', () => {
+    const ok = usInfant();
+    const step = ok.graph.nodes.find((x) => x.kind === 'step');
+    if (step?.kind === 'step') step.when = 'cannot-call';
+    expect(ProtocolFileSchema.safeParse(ok).success).toBe(true);
+    const bad = usInfant();
+    const s2 = bad.graph.nodes.find((x) => x.kind === 'step');
+    if (s2?.kind === 'step') (s2 as { when?: string }).when = 'sometimes';
+    rejects(bad);
+    // Only steps carry `when`: zod strips it elsewhere, it is not part of the type.
+    const dec = ProtocolFileSchema.parse(usInfant()).graph.nodes.find(
+      (x) => x.kind === 'decision',
+    );
+    expect(dec && 'when' in dec).toBe(false);
+  });
+
   it('unknown next target', () => {
     const f = usInfant();
     const n = f.graph.nodes.find((x) => x.kind === 'step');
@@ -334,9 +350,9 @@ describe('decision auto answers', () => {
       const node = f.graph.nodes.find((n) => n.id === 'u-age');
       if (node?.kind !== 'decision') throw new Error('u-age missing');
       expect(node.autoAnswer?.ageMonthsBelow).toBe(18 * 12);
-      expect(autoAnswerTarget(node, 215)).toBe('u-breaths5');
+      expect(autoAnswerTarget(node, 215)).toBe('u-airway5');
       expect(autoAnswerTarget(node, 216)).toBe('u-cpr');
-      expect(autoAnswerTarget(node, 96)).toBe('u-breaths5');
+      expect(autoAnswerTarget(node, 96)).toBe('u-airway5');
       expect(autoAnswerTarget(node, 600)).toBe('u-cpr');
       expect(autoAnswerTarget(node, null)).toBeNull();
     },
@@ -394,9 +410,9 @@ describe('Spanish content decisions', () => {
       return n?.kind === 'cpr' ? n : null;
     };
     expect(depth('infant')?.depth).toMatch(/un tercio.*4 cm/);
-    expect(depth('infant')?.text).toMatch(/4 cm/);
+    expect(depth('infant')?.note).toMatch(/4 cm/);
     expect(depth('child')?.depth).toMatch(/un tercio.*5 cm/);
-    expect(depth('child')?.text).toMatch(/5 cm/);
+    expect(depth('child')?.note).toMatch(/5 cm/);
   });
 
   it('uses the tú form in every Spanish node text', () => {

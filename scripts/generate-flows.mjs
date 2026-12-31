@@ -16,9 +16,12 @@ function mermaidId(id) {
   return `n_${id.replace(/[^A-Za-z0-9]/g, '_')}`;
 }
 
+const WHEN_LABEL = { 'can-call': '(phone)', 'cannot-call': '(no phone)' };
+
 function nodeLine(node) {
   const id = mermaidId(node.id);
-  const text = mermaidText(node.text);
+  const tag = node.when ? ` ${WHEN_LABEL[node.when]}` : '';
+  const text = mermaidText(`${node.text}${tag}`);
   switch (node.kind) {
     case 'decision':
       return `  ${id}{"${text}"}`;
@@ -62,6 +65,12 @@ function autoLegend(nodes) {
     : '';
 }
 
+function whenLegend(nodes) {
+  return nodes.some((n) => n.when)
+    ? ' "(phone)" and "(no phone)" steps are shown only when the user can or cannot call; the other kind is skipped.'
+    : '';
+}
+
 /** Markdown for one protocol file. */
 export function renderFlow(file) {
   const { nodes, entry } = file.graph;
@@ -83,7 +92,7 @@ export function renderFlow(file) {
     ...autoLines(nodes),
     '```',
     '',
-    `Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = end.${autoLegend(nodes)}`,
+    `Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = end.${autoLegend(nodes)}${whenLegend(nodes)}`,
     '',
     '## Node sources',
     '',

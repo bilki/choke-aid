@@ -1,7 +1,8 @@
 /**
  * Metronome tick synthesized with WebAudio: no files, works offline. The
- * AudioContext must be resumed from a user gesture, so call `resume()` from
- * the Start button handler.
+ * AudioContext must be resumed from a user gesture, so `resume()` is called
+ * from the Start tap of the protocol start screen. A later `resume()` (when a
+ * CPR step shows) is a no-op if that worked and fails silently otherwise.
  */
 type Ctor = typeof AudioContext;
 
@@ -61,4 +62,12 @@ export class Ticker {
     this.ctx = null;
     if (ctx) void ctx.close().catch(() => {});
   }
+}
+
+let shared: Ticker | null = null;
+
+/** The app wide ticker, so the Start tap and the CPR aid share one context. */
+export function getTicker(): Ticker {
+  shared ??= new Ticker();
+  return shared;
 }

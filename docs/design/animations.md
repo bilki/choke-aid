@@ -2,7 +2,7 @@
 
 > **Content pending clinician review.** Nothing here is verified medical guidance.
 
-Looping vector illustrations for protocol steps, shown by `StepAnimation` (`src/animation/`). The player ([player.md](player.md)) places them next to the step text.
+Looping vector illustrations for protocol steps, shown by `StepAnimation` (`src/animation/`). The player ([player.md](player.md)) places them in a compact region above the step text (left of it in landscape). The region is a size container that shrinks first and is hidden when it would be under 4.5rem tall, in portrait on short screens and at large font scales, and in landscape under 14.5rem of height ([layout.md](layout.md)). Scenes use `width: 100%; height: 100%`, so they scale to whatever room is left.
 
 ## Licence and provenance
 

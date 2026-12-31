@@ -10,7 +10,7 @@ Phase 1 (walking skeleton) is implemented: installable offline PWA, country and 
 
 Phase 2 (research and protocols) has written step by step choking and CPR protocols for the United States, the United Kingdom and Spain, each for three age bands (under 1 year, 1 to under 8 years, 8 years to 18 with adults). Every step cites its sources. Protocol mode shows the decision flow with large buttons.
 
-**Pending clinician review.** All protocol files carry `reviewStatus: pending-clinician-review`, and the app says so in Protocol mode. A clinician or certified first aid instructor should review them before public release. The medical questions, with the owner decisions and defaults applied, are listed in [docs/METHODOLOGY.md](docs/METHODOLOGY.md#medical-questions-for-the-owner-and-the-clinician).
+**Pending clinician review.** All protocol files carry `reviewStatus: pending-clinician-review`, and the app says so in Settings under About and disclaimer (the launch disclaimer is shown once per session; no disclaimer text appears on a protocol step). A clinician or certified first aid instructor should review them before public release. The medical questions, with the owner decisions and defaults applied, are listed in [docs/METHODOLOGY.md](docs/METHODOLOGY.md#medical-questions-for-the-owner-and-the-clinician).
 
 Phase 3 (protocol UX) adds a one step per screen player: large answer buttons, bundled voice guidance (US and UK English, Spanish, recorded as MP3 and played offline from the service worker cache, never device speech synthesis), original animations that respect reduced motion, a CPR rhythm aid, a dark theme, and accessibility and offline end to end checks. The UK voice needs the credit shown under Voice credits in Settings.
 
@@ -44,7 +44,7 @@ Clips live in `public/audio` and are committed. After editing a node's `spoken` 
 
 ### Size budget
 
-The service worker precaches the whole app, voice included (about 4.7 MiB, most of it voice clips that now read the full text and note). `npm run size` fails above 5800 KiB. CI runs it after the build.
+The service worker precaches the whole app, voice included (about 3.8 MiB, most of it voice clips). `npm run size` fails above 4700 KiB. CI runs it after the build.
 
 ## Deployment
 

@@ -7,38 +7,18 @@ import {
 
 /** Counter of a CPR aid for one `cpr` node. All numbers come from the node. */
 export interface CprCounter {
-  /** `compress` counts pushes, `breathe` waits for the helper to give breaths. */
-  phase: 'compress' | 'breathe';
-  /** Compressions done in the current cycle, 0 to `compressions`. */
+  /** Compressions counted, 0 to `compressions`. It stops at the top. */
   count: number;
-  /** Finished cycles (compressions plus breaths). */
-  cycles: number;
 }
 
-export const INITIAL_CPR: CprCounter = {
-  phase: 'compress',
-  count: 0,
-  cycles: 0,
-};
+export const INITIAL_CPR: CprCounter = { count: 0 };
 
-/** One compression beat. Ignored while waiting for breaths. */
+/** One compression beat. Ignored once the compressions are all counted. */
 export function cprBeat(
   c: CprCounter,
-  node: Pick<CprNode, 'compressions' | 'breaths'>,
+  node: Pick<CprNode, 'compressions'>,
 ): CprCounter {
-  if (c.phase !== 'compress') return c;
-  const count = c.count + 1;
-  if (count < node.compressions) return { ...c, count };
-  // Cycle of compressions complete.
-  if (node.breaths > 0) return { phase: 'breathe', count, cycles: c.cycles };
-  // Compression only: the next cycle starts at once.
-  return { phase: 'compress', count: 0, cycles: c.cycles + 1 };
-}
-
-/** The helper gave the breaths: next cycle. */
-export function cprBreathsDone(c: CprCounter): CprCounter {
-  if (c.phase !== 'breathe') return c;
-  return { phase: 'compress', count: 0, cycles: c.cycles + 1 };
+  return c.count >= node.compressions ? c : { count: c.count + 1 };
 }
 
 /**
@@ -54,7 +34,16 @@ export interface PlayerState {
   history: string[];
   /** Whole months of the active profile, or null for an anonymous age group. */
   ageMonths: number | null;
+  /** Whether the user can call the emergency number. Frozen for the run. */
+  canCall: boolean;
   cpr: CprCounter;
+}
+
+/** Options of one run, fixed when the run starts. */
+export interface RunOptions {
+  ageMonths: number | null;
+  /** Defaults to true. */
+  canCall?: boolean;
 }
 
 export type PlayerAction =
@@ -62,36 +51,52 @@ export type PlayerAction =
   | { type: 'next' }
   | { type: 'back' }
   | { type: 'restart' }
-  | { type: 'setAgeMonths'; ageMonths: number | null }
-  | { type: 'cprBeat' }
-  | { type: 'cprBreathsDone' };
+  | { type: 'cprBeat' };
 
 export interface Player {
   nodes: Map<string, ProtocolNode>;
-  initial(ageMonths: number | null): PlayerState;
+  initial(opts: RunOptions): PlayerState;
   reduce(state: PlayerState, action: PlayerAction): PlayerState;
+  /**
+   * Ids of the nodes the current step can lead to, resolved like a real move
+   * (skipped `when` steps and auto answered decisions are passed through).
+   */
+  upcoming(state: PlayerState): string[];
 }
+
+const whenFor = (canCall: boolean) => (canCall ? 'can-call' : 'cannot-call');
 
 /** Pure state machine over a protocol graph. */
 export function createPlayer(file: ProtocolFile): Player {
   const nodes = new Map(file.graph.nodes.map((n) => [n.id, n]));
   const entry = file.graph.entry;
 
-  // Skips decisions that the profile's age already answers.
-  const resolve = (id: string, ageMonths: number | null): string => {
+  // Skips decisions that the profile's age already answers and steps whose
+  // `when` does not match the run's phone answer.
+  const resolve = (
+    id: string,
+    ageMonths: number | null,
+    canCall: boolean,
+  ): string => {
     let current = id;
     for (let i = 0; i < nodes.size; i++) {
       const node = nodes.get(current);
-      const target = node ? autoAnswerTarget(node, ageMonths) : null;
+      if (!node) break;
+      if (node.kind === 'step' && node.when && node.when !== whenFor(canCall)) {
+        current = node.next;
+        continue;
+      }
+      const target = autoAnswerTarget(node, ageMonths);
       if (target === null) break;
       current = target;
     }
     return current;
   };
 
-  const initial = (ageMonths: number | null): PlayerState => ({
-    history: [resolve(entry, ageMonths)],
+  const initial = ({ ageMonths, canCall = true }: RunOptions): PlayerState => ({
+    history: [resolve(entry, ageMonths, canCall)],
     ageMonths,
+    canCall,
     cpr: INITIAL_CPR,
   });
 
@@ -99,7 +104,10 @@ export function createPlayer(file: ProtocolFile): Player {
     nodes.has(next)
       ? {
           ...state,
-          history: [...state.history, resolve(next, state.ageMonths)],
+          history: [
+            ...state.history,
+            resolve(next, state.ageMonths, state.canCall),
+          ],
           cpr: INITIAL_CPR,
         }
       : state;
@@ -121,23 +129,26 @@ export function createPlayer(file: ProtocolFile): Player {
           ? { ...state, history: state.history.slice(0, -1), cpr: INITIAL_CPR }
           : state;
       case 'restart':
-        return initial(state.ageMonths);
-      case 'setAgeMonths':
-        if (action.ageMonths === state.ageMonths) return state;
-        // At the first step nothing was answered yet, so re-resolve it.
-        return state.history.length === 1
-          ? initial(action.ageMonths)
-          : { ...state, ageMonths: action.ageMonths };
+        return initial({
+          ageMonths: state.ageMonths,
+          canCall: state.canCall,
+        });
       case 'cprBeat':
         return node.kind === 'cpr'
           ? { ...state, cpr: cprBeat(state.cpr, node) }
           : state;
-      case 'cprBreathsDone':
-        return node.kind === 'cpr'
-          ? { ...state, cpr: cprBreathsDone(state.cpr) }
-          : state;
     }
   };
 
-  return { nodes, initial, reduce };
+  const upcoming = (state: PlayerState): string[] => {
+    const node = nodes.get(state.history[state.history.length - 1]);
+    if (!node || node.kind === 'terminal') return [];
+    const targets =
+      node.kind === 'decision' ? node.options.map((o) => o.next) : [node.next];
+    return targets
+      .filter((id) => nodes.has(id))
+      .map((id) => resolve(id, state.ageMonths, state.canCall));
+  };
+
+  return { nodes, initial, reduce, upcoming };
 }

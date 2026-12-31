@@ -1,0 +1,44 @@
+# Protocol layout: no scrolling, any font size
+
+> **Content pending clinician review.** Nothing here is verified medical guidance.
+
+Code: `src/styles/theme.css` (section "Protocol: one viewport"), checked by `e2e/layout.spec.ts`.
+
+## Rule
+
+A protocol screen is one screen. The document never scrolls on a step or on the start screen, no inner region scrolls, and every button and the call link is fully inside the viewport and not covered. The instruction text stays large, answer and Next buttons stay at least 72 px tall, and the emergency bar (56 px) is always visible.
+
+The route is a column `100dvh` tall. Spacing and type use `rem`, so the OS or browser font scale applies. Buttons keep a `px` minimum so a small scale cannot shrink the tap target.
+
+## Font scale matrix
+
+The root font size is the lever. Screens are measured in `rem` by a CSS container query on `.protocol` (`container: proto / size`). A 640 px tall phone is 40rem at 100%, 30.8rem at 130% and 25rem at 160%, so one query reacts to the screen size and the font scale together. (Media queries in `rem` would not follow `html { font-size }`, container queries do.)
+
+| Tier     | Viewports                                            | Scales                                    | Guarantee                                                                                                            |
+| -------- | ---------------------------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Strict   | 360x640, 390x844, 412x915, 640x360, 844x390, 915x412 | 100% and 130% (the "large OS font" scale) | no document or inner scroll, all controls fully visible and uncovered, nothing clipped                               |
+| Strict   | the three portrait viewports                         | 160%                                      | same                                                                                                                 |
+| Degraded | the three landscape viewports                        | 160%                                      | animation hidden, the player may scroll inside itself, emergency bar and primary buttons visible, text never clipped |
+| Degraded | all six                                              | 200%                                      | same, every control reachable by scrolling                                                                           |
+
+## Levers, in the order they apply
+
+1. The animation region shrinks first (`flex: 0 1 30dvh`, `min-height: 0`). It is hidden when it would be under 4.5rem tall, in portrait under 30rem of screen height, and in landscape under 14.5rem.
+2. Compact tier (portrait, under 36rem tall): tighter padding, smaller instruction clamp, smaller secondary row (44 px), smaller CPR aid.
+3. Smallest tier (portrait, under 28rem): start screen type and gaps shrink further, the "Who needs help?" heading becomes screen reader only.
+4. Narrow in rem (under 21rem wide): the emergency bar drops its label and keeps only the call button.
+5. Landscape phones (`orientation: landscape` and `max-height: 520px`): two columns. Left: animation, text and note, then Back and Start over. Right: the rhythm aid and the answer buttons. The start screen puts the phone question left and the start buttons in a 2 by 2 grid right. Under 22rem wide it stacks and scrolls inside itself (degraded tier).
+
+The instruction text uses `clamp()` and never goes below 1.125rem. The layout test fails if it drops under 1.1 times the root size.
+
+## Animation region budget
+
+Portrait: at most 30dvh and the first thing to give up space. Landscape: at most 35dvh of the left column. It is decoration, never the only carrier of information, so it is the first thing to go.
+
+## The test
+
+`e2e/layout.spec.ts` loads each of the nine protocol files, picks the age group on the start screen (phone Yes and then No), and visits every node with a depth first walk using the real answer buttons and Back. On every node it asserts the rules above in one `page.evaluate`: scroll sizes, scroll containers, text that does not fit its own box, controls inside the viewport and topmost at their centre (`elementFromPoint`), button heights, emergency bar and tel link, and the instruction size. It also checks the start screen with a profile and the three groups, in English and Spanish. At the degraded tier it checks reachability by scrolling and that the animation is hidden at 200%.
+
+## Not covered
+
+Only Chromium runs here. Real device font scaling (Android "font size", iOS Dynamic Type in Safari) sets the root size differently from the test's `html { font-size }` override, and `100dvh` with a collapsing browser toolbar behaves differently in iOS Safari. Check those on a device.

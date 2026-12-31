@@ -9,11 +9,22 @@
  * send Range requests, and iOS Safari rejects a non 206 answer to a range
  * request served from cache, so playback would fail offline. Never use
  * speechSynthesis: the voice is always a bundled recording.
+ *
+ * Autoplay policy: iOS Safari and Android Chrome only let an element play
+ * sound after a user gesture touched it. The Start tap on the protocol start
+ * screen calls `unlock()` synchronously, which plays a silent clip on the
+ * shared element. Every later clip is set on that same element, so steps
+ * autoplay without any further tap. Playback failures are silent: the written
+ * step is always the primary channel. Clips of the current and likely next
+ * steps are preloaded into a small blob cache so the first clip starts
+ * without waiting for the network or the service worker.
  */
 
 /** 100 ms of silence, played in a gesture to unlock the element. */
 const SILENT_WAV =
   'data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+
+const CACHE_LIMIT = 12;
 
 export type VoiceStatus = 'idle' | 'playing' | 'unavailable';
 
@@ -40,6 +51,9 @@ export class VoicePlayer {
   private status: VoiceStatus = 'idle';
   private listeners = new Set<() => void>();
   private deps: VoiceDeps;
+  /** Preloaded clips by url, oldest first. */
+  private cache = new Map<string, Blob>();
+  private loading = new Map<string, Promise<Blob | null>>();
 
   constructor(deps: Partial<VoiceDeps> = {}) {
     this.deps = { ...defaultDeps(), ...deps };
@@ -99,11 +113,46 @@ export class VoicePlayer {
     }
   }
 
+  private load(url: string): Promise<Blob | null> {
+    const hit = this.cache.get(url);
+    if (hit) return Promise.resolve(hit);
+    let pending = this.loading.get(url);
+    if (!pending) {
+      pending = (async () => {
+        try {
+          const res = await this.deps.fetchClip(url);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const blob = await res.blob();
+          this.cache.set(url, blob);
+          while (this.cache.size > CACHE_LIMIT) {
+            const oldest = this.cache.keys().next().value;
+            if (oldest === undefined) break;
+            this.cache.delete(oldest);
+          }
+          return blob;
+        } catch {
+          return null;
+        } finally {
+          this.loading.delete(url);
+        }
+      })();
+      this.loading.set(url, pending);
+    }
+    return pending;
+  }
+
+  /** Fetches clips into the in-memory cache. Failures are ignored. */
+  preload(urls: Array<string | null>): void {
+    for (const url of urls) if (url) void this.load(url);
+  }
+
   /** Stops the current clip, if any. */
   stop(): void {
     this.token++;
     const audio = this.audio;
-    if (audio) {
+    // Only pause a real clip. Pausing the silent unlock clip before it
+    // settles could leave the element locked on iOS Safari.
+    if (audio && this.status === 'playing') {
       try {
         audio.pause();
       } catch {
@@ -125,9 +174,8 @@ export class VoicePlayer {
     }
     const token = this.token;
     try {
-      const res = await this.deps.fetchClip(url);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const blob = await res.blob();
+      const blob = this.cache.get(url) ?? (await this.load(url));
+      if (!blob) throw new Error('clip unavailable');
       if (token !== this.token) return;
       this.objectUrl = this.deps.createObjectURL(blob);
       audio.src = this.objectUrl;

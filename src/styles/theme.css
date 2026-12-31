@@ -84,6 +84,14 @@ input,
   cursor: pointer;
 }
 
+.big-button[aria-pressed],
+.big-button-primary,
+.big-button-start,
+.big-button-secondary {
+  flex-direction: row;
+  gap: 0.4rem;
+}
+
 .big-button[aria-pressed='true'] {
   background: var(--protocol-fg);
   color: var(--protocol-bg);
@@ -131,38 +139,33 @@ html {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.5rem 1rem;
+  gap: 0.75rem;
+  min-height: 56px;
+  padding: 0.25rem 0.75rem;
+  box-sizing: border-box;
   background: var(--protocol-emergency);
   color: var(--protocol-on-emergency);
+  font-size: 1rem;
   font-weight: 700;
 }
 
 .emergency-call {
   display: inline-flex;
+  /* May shrink and wrap: a wider fallback font or a longer translation must
+     never push the call button past the right edge of the screen. */
+  flex: 0 1 auto;
+  min-width: 0;
   align-items: center;
   justify-content: center;
-  min-height: var(--touch-min);
+  min-height: 48px;
   padding: 0 1.25rem;
+  text-align: center;
   border-radius: 0.5rem;
   background: var(--protocol-on-emergency);
   color: var(--protocol-emergency);
-  font-size: 1.5rem;
+  font-size: 1.125rem;
   font-weight: 800;
   text-decoration: none;
-}
-
-.placeholder-banner {
-  margin: 0.75rem 0;
-  padding: 0.75rem;
-  border: 3px solid var(--protocol-accent);
-  border-radius: 0.5rem;
-  font-weight: 800;
-  text-align: center;
-}
-
-.showing {
-  font-weight: 700;
 }
 
 .step-text {
@@ -197,87 +200,138 @@ html {
   color: #000000;
 }
 
-/* Protocol player ---------------------------------------------------- */
+/* Protocol: one viewport, no document scroll ------------------------- */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
 
 body.mode-protocol .app {
   max-width: 64rem;
 }
 
-.protocol-select {
-  display: grid;
-  gap: 0.5rem;
-  margin: 0.5rem 0;
-}
-
-.segmented {
+/* The protocol route is a fixed column as tall as the screen. Only the
+   animation shrinks first. If text and buttons still do not fit (huge OS font
+   scale) the player region scrolls inside itself, the document never does. */
+body.mode-protocol .app-protocol {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  padding: 0;
+  overflow: hidden;
+}
+
+.protocol {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  /* Container queries measure the screen in rem, so they react to the OS
+     font scale as well as to the screen size: 640px tall is 40rem at 100% and
+     25rem at 160%. */
+  container: proto / size;
+}
+
+.protocol .emergency-bar {
+  flex: none;
+}
+
+.player,
+.start-screen,
+.protocol .fallback {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0.5rem 0.75rem;
+  overflow-y: auto;
+}
+
+.player {
+  display: flex;
+  flex-direction: column;
   gap: 0.5rem;
 }
 
-.app .segmented .big-button {
-  flex: 1 1 8rem;
-  flex-direction: row;
-  min-height: 3rem;
-  padding: 0.25rem 0.5rem;
-  border-width: 2px;
-  font-size: 1rem;
+/* Portrait: a plain part of the column, so only the media shrinks. */
+.player-info {
+  display: contents;
 }
 
-.age-changed {
-  width: 100%;
-  border-color: var(--protocol-accent);
-}
-
-.player-body {
-  display: grid;
-  gap: 1rem;
-  align-items: start;
+/* Basis 30dvh, shrinks to nothing before anything else gives way. */
+.player-media {
+  flex: 0 1 30dvh;
+  min-height: 0;
+  overflow: hidden;
+  container-type: size;
 }
 
 .player-media .step-animation {
-  display: block;
   width: 100%;
-  max-height: 30vh;
+  height: 100%;
+  max-width: none;
+}
+
+@container (max-height: 4.5rem) {
+  .player-media .step-animation {
+    display: none;
+  }
+}
+
+.player-text {
+  flex: none;
 }
 
 .player .step-text {
-  margin: 0.5rem 0;
-  font-size: clamp(1.5rem, 1.1rem + 2vw, 2.25rem);
-  line-height: 1.25;
+  margin: 0.25rem 0;
+  font-size: clamp(1.375rem, 0.9rem + 3vw, 2.25rem);
+  line-height: 1.2;
 }
 
-.player .step-note {
+.player .step-note,
+.step-note {
+  margin: 0.25rem 0;
   font-size: 1.125rem;
+  line-height: 1.3;
+}
+
+.player-controls {
+  display: grid;
+  flex: none;
+  gap: 0.5rem;
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 .player-actions {
   display: grid;
-  gap: 0.75rem;
-  margin: 1rem 0;
+  gap: 0.5rem;
+  grid-auto-rows: min-content;
 }
 
 .app .big-button-primary,
-.app .voice-controls .big-button,
-.app .cpr-aid .big-button,
-.app .age-changed {
-  min-height: max(72px, 4.5rem);
+.app .big-button-start {
+  min-height: 72px;
 }
 
 .big-button-primary {
   background: var(--protocol-fg);
   border-color: var(--protocol-fg);
   color: var(--protocol-bg);
-  font-size: 1.375rem;
+  font-size: 1.25rem;
+  line-height: 1.2;
 }
 
-.voice-controls {
-  grid-template-columns: 1fr 1fr;
-  margin: 0.5rem 0;
-}
-
-.voice-note {
-  font-size: 1rem;
+.player-actions .big-button,
+.start-screen .big-button {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
 }
 
 .player-secondary {
@@ -285,13 +339,14 @@ body.mode-protocol .app {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.5rem;
 }
 
 .app .player-secondary .big-button-secondary {
-  min-height: 56px;
-  flex: 1 1 8rem;
-  flex-direction: row;
+  min-height: 48px;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+  font-size: 1rem;
 }
 
 .app .restart-button {
@@ -313,25 +368,74 @@ body.mode-protocol .app {
   font-weight: 700;
 }
 
-.cpr-aid {
-  display: grid;
-  gap: 0.75rem;
-  margin: 0.75rem 0;
+/* Start screen ------------------------------------------------------- */
+
+.start-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
-.cpr-display {
-  position: relative;
+.start-question {
+  margin: 0 0 0.25rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.start-yesno {
   display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.app .start-yesno .big-button {
+  min-height: 72px;
+}
+
+.start-heading {
+  margin: 0.25rem 0 0;
+  font-size: 1.25rem;
+}
+
+/* Only this list scrolls when there are many profiles. */
+.start-who {
+  display: grid;
+  flex: 1 1 auto;
+  align-content: start;
+  grid-auto-rows: min-content;
+  gap: 0.5rem;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.start-home {
+  flex: none;
+  margin: 0;
+}
+
+.start-home a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+}
+
+/* CPR aid: one counter in one pulse ---------------------------------- */
+
+.cpr-aid {
+  display: grid;
+  flex: none;
   place-items: center;
-  min-height: 8rem;
+  min-height: 3.75rem;
 }
 
 .cpr-pulse {
   grid-area: 1 / 1;
-  width: 7.5rem;
-  height: 7.5rem;
-  border: 6px solid var(--protocol-accent);
-  border-radius: 50%;
+  box-sizing: border-box;
+  width: 7rem;
+  height: 3rem;
+  border: 5px solid var(--protocol-accent);
+  border-radius: 999px;
 }
 
 .cpr-pulse-on {
@@ -340,15 +444,9 @@ body.mode-protocol .app {
 
 .cpr-count {
   grid-area: 1 / 1;
-  max-width: 7rem;
-  font-size: 1.75rem;
+  font-size: 1.25rem;
   font-weight: 800;
-  line-height: 1.1;
-  text-align: center;
-}
-
-.cpr-meta {
-  margin: 0;
+  line-height: 1.25;
   text-align: center;
 }
 
@@ -363,26 +461,240 @@ body.mode-protocol .app {
   }
 }
 
-/* Portrait: one column, actions pinned within thumb reach. */
-@media (orientation: portrait) {
-  .player-actions {
-    position: sticky;
-    bottom: 0;
-    z-index: 5;
-    margin: 0;
-    padding: 0.5rem 0 calc(0.5rem + env(safe-area-inset-bottom));
-    background: var(--protocol-bg);
-    border-top: 2px solid var(--protocol-fg);
+/* Narrow in rem means large text: the bar keeps only the call button. */
+@container proto (max-width: 21rem) {
+  .emergency-bar-label {
+    display: none;
+  }
+  .emergency-call {
+    flex: 1;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
   }
 }
 
-/* Landscape: animation beside the text. */
-@media (orientation: landscape) {
-  .player-body {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+/* Portrait: little height left, so the animation goes. */
+@container proto (max-height: 30rem) and (orientation: portrait) {
+  .player-media {
+    display: none;
   }
-  .player-media .step-animation {
-    max-height: 45vh;
+}
+
+/* Compact tier: tighter spacing, smaller secondary row and type. A 640px
+   tall phone at 130% (30.8rem) lands here, and so does 390x844 at 160%. */
+@container proto (max-height: 36rem) and (orientation: portrait) {
+  .player,
+  .start-screen {
+    gap: 0.25rem;
+    padding: 0.25rem 0.5rem;
+  }
+  .player-controls,
+  .player-actions {
+    gap: 0.25rem;
+  }
+  .player .step-text {
+    margin: 0.125rem 0;
+    font-size: clamp(1.125rem, 0.6rem + 3vw, 1.875rem);
+    line-height: 1.15;
+  }
+  .player .step-note,
+  .step-note {
+    margin: 0.125rem 0;
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+  .big-button-primary {
+    font-size: 1.0625rem;
+    line-height: 1.15;
+  }
+  .player-actions .big-button,
+  .start-screen .big-button {
+    padding: 0.125rem 0.75rem;
+  }
+  .app .player-secondary .big-button-secondary,
+  .app .restart-button {
+    min-height: 44px;
+    font-size: 0.9375rem;
+  }
+  .cpr-aid {
+    min-height: 2.5rem;
+  }
+  .cpr-pulse {
+    width: 5.5rem;
+    height: 2.25rem;
+    border-width: 4px;
+  }
+  .start-heading {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .start-question {
+    font-size: 1rem;
+  }
+  .start-screen .big-button {
+    font-size: 1rem;
+  }
+  .start-home a {
+    min-height: 44px;
+  }
+}
+
+/* Landscape phones: animation and text on the left, the answers in their own
+   column on the right. Back and Start over sit under the text, so the right
+   column only ever holds the rhythm aid and the big buttons. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .player {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    column-gap: 0.75rem;
+    row-gap: 0;
+    align-content: stretch;
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+  }
+  .player-info {
+    display: flex;
+    grid-column: 1;
+    grid-row: 1 / 3;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-height: 0;
+  }
+  .player-info .player-text {
+    flex: none;
+  }
+  .player-media {
+    flex: 0 1 35dvh;
+  }
+  .player-controls {
+    display: contents;
+  }
+  .cpr-aid {
+    grid-column: 2;
+    grid-row: 1;
+    min-height: 2.75rem;
+  }
+  .player-actions {
+    grid-column: 2;
+    grid-row: 2 / 4;
+    align-content: start;
+  }
+  .player-secondary {
+    grid-column: 1;
+    grid-row: 3;
+    padding-top: 0.25rem;
+  }
+  .player .step-text {
+    font-size: clamp(1.125rem, 0.5rem + 2.2vw, 1.75rem);
+  }
+  .player .step-note,
+  .step-note {
+    font-size: 1rem;
+  }
+  .app .player-secondary .big-button-secondary,
+  .app .restart-button {
+    min-height: 44px;
+  }
+
+  .start-screen {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: auto auto 1fr;
+    align-content: start;
+    column-gap: 0.75rem;
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+  }
+  .start-phone {
+    grid-column: 1;
+    grid-row: 1 / 3;
+  }
+  .start-heading {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .start-who {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: min-content;
+    align-content: start;
+    align-items: start;
+  }
+  .start-home {
+    grid-column: 1;
+    grid-row: 3;
+    align-self: end;
+  }
+  .start-question {
+    font-size: 1rem;
+  }
+  .start-screen .big-button {
+    font-size: 1rem;
+  }
+}
+
+/* Very narrow in rem (text at 200% or more): the start screen stacks again and
+   the screen scrolls inside itself. */
+@container proto (max-width: 22rem) and (orientation: landscape) {
+  .start-screen {
+    display: flex;
+  }
+  .start-who {
+    flex: none;
+    grid-template-columns: 1fr;
+    overflow: visible;
+  }
+  .start-home {
+    align-self: auto;
+  }
+}
+
+/* Tallest text scales on a phone: smallest start screen type. */
+@container proto (max-height: 28rem) and (orientation: portrait) {
+  .start-question,
+  .start-screen .big-button {
+    font-size: 0.9375rem;
+    line-height: 1.2;
+  }
+  .start-screen {
+    gap: 0.125rem;
+  }
+  .start-who {
+    gap: 0.25rem;
+  }
+}
+
+/* Landscape phone with larger text: the two-column start list gets the
+   smallest start screen type too, so longer translations and wider fallback
+   fonts still fit without scrolling. */
+@container proto (max-height: 20rem) and (orientation: landscape) {
+  .start-question,
+  .start-screen .big-button {
+    font-size: 0.9375rem;
+    line-height: 1.2;
+  }
+  .start-screen .big-button {
+    padding: 0.25rem 0.5rem;
+  }
+}
+
+/* Landscape at large text: the animation gives way to the text. */
+@container proto (max-height: 14.5rem) and (orientation: landscape) {
+  .player-media {
+    display: none;
   }
 }
 

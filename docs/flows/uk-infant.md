@@ -4,78 +4,93 @@
 
 - Country: UK (en)
 - Age band: infant (0 to under 12 months)
-- Content version: 0.1.2 (2026-12-31)
+- Content version: 0.2.1 (2026-12-31)
 - Review status: pending-clinician-review
 
 ```mermaid
 flowchart TD
   start((Start)) --> n_assess
   n_assess{"Is the baby coughing hard or crying strongly?"}
-  n_cough_watch["Let the baby cough. Do not give back blows or put fingers in the mouth. Stay close and watch."]
+  n_cough_watch["Let the baby cough and stay close."]
   n_cough_check{"Is the cough weak or silent, or is it hard to breathe?"}
-  n_call_help["Shout for help. Have someone call 999. If you are alone, take the baby with you and call 999 on speaker. Do not delay first aid."]
-  n_back_blows["Lay the baby face down along your forearm, resting on your thigh. Keep the head lower than the body and support the head. Give up to 5 firm blows between the shoulder blades with the heel of your hand."]
-  n_back_check{"Is the object out, or is the baby crying, coughing or breathing?"}
-  n_chest_thrusts["Turn the baby face up along your thigh, head supported and lower than the body. Put two thumbs side by side on the breastbone, one finger's width below the nipple line. Wrap your fingers around the chest. Give up to 5 sharp thrusts downward."]
-  n_look_mouth["Look in the mouth. If you can see the object, take it out. Never sweep blindly with a finger."]
-  n_chest_check{"Is the object out, or is the baby crying, coughing or breathing?"}
+  n_call_help["Call 999, put it on speaker and keep the baby with you. (phone)"]
+  n_call_shout["Shout for help and send someone to call 999. (no phone)"]
+  n_bb_position["Lay the baby face down along your forearm, head lower than the body."]
+  n_back_blows["Give up to 5 firm blows between the shoulder blades with your palm heel."]
+  n_back_check{"Is the object out, or is the baby breathing or crying?"}
+  n_ct_turn["Turn the baby face up on your thigh, head supported and lower."]
+  n_ct_hands["Put two thumbs a finger's width below the nipple line, fingers round the chest."]
+  n_chest_thrusts["Give up to 5 sharp thrusts downward."]
+  n_chest_check{"Is the object out, or is the baby breathing or crying?"}
   n_u_lay["Lay the baby on the back on a firm, flat surface."]
-  n_u_call["Shout for help. If no one has called yet, call 999 now on speaker. Send someone to get an AED. If you are alone with no phone, do CPR for 1 minute, then take the baby with you to get help."]
-  n_u_look["Look in the mouth. If you can see the object, take it out. Never sweep blindly with a finger."]
-  n_u_breaths["Keep the head in a neutral position and lift the chin. Cover the baby's mouth and nose with your mouth. Give 5 breaths, about 1 second each. Each breath should make the chest rise. If it does not, check the mouth, reposition the head and try again."]
-  n_u_cpr[["Push 30 times. Put two thumbs side by side on the lower half of the breastbone, with your fingers around the chest. Push down about 4 cm, a third of the chest, 100 to 120 times a minute. Let the chest come back up each time."]]
-  n_u_breaths2["Look in the mouth. Take out an object only if you can see it. Cover the baby's mouth and nose with your mouth and give 2 breaths, about 1 second each."]
+  n_u_aed["If someone else is there, send them for an AED."]
+  n_u_alone["If alone, do CPR for 1 minute, then take the baby to get help. (no phone)"]
+  n_u_look["Look in the mouth and remove an object only if you see it."]
+  n_u_airway["Keep the baby's head neutral and lift the chin."]
+  n_u_breaths["Cover the baby's mouth and nose and give 5 one-second breaths."]
+  n_u_cpr[["Push 30 times with two thumbs on the lower breastbone, fingers around the chest."]]
+  n_u_breaths2["Cover the baby's mouth and nose and give 2 one-second breaths."]
   n_u_check{"Is the baby breathing, moving or crying?"}
   n_recovered(["Get medical help for the baby, even if they seem fine."])
-  n_emergency_services(["Emergency help takes over. Follow their instructions."])
+  n_emergency_services(["Let the emergency team take over and follow their instructions."])
   n_assess -->|"Yes, strong cough or cry"| n_cough_watch
-  n_assess -->|"No, cannot cry, cough or breathe, or turning blue"| n_call_help
+  n_assess -->|"No, silent or turning blue"| n_call_help
   n_cough_watch --> n_cough_check
   n_cough_check -->|"Yes, getting worse"| n_call_help
   n_cough_check -->|"Still coughing hard"| n_cough_watch
-  n_cough_check -->|"No, breathing normally again"| n_recovered
-  n_call_help --> n_back_blows
+  n_cough_check -->|"No, breathing normally"| n_recovered
+  n_call_help --> n_call_shout
+  n_call_shout --> n_bb_position
+  n_bb_position --> n_back_blows
   n_back_blows --> n_back_check
   n_back_check -->|"Yes, breathing or crying"| n_recovered
-  n_back_check -->|"No, still choking"| n_chest_thrusts
-  n_back_check -->|"Baby is limp or not responding"| n_u_lay
-  n_chest_thrusts --> n_look_mouth
-  n_look_mouth --> n_chest_check
+  n_back_check -->|"No, still choking"| n_ct_turn
+  n_back_check -->|"Limp, not responding"| n_u_lay
+  n_ct_turn --> n_ct_hands
+  n_ct_hands --> n_chest_thrusts
+  n_chest_thrusts --> n_chest_check
   n_chest_check -->|"Yes, breathing or crying"| n_recovered
-  n_chest_check -->|"No, still choking"| n_back_blows
-  n_chest_check -->|"Baby is limp or not responding"| n_u_lay
-  n_u_lay --> n_u_call
-  n_u_call --> n_u_look
-  n_u_look --> n_u_breaths
+  n_chest_check -->|"No, still choking"| n_bb_position
+  n_chest_check -->|"Limp, not responding"| n_u_lay
+  n_u_lay --> n_u_aed
+  n_u_aed --> n_u_alone
+  n_u_alone --> n_u_look
+  n_u_look --> n_u_airway
+  n_u_airway --> n_u_breaths
   n_u_breaths --> n_u_cpr
   n_u_cpr --> n_u_breaths2
   n_u_breaths2 --> n_u_check
   n_u_check -->|"No, keep going"| n_u_cpr
-  n_u_check -->|"Yes"| n_recovered
-  n_u_check -->|"Help has arrived"| n_emergency_services
+  n_u_check -->|"Yes, breathing"| n_recovered
+  n_u_check -->|"Help is here"| n_emergency_services
 ```
 
-Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = end.
+Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = end. "(phone)" and "(no phone)" steps are shown only when the user can or cannot call; the other kind is skipped.
 
 ## Node sources
 
 - `assess`: [1] [2] [3] [4]
 - `cough-watch`: [2] [4] [11]
-- `cough-check`: [2] [4] [3]
-- `call-help`: [4] [5] [2] [3] [1]
+- `cough-check`: [2] [3] [4]
+- `call-help`: [1] [2] [3] [4] [5]
+- `call-shout`: [1] [2] [3] [4] [5]
+- `bb-position`: [1] [2] [3] [4]
 - `back-blows`: [1] [2] [3] [4]
-- `back-check`: [4] [2]
-- `chest-thrusts`: [3] [4] [5] [1] [2]
-- `look-mouth`: [2] [3] [4] [11]
-- `chest-check`: [4] [2]
-- `u-lay`: [2] [8]
-- `u-call`: [4] [9] [8] [6] [7]
-- `u-look`: [2] [4] [11] [8]
-- `u-breaths`: [4] [7] [8] [9] [6]
-- `u-cpr`: [4] [8] [9] [7] [10]
-- `u-breaths2`: [2] [7] [8] [4]
-- `u-check`: [7] [8] [4]
-- `recovered`: [2] [3] [1]
+- `back-check`: [2] [4]
+- `ct-turn`: [1] [2] [3] [4] [5]
+- `ct-hands`: [1] [2] [3] [4] [5]
+- `chest-thrusts`: [1] [2] [3] [4] [5]
+- `chest-check`: [2] [3] [4] [11]
+- `u-lay`: [2] [4] [6] [7] [8] [9]
+- `u-aed`: [2] [4] [6] [7] [8] [9]
+- `u-alone`: [4] [6] [7] [8] [9]
+- `u-look`: [2] [4] [8] [11]
+- `u-airway`: [4] [6] [7] [8] [9]
+- `u-breaths`: [4] [6] [7] [8] [9]
+- `u-cpr`: [4] [7] [8] [9] [10]
+- `u-breaths2`: [2] [4] [7] [8]
+- `u-check`: [4] [7] [8]
+- `recovered`: [1] [2] [3]
 - `emergency-services`: [5]
 
 ## Sources

@@ -51,10 +51,21 @@ const nodeBase = {
   note: z.string().min(1).optional(),
 };
 
+/**
+ * Run precondition for a step: `can-call` steps are shown only when the user
+ * said they can call the emergency number, `cannot-call` steps only when they
+ * said they cannot. A step without `when` is always shown. The player skips a
+ * step whose `when` does not match and goes to its `next`, so graph edges are
+ * the same for both answers.
+ */
+export const STEP_WHEN = ['can-call', 'cannot-call'] as const;
+export type StepWhen = (typeof STEP_WHEN)[number];
+
 export const StepNodeSchema = z.object({
   ...nodeBase,
   kind: z.literal('step'),
   next: z.string().min(1),
+  when: z.enum(STEP_WHEN).optional(),
 });
 
 /**

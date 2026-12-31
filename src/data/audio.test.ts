@@ -111,8 +111,11 @@ describe('spoken covers text and note', () => {
         count(shown, re),
       );
       if (n.note) {
+        // Same speech form as the voice (for example "cm" spelled out).
         expect(heard, `${where} note`).toContain(
-          n.note.trim().replace(/[.!?]$/, ''),
+          deriveSpoken(n.note, undefined, f.country)
+            .replace(/\b(\d) (\d) (\d)\b/g, '$1$2$3')
+            .replace(/[.!?]$/, ''),
         );
       }
     }

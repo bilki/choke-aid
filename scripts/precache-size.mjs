@@ -3,8 +3,8 @@
 import { readFileSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
 
-/** Precache budget in KiB: measured 3007.7 KiB plus about 20% headroom (see docs/design/voice-audio.md). */
-const BUDGET_KIB = 5800;
+/** Precache budget in KiB: measured 3916.5 KiB after the protocol UX rework plus about 20% headroom (it was 4820.7 KiB before the shorter clips; see docs/design/voice-audio.md). */
+const BUDGET_KIB = 4700;
 
 const dist = 'dist';
 let sw;

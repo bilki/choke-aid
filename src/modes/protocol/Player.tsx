@@ -2,77 +2,78 @@ import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { StepAnimation } from '../../animation/StepAnimation';
 import { clipUrl } from '../../audio/manifest';
 import { useVoice } from '../../audio/useVoice';
+import { getVoicePlayer } from '../../audio/voice';
 import type { ProtocolAgeGroup, ProtocolFile } from '../../data/schema';
 import type { Country } from '../../domain/countries';
 import { useT } from '../../i18n/useT';
 import CprAid from './CprAid';
 import { createPlayer } from './player';
 
-/** One protocol step per screen: animation, text, voice, rhythm aid, actions. */
+/** One protocol step per screen: animation, text, rhythm aid, actions. */
 export default function Player({
   file,
   country,
   group,
   ageMonths,
-  onMidFlow,
+  canCall,
+  onLeave,
 }: {
   file: ProtocolFile;
   country: Country;
   group: ProtocolAgeGroup;
-  /** Age of the active profile, or null when none (anonymous age group). */
+  /** Age of the picked profile, or null when none (anonymous age group). */
   ageMonths: number | null;
-  /** Reports whether the user has moved past the first step. */
-  onMidFlow: (midFlow: boolean) => void;
+  /** The run's phone answer. Fixed for the run. */
+  canCall: boolean;
+  /** Back to the start screen (Start over). */
+  onLeave: () => void;
 }) {
   const t = useT();
   const player = useMemo(() => createPlayer(file), [file]);
   const [state, dispatch] = useReducer(
     player.reduce,
-    ageMonths,
+    { ageMonths, canCall },
     player.initial,
   );
-  const [confirmingRestart, setConfirmingRestart] = useState(false);
-
-  // A profile that gets older may answer an age question: tell the reducer.
-  useEffect(() => {
-    dispatch({ type: 'setAgeMonths', ageMonths });
-  }, [ageMonths]);
+  // The history the restart confirmation was opened on. Every move builds a
+  // new history, so the confirmation closes on any move, even back onto a
+  // step that was shown before.
+  const [confirmingAt, setConfirmingAt] = useState<string[] | null>(null);
 
   const nodeId = state.history[state.history.length - 1];
   const node = player.nodes.get(nodeId);
-  const midFlow = state.history.length > 1;
-  useEffect(() => onMidFlow(midFlow), [midFlow, onMidFlow]);
-  useEffect(() => () => onMidFlow(false), [onMidFlow]);
+  const first = state.history.length === 1;
+  const confirmingRestart = confirmingAt === state.history;
 
-  const voice = useVoice(nodeId, clipUrl(country, group, nodeId));
+  useVoice(nodeId, clipUrl(country, group, nodeId));
 
-  // Move focus to the step text on a step change (not on first render).
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  const lastNode = useRef(nodeId);
+  // Warm the clips this step can lead to, so the next step starts at once.
+  // Targets are resolved like a real move, so a skipped step is not warmed.
+  const upcoming = player.upcoming(state).join('|');
   useEffect(() => {
-    if (lastNode.current === nodeId) return;
-    lastNode.current = nodeId;
-    setConfirmingRestart(false);
+    getVoicePlayer().preload(
+      [nodeId, ...(upcoming ? upcoming.split('|') : [])].map((id) =>
+        clipUrl(country, group, id),
+      ),
+    );
+  }, [country, group, nodeId, upcoming]);
+
+  // Move focus to the step text on mount (after Start) and on every step
+  // change, so a screen reader announces the new step.
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
     headingRef.current?.focus({ preventScroll: true });
   }, [nodeId]);
 
   if (!node) return null;
 
-  const restart = () => {
-    setConfirmingRestart(false);
-    dispatch({ type: 'restart' });
-  };
-
   return (
-    <section aria-labelledby="protocol-title" className="player">
-      <h2 id="protocol-title" className="protocol-title">
-        {file.title}
-      </h2>
-      <div className="player-body">
+    <div className="player">
+      <div className="player-info">
         <div className="player-media">
           <StepAnimation id={node.animation} />
         </div>
-        <div className="player-main">
+        <div className="player-text">
           <div aria-live="polite" aria-atomic="true">
             <h3
               ref={headingRef}
@@ -83,77 +84,50 @@ export default function Player({
             </h3>
             {node.note && <p className="step-note">{node.note}</p>}
           </div>
-          {node.kind === 'cpr' && (
-            <CprAid
-              key={node.id}
-              node={node}
-              counter={state.cpr}
-              onBeat={() => dispatch({ type: 'cprBeat' })}
-              onBreathsDone={() => dispatch({ type: 'cprBreathsDone' })}
-            />
-          )}
-          <div
-            className="voice-controls big-buttons row"
-            role="group"
-            aria-label={t('voiceControls')}
-          >
-            <button
-              type="button"
-              className="big-button big-button-secondary"
-              onClick={voice.play}
-            >
-              {voice.unlocked ? t('voiceRepeat') : t('voicePlay')}
-            </button>
-            <button
-              type="button"
-              className="big-button big-button-secondary"
-              aria-pressed={voice.muted}
-              onClick={voice.toggleMute}
-            >
-              {t('voiceMute')}
-            </button>
-          </div>
-          {voice.status === 'unavailable' && (
-            <p className="voice-note">{t('voiceUnavailable')}</p>
-          )}
         </div>
       </div>
-      <div
-        className="player-actions"
-        role="group"
-        aria-label={t('playerControls')}
-      >
-        {node.kind === 'decision' &&
-          node.options.map((o, i) => (
+      <div className="player-controls">
+        {node.kind === 'cpr' && (
+          <CprAid
+            key={node.id}
+            node={node}
+            counter={state.cpr}
+            onBeat={() => dispatch({ type: 'cprBeat' })}
+          />
+        )}
+        <div className="player-actions">
+          {node.kind === 'decision' &&
+            node.options.map((o, i) => (
+              <button
+                key={o.label}
+                type="button"
+                className="big-button big-button-primary"
+                onClick={() => dispatch({ type: 'answer', option: i })}
+              >
+                {o.label}
+              </button>
+            ))}
+          {(node.kind === 'step' || node.kind === 'cpr') && (
             <button
-              key={o.label}
               type="button"
               className="big-button big-button-primary"
-              onClick={() => dispatch({ type: 'answer', option: i })}
+              onClick={() => dispatch({ type: 'next' })}
             >
-              {o.label}
+              {t('next')}
             </button>
-          ))}
-        {(node.kind === 'step' || node.kind === 'cpr') && (
-          <button
-            type="button"
-            className="big-button big-button-primary"
-            onClick={() => dispatch({ type: 'next' })}
-          >
-            {t('next')}
-          </button>
-        )}
-        {node.kind === 'terminal' && (
-          <button
-            type="button"
-            className="big-button big-button-primary"
-            onClick={restart}
-          >
-            {t('startOver')}
-          </button>
-        )}
-        {midFlow && (
-          <div className="player-secondary">
+          )}
+          {node.kind === 'terminal' && (
+            <button
+              type="button"
+              className="big-button big-button-primary"
+              onClick={onLeave}
+            >
+              {t('startOver')}
+            </button>
+          )}
+        </div>
+        <div className="player-secondary">
+          {!first && (
             <button
               type="button"
               className="big-button big-button-secondary"
@@ -162,41 +136,41 @@ export default function Player({
               <span aria-hidden="true">&larr; </span>
               {t('back')}
             </button>
-            {node.kind !== 'terminal' &&
-              (confirmingRestart ? (
-                <div
-                  className="restart-confirm"
-                  role="group"
-                  aria-label={t('restartAsk')}
-                >
-                  <span>{t('restartAsk')}</span>
-                  <button
-                    type="button"
-                    className="restart-button"
-                    onClick={restart}
-                  >
-                    {t('restartConfirm')}
-                  </button>
-                  <button
-                    type="button"
-                    className="restart-button"
-                    onClick={() => setConfirmingRestart(false)}
-                  >
-                    {t('restartCancel')}
-                  </button>
-                </div>
-              ) : (
+          )}
+          {node.kind !== 'terminal' &&
+            (confirmingRestart ? (
+              <div
+                className="restart-confirm"
+                role="group"
+                aria-label={t('restartAsk')}
+              >
+                <span>{t('restartAsk')}</span>
                 <button
                   type="button"
                   className="restart-button"
-                  onClick={() => setConfirmingRestart(true)}
+                  onClick={onLeave}
                 >
-                  {t('startOver')}
+                  {t('restartConfirm')}
                 </button>
-              ))}
-          </div>
-        )}
+                <button
+                  type="button"
+                  className="restart-button"
+                  onClick={() => setConfirmingAt(null)}
+                >
+                  {t('restartCancel')}
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="restart-button"
+                onClick={first ? onLeave : () => setConfirmingAt(state.history)}
+              >
+                {t('startOver')}
+              </button>
+            ))}
+        </div>
       </div>
-    </section>
+    </div>
   );
 }

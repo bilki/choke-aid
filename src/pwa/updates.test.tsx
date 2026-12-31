@@ -79,8 +79,12 @@ describe('update flow', () => {
     act(() => opts.onNeedRefresh!());
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /Baby/ }));
+    expect(
+      screen.queryByRole('link', { name: 'Home' }),
+    ).not.toBeInTheDocument();
     expect(screen.queryByText(/new version/i)).not.toBeInTheDocument();
     expect(updateSW).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: 'Start over' }));
     await userEvent.click(screen.getByRole('link', { name: 'Home' }));
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });

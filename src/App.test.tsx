@@ -4,7 +4,7 @@ import App, { DISCLAIMER_SESSION_KEY } from './App';
 import { STORAGE_KEY } from './storage/persist';
 
 describe('App', () => {
-  it('renders the title and pending review notice on the home screen', () => {
+  it('renders the title and no review banner on the home screen', () => {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
@@ -18,9 +18,7 @@ describe('App', () => {
     expect(
       screen.getByRole('heading', { name: 'Choke Aid' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('note')).toHaveTextContent(
-      /pending clinician review/i,
-    );
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Protocol/ })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Guide/ })).toBeInTheDocument();
   });
@@ -177,5 +175,33 @@ describe('document language', () => {
     await user.selectOptions(screen.getByLabelText('País'), 'UK');
     expect(document.documentElement.lang).toBe('en-GB');
     window.location.hash = '';
+  });
+
+  it('re-shows the disclaimer from Settings and keeps the review line there', async () => {
+    sessionStorage.setItem(DISCLAIMER_SESSION_KEY, '1');
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        country: 'US',
+        profiles: [],
+        lastUsedProfileId: null,
+      }),
+    );
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('link', { name: /Settings/ }));
+    expect(
+      screen.getByText('Content is pending clinician review.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await user.click(
+      screen.getByRole('button', { name: 'Show the disclaimer' }),
+    );
+    expect(screen.getByRole('dialog')).toHaveTextContent(/not a substitute/);
+    await user.click(
+      screen.getByRole('button', { name: 'I understand, continue' }),
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });
