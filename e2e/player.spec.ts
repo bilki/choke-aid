@@ -72,7 +72,7 @@ for (const scheme of ['light', 'dark'] as const) {
         .all()) {
         expect((await btn.boundingBox())?.height).toBeGreaterThanOrEqual(72);
       }
-      await page.getByRole('button', { name: /^No, cannot/ }).click();
+      await page.getByRole('button', { name: /^No, silent/ }).click();
       await expect(page.getByRole('button', { name: 'Next' })).toBeVisible();
       expect(
         (await page.getByRole('button', { name: 'Next' }).boundingBox())
@@ -116,7 +116,7 @@ test('bundled voice clips play from the precache offline and the screen works wi
   expect(status.size).toBeGreaterThan(1000);
 
   // Tapping an answer starts the voice and the flow keeps working offline.
-  await page.getByRole('button', { name: /^No, cannot/ }).click();
-  await expect(page.getByText(/Shout for help/)).toBeVisible();
+  await page.getByRole('button', { name: /^No, silent/ }).click();
+  await expect(page.getByText(/put it on speaker/)).toBeVisible();
   await expect(page.getByRole('link', { name: /Call 911/ })).toBeVisible();
 });

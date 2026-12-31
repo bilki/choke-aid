@@ -14,6 +14,8 @@ interface FlowNode {
   kind: 'step' | 'decision' | 'cpr' | 'terminal';
   text: string;
   next?: string;
+  /** Phone precondition: the run asks nothing, so e2e runs with a phone. */
+  when?: 'can-call' | 'cannot-call';
   options?: { label: string; next: string }[];
 }
 
@@ -28,10 +30,27 @@ export function infantGraph(country: Country) {
   return { entry: file.graph.entry as string, nodes };
 }
 
-function successors(n: FlowNode): { to: string; option?: number }[] {
+/** The player skips steps for the other phone answer (default: can call). */
+function shown(nodes: Map<string, FlowNode>, id: string): string {
+  let cur = id;
+  for (let i = 0; i < nodes.size; i++) {
+    const n = nodes.get(cur);
+    if (n?.kind === 'step' && n.when === 'cannot-call' && n.next) cur = n.next;
+    else break;
+  }
+  return cur;
+}
+
+function successors(
+  nodes: Map<string, FlowNode>,
+  n: FlowNode,
+): { to: string; option?: number }[] {
   if (n.kind === 'decision')
-    return (n.options ?? []).map((o, i) => ({ to: o.next, option: i }));
-  return n.next ? [{ to: n.next }] : [];
+    return (n.options ?? []).map((o, i) => ({
+      to: shown(nodes, o.next),
+      option: i,
+    }));
+  return n.next ? [{ to: shown(nodes, n.next) }] : [];
 }
 
 /**
@@ -59,7 +78,7 @@ export function pathTo(
       }
       return out;
     }
-    for (const s of successors(node)) {
+    for (const s of successors(nodes, node)) {
       if (seen.has(s.to)) continue;
       seen.add(s.to);
       prev.set(s.to, { id, option: s.option, to: s.to });

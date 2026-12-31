@@ -350,9 +350,9 @@ describe('decision auto answers', () => {
       const node = f.graph.nodes.find((n) => n.id === 'u-age');
       if (node?.kind !== 'decision') throw new Error('u-age missing');
       expect(node.autoAnswer?.ageMonthsBelow).toBe(18 * 12);
-      expect(autoAnswerTarget(node, 215)).toBe('u-breaths5');
+      expect(autoAnswerTarget(node, 215)).toBe('u-airway5');
       expect(autoAnswerTarget(node, 216)).toBe('u-cpr');
-      expect(autoAnswerTarget(node, 96)).toBe('u-breaths5');
+      expect(autoAnswerTarget(node, 96)).toBe('u-airway5');
       expect(autoAnswerTarget(node, 600)).toBe('u-cpr');
       expect(autoAnswerTarget(node, null)).toBeNull();
     },
@@ -410,9 +410,9 @@ describe('Spanish content decisions', () => {
       return n?.kind === 'cpr' ? n : null;
     };
     expect(depth('infant')?.depth).toMatch(/un tercio.*4 cm/);
-    expect(depth('infant')?.text).toMatch(/4 cm/);
+    expect(depth('infant')?.note).toMatch(/4 cm/);
     expect(depth('child')?.depth).toMatch(/un tercio.*5 cm/);
-    expect(depth('child')?.text).toMatch(/5 cm/);
+    expect(depth('child')?.note).toMatch(/5 cm/);
   });
 
   it('uses the tú form in every Spanish node text', () => {

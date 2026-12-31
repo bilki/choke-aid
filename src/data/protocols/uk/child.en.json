@@ -3,7 +3,7 @@
   "country": "UK",
   "language": "en",
   "ageBand": "child",
-  "contentVersion": "0.1.2",
+  "contentVersion": "0.2.0",
   "contentDate": "2026-12-31",
   "reviewStatus": "pending-clinician-review",
   "ageCoverage": {
@@ -117,7 +117,7 @@
             "next": "cough-watch"
           },
           {
-            "label": "No, cannot breathe, cough, speak or cry, or turning blue",
+            "label": "No, silent or turning blue",
             "next": "call-help"
           }
         ]
@@ -125,10 +125,11 @@
       {
         "id": "cough-watch",
         "kind": "step",
-        "text": "Let the child cough. Do not hit the back or put fingers in the mouth. Stay close and watch.",
-        "spoken": "Let the child cough. Do not hit the back or put fingers in the mouth. Stay close and watch.",
+        "text": "Let the child cough and stay close.",
+        "spoken": "Let the child cough and stay close. Do not hit the back or put fingers in the mouth.",
         "animation": "cough-encourage",
         "sourceRefs": [1, 2, 3, 10],
+        "note": "Do not hit the back or put fingers in the mouth.",
         "next": "cough-check"
       },
       {
@@ -137,7 +138,7 @@
         "text": "Is the cough weak or silent, or is it hard to breathe?",
         "spoken": "Is the cough weak or silent, or is it hard to breathe?",
         "animation": "check-breathing",
-        "sourceRefs": [1, 3, 2],
+        "sourceRefs": [1, 2, 3],
         "options": [
           {
             "label": "Yes, getting worse",
@@ -148,7 +149,7 @@
             "next": "cough-watch"
           },
           {
-            "label": "No, breathing normally again",
+            "label": "No, breathing normally",
             "next": "recovered"
           }
         ]
@@ -156,22 +157,43 @@
       {
         "id": "call-help",
         "kind": "step",
-        "text": "Shout for help. Have someone call 999. If you are alone, call 999 on speaker. Do not delay first aid.",
-        "spoken": "Shout for help. Have someone call 9 9 9. If you are alone, call 9 9 9 on speaker. Do not delay first aid. The number 1 1 2 also reaches the emergency services.",
+        "text": "Call 999 and put it on speaker.",
+        "spoken": "Call 9 9 9 and put it on speaker. Do not delay first aid. 1 1 2 also reaches emergency services.",
         "animation": "call-emergency",
-        "sourceRefs": [3, 4, 1, 2, 0],
-        "next": "back-blows",
-        "note": "The number 112 also reaches the emergency services."
+        "sourceRefs": [0, 1, 2, 3, 4],
+        "note": "Do not delay first aid. 112 also reaches emergency services.",
+        "next": "call-shout",
+        "when": "can-call"
+      },
+      {
+        "id": "call-shout",
+        "kind": "step",
+        "text": "Shout for help and send someone to call 999.",
+        "spoken": "Shout for help and send someone to call 9 9 9. Do not delay first aid.",
+        "animation": "call-emergency",
+        "sourceRefs": [0, 1, 2, 3, 4],
+        "note": "Do not delay first aid.",
+        "next": "bb-position",
+        "when": "cannot-call"
+      },
+      {
+        "id": "bb-position",
+        "kind": "step",
+        "text": "Stand or kneel behind, lean the child forward, support the chest.",
+        "spoken": "Stand or kneel behind, lean the child forward, support the chest.",
+        "animation": "back-blows-child",
+        "sourceRefs": [0, 1, 2, 3],
+        "next": "back-blows"
       },
       {
         "id": "back-blows",
         "kind": "step",
-        "text": "Stand or kneel behind the child. Lean the child forward and support the chest with one arm. Give up to 5 firm blows between the shoulder blades with the heel of your other hand. Use less force for a smaller child.",
-        "spoken": "Stand or kneel behind the child. Lean the child forward and support the chest with one arm. Give up to 5 firm blows between the shoulder blades with the heel of your other hand. Use less force for a smaller child. Look in the mouth after each blow. Take out an object only if you can see it. Never sweep blindly with a finger.",
+        "text": "Give up to 5 firm blows between the shoulder blades with your palm heel.",
+        "spoken": "Give up to 5 firm blows between the shoulder blades with your palm heel. Check the mouth after each blow. Never sweep blindly. Less force for a smaller child.",
         "animation": "back-blows-child",
         "sourceRefs": [0, 1, 2, 3],
-        "next": "back-check",
-        "note": "Look in the mouth after each blow. Take out an object only if you can see it. Never sweep blindly with a finger."
+        "note": "Check the mouth after each blow. Never sweep blindly. Less force for a smaller child.",
+        "next": "back-check"
       },
       {
         "id": "back-check",
@@ -179,7 +201,7 @@
         "text": "Is the object out, or can the child cough, cry or breathe?",
         "spoken": "Is the object out, or can the child cough, cry or breathe?",
         "animation": "check-breathing",
-        "sourceRefs": [3, 1],
+        "sourceRefs": [1, 3],
         "options": [
           {
             "label": "Yes, breathing or talking",
@@ -187,40 +209,41 @@
           },
           {
             "label": "No, still choking",
-            "next": "abdominal-thrusts"
+            "next": "at-position"
           },
           {
-            "label": "Child is limp or not responding",
+            "label": "Limp, not responding",
             "next": "u-lay"
           }
         ]
       },
       {
-        "id": "abdominal-thrusts",
+        "id": "at-position",
         "kind": "step",
-        "text": "Stand or kneel behind the child and put your arms around the belly. Make a fist and put it between the belly button and the breastbone. Cover it with your other hand. Give up to 5 sharp thrusts inward and upward.",
-        "spoken": "Stand or kneel behind the child and put your arms around the belly. Make a fist and put it between the belly button and the breastbone. Cover it with your other hand. Give up to 5 sharp thrusts inward and upward. Do not squeeze the rib cage.",
+        "text": "Stand or kneel behind, arms round the belly, fist between navel and breastbone.",
+        "spoken": "Stand or kneel behind, arms round the belly, fist between navel and breastbone.",
         "animation": "abdominal-thrusts",
         "sourceRefs": [0, 1, 2, 3, 4],
-        "next": "look-mouth",
-        "note": "Do not squeeze the rib cage."
+        "next": "abdominal-thrusts"
       },
       {
-        "id": "look-mouth",
+        "id": "abdominal-thrusts",
         "kind": "step",
-        "text": "Look in the mouth. If you can see the object, take it out. Never sweep blindly with a finger.",
-        "spoken": "Look in the mouth. If you can see the object, take it out. Never sweep blindly with a finger.",
-        "animation": "look-in-mouth",
-        "sourceRefs": [1, 2, 3, 10],
+        "text": "Give up to 5 sharp thrusts in and up, other hand over the fist.",
+        "spoken": "Give up to 5 sharp thrusts in and up, other hand over the fist. Do not squeeze the rib cage.",
+        "animation": "abdominal-thrusts",
+        "sourceRefs": [0, 1, 2, 3, 4],
+        "note": "Do not squeeze the rib cage.",
         "next": "abdominal-check"
       },
       {
         "id": "abdominal-check",
         "kind": "decision",
         "text": "Is the object out, or can the child cough, cry or breathe?",
-        "spoken": "Is the object out, or can the child cough, cry or breathe?",
+        "spoken": "Is the object out, or can the child cough, cry or breathe? Remove an object only if you see it. Never sweep blindly with a finger.",
         "animation": "check-breathing",
-        "sourceRefs": [3, 1],
+        "sourceRefs": [1, 2, 3, 10],
+        "note": "Remove an object only if you see it. Never sweep blindly with a finger.",
         "options": [
           {
             "label": "Yes, breathing or talking",
@@ -228,10 +251,10 @@
           },
           {
             "label": "No, still choking",
-            "next": "back-blows"
+            "next": "bb-position"
           },
           {
-            "label": "Child is limp or not responding",
+            "label": "Limp, not responding",
             "next": "u-lay"
           }
         ]
@@ -240,46 +263,60 @@
         "id": "u-lay",
         "kind": "step",
         "text": "Lay the child on the back on a firm, flat surface.",
-        "spoken": "Lay the child on the back on a firm, flat surface.",
+        "spoken": "Lay the child on the back on a firm, flat surface. If someone else is there, send them for an AED.",
         "animation": "lay-on-back",
-        "sourceRefs": [1, 7],
-        "next": "u-call"
+        "sourceRefs": [1, 3, 5, 6, 7, 8],
+        "note": "If someone else is there, send them for an AED.",
+        "next": "u-alone"
       },
       {
-        "id": "u-call",
+        "id": "u-alone",
         "kind": "step",
-        "text": "Shout for help. If no one has called yet, call 999 now on speaker. Send someone to get an AED. If you are alone with no phone, do CPR for 1 minute, then take the child with you to get help.",
-        "spoken": "Shout for help. If no one has called yet, call 9 9 9 now on speaker. Send someone to get an AED. If you are alone with no phone, do CPR for 1 minute, then take the child with you to get help.",
+        "text": "If alone, do CPR for 1 minute, then take the child to get help.",
+        "spoken": "If alone, do CPR for 1 minute, then take the child to get help.",
         "animation": "call-emergency",
-        "sourceRefs": [3, 8, 7, 5, 6],
-        "next": "u-look"
+        "sourceRefs": [3, 5, 6, 7, 8],
+        "next": "u-look",
+        "when": "cannot-call"
       },
       {
         "id": "u-look",
         "kind": "step",
-        "text": "Look in the mouth. If you can see the object, take it out. Never sweep blindly with a finger.",
-        "spoken": "Look in the mouth. If you can see the object, take it out. Never sweep blindly with a finger.",
+        "text": "Look in the mouth and remove an object only if you see it.",
+        "spoken": "Look in the mouth and remove an object only if you see it. Never sweep blindly with a finger.",
         "animation": "look-in-mouth",
-        "sourceRefs": [1, 3, 10, 7],
+        "sourceRefs": [1, 3, 7, 10],
+        "note": "Never sweep blindly with a finger.",
+        "next": "u-airway"
+      },
+      {
+        "id": "u-airway",
+        "kind": "step",
+        "text": "Tilt the head back and lift the chin.",
+        "spoken": "Tilt the head back and lift the chin. If you cannot or will not give breaths, keep pushing without stopping.",
+        "animation": "rescue-breaths",
+        "sourceRefs": [3, 5, 6, 7, 8],
+        "note": "If you cannot or will not give breaths, keep pushing without stopping.",
         "next": "u-breaths"
       },
       {
         "id": "u-breaths",
         "kind": "step",
-        "text": "Tilt the head back and lift the chin. Pinch the nose and cover the child's mouth with your mouth. Give 5 breaths, about 1 second each. Each breath should make the chest rise. If it does not, check the mouth, tilt the head again and try again.",
-        "spoken": "Tilt the head back and lift the chin. Pinch the nose and cover the child's mouth with your mouth. Give 5 breaths, about 1 second each. Each breath should make the chest rise. If it does not, check the mouth, tilt the head again and try again. If you cannot or will not give breaths, keep pushing without stopping.",
+        "text": "Pinch the nose, cover the mouth and give 5 one-second breaths.",
+        "spoken": "Pinch the nose, cover the mouth and give 5 one-second breaths. If the chest does not rise, reposition the head and try again.",
         "animation": "rescue-breaths",
-        "sourceRefs": [3, 6, 7, 8, 5],
-        "next": "u-cpr",
-        "note": "If you cannot or will not give breaths, keep pushing without stopping."
+        "sourceRefs": [3, 5, 6, 7, 8],
+        "note": "If the chest does not rise, reposition the head and try again.",
+        "next": "u-cpr"
       },
       {
         "id": "u-cpr",
         "kind": "cpr",
-        "text": "Push 30 times. Put the heel of one hand on the lower half of the breastbone. Use both hands if the child is big or you are small. Push down about 5 cm, a third of the chest, 100 to 120 times a minute. Let the chest come back up each time.",
-        "spoken": "Push 30 times. Put the heel of one hand on the lower half of the breastbone. Use both hands if the child is big or you are small. Push down about 5 centimetres, a third of the chest, 100 to 120 times a minute. Let the chest come back up each time.",
+        "text": "Push 30 times, heel of one or two hands on the lower breastbone.",
+        "spoken": "Push 30 times, heel of one or two hands on the lower breastbone. Push down about 5 centimetres (a third), 100 to 120 a minute. Let the chest rise.",
         "animation": "cpr-compressions-child",
-        "sourceRefs": [3, 7, 8, 6, 5, 9],
+        "sourceRefs": [3, 5, 6, 7, 8, 9],
+        "note": "Push down about 5 cm (a third), 100 to 120 a minute. Let the chest rise.",
         "next": "u-breaths2",
         "compressions": 30,
         "breaths": 2,
@@ -290,35 +327,34 @@
       {
         "id": "u-breaths2",
         "kind": "step",
-        "text": "Look in the mouth. Take out an object only if you can see it. Pinch the nose, cover the mouth with yours and give 2 breaths, about 1 second each.",
-        "spoken": "Look in the mouth. Take out an object only if you can see it. Pinch the nose, cover the mouth with yours and give 2 breaths, about 1 second each. If you cannot or will not give breaths, keep pushing without stopping.",
+        "text": "Tilt the head, lift the chin, pinch the nose, give 2 one-second breaths.",
+        "spoken": "Tilt the head, lift the chin, pinch the nose, give 2 one-second breaths. Remove an object only if you see it.",
         "animation": "rescue-breaths",
-        "sourceRefs": [1, 6, 7, 3],
-        "next": "u-check",
-        "note": "If you cannot or will not give breaths, keep pushing without stopping."
+        "sourceRefs": [1, 3, 6, 7],
+        "note": "Remove an object only if you see it.",
+        "next": "u-check"
       },
       {
         "id": "u-check",
         "kind": "decision",
         "text": "Is the child breathing, moving or crying?",
-        "spoken": "Is the child breathing, moving or crying? Keep going until help arrives, the person recovers, or you cannot continue.",
+        "spoken": "Is the child breathing, moving or crying?",
         "animation": "check-breathing",
-        "sourceRefs": [6, 7, 3],
+        "sourceRefs": [3, 6, 7],
         "options": [
           {
             "label": "No, keep going",
             "next": "u-cpr"
           },
           {
-            "label": "Yes",
+            "label": "Yes, breathing",
             "next": "recovered"
           },
           {
-            "label": "Help has arrived",
+            "label": "Help is here",
             "next": "emergency-services"
           }
-        ],
-        "note": "Keep going until help arrives, the person recovers, or you cannot continue."
+        ]
       },
       {
         "id": "recovered",
@@ -326,15 +362,15 @@
         "text": "Get medical help for the child, even if they seem fine.",
         "spoken": "Get medical help for the child, even if they seem fine. A child who had abdominal thrusts should be seen in hospital.",
         "animation": "recovered",
-        "sourceRefs": [1, 2, 0],
-        "outcome": "recovered",
-        "note": "A child who had abdominal thrusts should be seen in hospital."
+        "sourceRefs": [0, 1, 2],
+        "note": "A child who had abdominal thrusts should be seen in hospital.",
+        "outcome": "recovered"
       },
       {
         "id": "emergency-services",
         "kind": "terminal",
-        "text": "Emergency help takes over. Follow their instructions.",
-        "spoken": "Emergency help takes over. Follow their instructions.",
+        "text": "Let the emergency team take over and follow their instructions.",
+        "spoken": "Let the emergency team take over and follow their instructions.",
         "animation": "help-arrives",
         "sourceRefs": [4],
         "outcome": "emergency-services"

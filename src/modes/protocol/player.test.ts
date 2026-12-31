@@ -52,7 +52,7 @@ describe('player navigation', () => {
     s = run(p, s, { type: 'answer', option: 1 });
     expect(current(s)).toBe('call-help');
     s = run(p, s, { type: 'next' });
-    expect(current(s)).toBe('back-blows');
+    expect(current(s)).toBe('bb-position');
     s = run(p, s, { type: 'back' });
     expect(current(s)).toBe('call-help');
   });
@@ -91,10 +91,10 @@ describe('player auto answers', () => {
   const toQuestion = (months: number | null) => {
     const p = createPlayer(file('UK', 'older'));
     let s = p.initial({ ageMonths: months });
-    s = run(p, s, answer(p, s, /^No, cannot breathe/), { type: 'next' });
-    s = run(p, s, { type: 'next' });
-    s = run(p, s, answer(p, s, /limp or not responding/));
-    s = run(p, s, { type: 'next' }, { type: 'next' }, { type: 'next' });
+    s = run(p, s, answer(p, s, /^No, silent/), { type: 'next' });
+    s = run(p, s, { type: 'next' }, { type: 'next' });
+    s = run(p, s, answer(p, s, /^Limp, not responding/));
+    s = run(p, s, { type: 'next' }, { type: 'next' });
     return { p, s };
   };
 
@@ -252,25 +252,36 @@ describe('every protocol file can be completed', () => {
       .map((e) => [e.path, e.result.data as ProtocolFile] as const),
   )('%s: the reducer reaches every node and a terminal', (_path, f) => {
     const p = createPlayer(f);
-    const seen = new Set<string>();
-    const queue: PlayerState[] = [p.initial({ ageMonths: null })];
-    let terminals = 0;
-    while (queue.length) {
-      const s = queue.pop() as PlayerState;
-      const id = current(s);
-      if (seen.has(id)) continue;
-      seen.add(id);
-      const node = p.nodes.get(id);
-      if (node?.kind === 'terminal') terminals++;
-      if (node?.kind === 'decision') {
-        node.options.forEach((_o, option) =>
-          queue.push(p.reduce(s, { type: 'answer', option })),
-        );
-      } else {
-        queue.push(p.reduce(s, { type: 'next' }));
+    const all = new Set<string>();
+    for (const canCall of [true, false]) {
+      const seen = new Set<string>();
+      const queue: PlayerState[] = [p.initial({ ageMonths: null, canCall })];
+      let terminals = 0;
+      while (queue.length) {
+        const s = queue.pop() as PlayerState;
+        const id = current(s);
+        if (seen.has(id)) continue;
+        seen.add(id);
+        const node = p.nodes.get(id);
+        if (node?.kind === 'terminal') terminals++;
+        if (node?.kind === 'decision') {
+          node.options.forEach((_o, option) =>
+            queue.push(p.reduce(s, { type: 'answer', option })),
+          );
+        } else {
+          queue.push(p.reduce(s, { type: 'next' }));
+        }
+      }
+      expect(terminals).toBeGreaterThan(0);
+      for (const id of seen) {
+        const n = p.nodes.get(id);
+        // A step is never shown for the other phone answer.
+        if (n?.kind === 'step' && n.when) {
+          expect(n.when).toBe(canCall ? 'can-call' : 'cannot-call');
+        }
+        all.add(id);
       }
     }
-    expect(terminals).toBeGreaterThan(0);
-    expect(seen.size).toBe(f.graph.nodes.length);
+    expect(all.size).toBe(f.graph.nodes.length);
   });
 });

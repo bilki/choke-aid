@@ -101,13 +101,14 @@ describe('protocol mode', () => {
     expect(
       screen.queryByRole('button', { name: 'Back' }),
     ).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /^No, cannot/ }));
-    expect(screen.getByText(/Shout for help/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^No, silent/ }));
+    expect(screen.getByText(/put it on speaker/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Next' }));
     await user.click(screen.getByRole('button', { name: 'Next' }));
     expect(screen.getByText(/5 firm blows/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Next' }));
     await user.click(
-      screen.getByRole('button', { name: /limp or not responding/ }),
+      screen.getByRole('button', { name: /Limp, not responding/ }),
     );
     expect(screen.getByText(/Lay the baby on the back/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /911/ })).toBeInTheDocument();
@@ -146,13 +147,15 @@ describe('protocol mode', () => {
   it('shows the UK flow with 999 and two thumbs for a baby', async () => {
     seed('UK', [profile('a', 'Mia', 0)]);
     const user = await openProtocol();
-    await user.click(screen.getByRole('button', { name: /^No, cannot/ }));
-    expect(screen.getByText(/call 999/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^No, silent/ }));
+    expect(screen.getByText(/put it on speaker/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Next' }));
     await user.click(screen.getByRole('button', { name: 'Next' }));
     expect(screen.getByText(/up to 5 firm blows/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Next' }));
     await user.click(screen.getByRole('button', { name: /^No, still/ }));
-    expect(screen.getByText(/two thumbs side by side/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByText(/two thumbs/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /999/ })).toBeInTheDocument();
   });
 
@@ -160,12 +163,14 @@ describe('protocol mode', () => {
     seed('ES', [profile('a', 'Mia', 0)]);
     const user = await openProtocol();
     expect(screen.getByText(/¿El bebé tose con fuerza/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /^No, no puede/ }));
-    expect(screen.getByText(/llame al 112/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^No, sin llanto/ }));
+    expect(screen.getByText(/Llama al 112/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Siguiente' }));
     await user.click(screen.getByRole('button', { name: 'Siguiente' }));
     expect(screen.getByText(/hasta 5 golpes secos/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Siguiente' }));
     await user.click(screen.getByRole('button', { name: /^No, sigue/ }));
+    await user.click(screen.getByRole('button', { name: 'Siguiente' }));
     expect(screen.getByText(/los dos pulgares/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /112/ })).toBeInTheDocument();
     expect(
@@ -192,22 +197,22 @@ describe('child or adult question on the older flows', () => {
   const CASES = [
     {
       country: 'UK' as const,
-      call: /^No, cannot breathe/,
-      limp: /limp or not responding/,
+      call: /^No, silent/,
+      limp: /Limp, not responding/,
       next: 'Next',
       back: 'Back',
       question: /child or teenager, not yet an adult/,
-      breaths: /give 5 breaths/,
+      breaths: /Tilt the head back and lift the chin/,
       cpr: /Push 30 times/,
     },
     {
       country: 'ES' as const,
-      call: /^No, no puede/,
-      limp: /flácida o no responde/,
+      call: /^No, sin voz/,
+      limp: /Flácida, no responde/,
       next: 'Siguiente',
       back: 'Atrás',
       question: /un niño o un adolescente, todavía no un adulto/,
-      breaths: /Da 5 insuflaciones/,
+      breaths: /Inclina la cabeza hacia atrás y levanta la barbilla/,
       cpr: /Haz 30 compresiones/,
     },
   ];
@@ -217,11 +222,11 @@ describe('child or adult question on the older flows', () => {
     c: (typeof CASES)[number],
   ) {
     await user.click(screen.getByRole('button', { name: c.call }));
-    await user.click(screen.getByRole('button', { name: c.next }));
-    await user.click(screen.getByRole('button', { name: c.next }));
+    await user.click(screen.getByRole('button', { name: c.next })); // call
+    await user.click(screen.getByRole('button', { name: c.next })); // position
+    await user.click(screen.getByRole('button', { name: c.next })); // blows
     await user.click(screen.getByRole('button', { name: c.limp }));
     await user.click(screen.getByRole('button', { name: c.next })); // lay
-    await user.click(screen.getByRole('button', { name: c.next })); // call
     await user.click(screen.getByRole('button', { name: c.next })); // look
   }
 
@@ -275,7 +280,7 @@ describe('child or adult question on the older flows', () => {
   it('US older flow has no such question', async () => {
     seed('US', [profileMonths('a', 'Teen', 215)]);
     const user = await openProtocol();
-    await user.click(screen.getByRole('button', { name: /^No, cannot/ }));
+    await user.click(screen.getByRole('button', { name: /^No, silent/ }));
     expect(document.body).not.toHaveTextContent(/not yet an adult/);
   });
 });
@@ -353,10 +358,10 @@ describe('age band recompute', () => {
 
   it('keeps the flow mid way and offers a banner button to switch', () => {
     open();
-    fireEvent.click(screen.getByRole('button', { name: /^No, cannot/ }));
-    expect(screen.getByText(/Shout for help/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^No, silent/ }));
+    expect(screen.getByText(/put it on speaker/)).toBeInTheDocument();
     later(() => window.dispatchEvent(new Event('focus')));
-    expect(screen.getByText(/Shout for help/)).toBeInTheDocument();
+    expect(screen.getByText(/put it on speaker/)).toBeInTheDocument();
     const banner = screen.getByRole('button', {
       name: /Age group changed to Child \(1 to 7\), switch/,
     });
@@ -369,7 +374,7 @@ describe('age band recompute', () => {
 
   it('shows no banner after the user picks a group by hand', () => {
     open();
-    fireEvent.click(screen.getByRole('button', { name: /^No, cannot/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^No, silent/ }));
     fireEvent.click(screen.getByRole('button', { name: /^Older/ }));
     later(() => window.dispatchEvent(new Event('focus')));
     expect(screen.getByText(/Can the person cough/)).toBeInTheDocument();
@@ -404,7 +409,7 @@ describe('voice', () => {
     const user = await openProtocol();
     expect(fetchMock).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Play voice' })).toBeVisible();
-    await user.click(screen.getByRole('button', { name: /^No, cannot/ }));
+    await user.click(screen.getByRole('button', { name: /^No, silent/ }));
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     expect(fetchMock.mock.calls[0][0]).toMatch(/audio\/[0-9a-f]{16}\.mp3$/);
     expect(screen.getByRole('button', { name: 'Repeat' })).toBeVisible();
@@ -432,7 +437,7 @@ describe('voice', () => {
     await user.click(mute);
     expect(mute).toHaveAttribute('aria-pressed', 'true');
     expect(localStorage.getItem('choke-aid:v1:audio-muted')).toBe('1');
-    await user.click(screen.getByRole('button', { name: /^No, cannot/ }));
+    await user.click(screen.getByRole('button', { name: /^No, silent/ }));
     await user.click(screen.getByRole('button', { name: 'Next' }));
     expect(fetchMock).not.toHaveBeenCalled();
     // A later visit starts muted.
@@ -449,8 +454,9 @@ describe('voice', () => {
     vi.stubGlobal('fetch', () => Promise.reject(new TypeError('offline')));
     seed('US', [profile('a', 'Mia', 0)]);
     const user = await openProtocol();
-    await user.click(screen.getByRole('button', { name: /^No, cannot/ }));
+    await user.click(screen.getByRole('button', { name: /^No, silent/ }));
     expect(await screen.findByText(/Voice not available/)).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Next' }));
     await user.click(screen.getByRole('button', { name: 'Next' }));
     expect(screen.getByText(/5 firm blows/)).toBeInTheDocument();
   });
@@ -462,15 +468,14 @@ describe('cpr step and keyboard', () => {
   it('shows the rhythm aid with node numbers on the compressions step', async () => {
     seed('UK', [profileMonths('a', 'Adult', 300)]);
     const user = await openProtocol();
-    await user.click(
-      screen.getByRole('button', { name: /^No, cannot breathe/ }),
-    );
+    await user.click(screen.getByRole('button', { name: /^No, silent/ }));
     await user.click(screen.getByRole('button', { name: 'Next' }));
     await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.click(screen.getByRole('button', { name: 'Next' }));
     await user.click(
-      screen.getByRole('button', { name: /limp or not responding/ }),
+      screen.getByRole('button', { name: /Limp, not responding/ }),
     );
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 2; i++) {
       await user.click(screen.getByRole('button', { name: 'Next' }));
     }
     expect(screen.getByText('0 of 30')).toBeInTheDocument();
@@ -483,10 +488,10 @@ describe('cpr step and keyboard', () => {
   it('moves focus to the step text on a step change and completes by keyboard', async () => {
     seed('US', [profile('a', 'Mia', 0)]);
     const user = await openProtocol();
-    const first = screen.getByRole('button', { name: /^No, cannot/ });
+    const first = screen.getByRole('button', { name: /^No, silent/ });
     first.focus();
     await user.keyboard('{Enter}');
-    const heading = screen.getByRole('heading', { name: /Shout for help/ });
+    const heading = screen.getByRole('heading', { name: /Call 911/ });
     expect(heading).toHaveFocus();
     await user.tab();
     expect(screen.getByRole('button', { name: 'Repeat' })).toHaveFocus();
