@@ -31,7 +31,7 @@ The app is served under the base path `/choke-aid/`.
 
 Deployed to GitHub Pages by `.github/workflows/deploy.yml` on push to `main`. In the repository settings, set Pages source to **GitHub Actions**. Pull requests run `.github/workflows/ci.yml`.
 
-This repository uses the SHA-256 git object format. `actions/checkout` only supports SHA-1, so both workflows check out the code with a manual `git init --object-format=sha256` step instead.
+This repository uses the SHA-256 git object format, so the workflows require `actions/checkout` v6 or newer. Older versions fail with "couldn't find remote ref".
 
 ## Docs
 
