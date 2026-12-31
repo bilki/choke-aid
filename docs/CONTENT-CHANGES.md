@@ -53,7 +53,7 @@ Schema version 3 adds two node kinds. Every file is still `pending-clinician-rev
 3. **Caution kept as a loop caution.** The note of the old check after the thrusts ("Remove an object only if you see it. Never sweep blindly with a finger.", Spanish "Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas.") is the `caution` of every loop node, same words, and is voiced. The UK mouth check note on the back blows ("Check the mouth after each blow.") stays as the note of the back blows action, as before (M30). It was not added to other files.
 4. **Older US and ES: the which-thrust question moved before the loop.** Before, it was asked after the back blows. It is now asked once, before the loop, because the loop starts with back blows in both cases and then repeats the chosen thrust: "No, use abdominal thrusts" goes to the node `maneuver`, "Yes, use chest thrusts" to `maneuver-chest`. The question text is unchanged. This adds one decision before the first back blow. Please confirm that asking it first is acceptable. UK older has no such question, as on `main`.
 5. **Automatic CPR.** The nodes `u-cpr`, the breath step after it (`u-breaths` in the older files, `u-breaths2` in the infant and child files) and the check question `u-check` are one `cpr` node. It runs 30 compressions, then the 2 breath text, then 30 again, without taps. The compression text, note, depth, rate (100 to 120) and 30:2 are unchanged. The breath step wording is the old one, with its note (for example "Remove an object only if you see it.", or in the older files "Remove only a visible object. Unable or unwilling to give breaths? Keep pushing.") moved to `breathCaution`, so the breath phase clip stays short. The question "Is the baby breathing, moving or crying?" is replaced by two always visible buttons, "Breathing or crying" (infant), "Breathing or moving" (child, older) and "Help is here", in Spanish "Respira o llora", "Respira o se mueve" and "Ha llegado la ayuda". "No, keep going" is gone: CPR keeps going by default. The stop rule ("Keep going until help arrives, they recover, or you cannot continue.") is the `caution` of the cpr node, same words, and is voiced.
-6. **One minute cue (infant and child files, no phone only).** The `cpr` node has a `cue` with the wording of `u-alone` ("If alone, do CPR for 1 minute, then go for help.", Spanish "Si estás solo, haz RCP durante 1 minuto antes de ir a buscar ayuda."). The player marks it due at the first phase change after 60 seconds of CPR, and the screen shows it, once, with no automatic action and no stop. The US files use 1 minute like the others, although the US sources say about 2 minutes (M26, C-008). The older files have no cue (no source). `u-alone` stays before CPR.
+6. **Lone rescuer cue (infant and child files, no phone only).** The `cpr` node has a `cue` with the wording of `u-alone` ("If alone, do CPR for 1 minute, then go for help.", Spanish "Si estás solo, haz RCP durante 1 minuto antes de ir a buscar ayuda."). The player marks it due at the first phase change after `cue.afterSeconds` of CPR (60 in the UK and ES files, 120 in the US files, see "Lone rescuer time per country" below), and the screen shows it, once, with no automatic action and no stop. The older files have no cue (no source). `u-alone` stays before CPR.
 7. **Counting aids are not clinical values.** The 2 second interval between counted blows, the 5 second hold of a positioning step when the voice is off, and the 5 second breath phase are named constants in `src/modes/protocol/pacing.ts`. No source gives them (M27, M32).
 
 ### Per file: complete list of changed nodes
@@ -351,6 +351,33 @@ Other changed nodes:
 - `which-thrust`: old "¿Embarazo avanzado, obesidad o no puedes rodear su abdomen?" options "No, compresiones abdominales" to `at-position`, "Sí, compresiones en el pecho" to `ct-position`; new "¿Embarazo avanzado, obesidad o no puedes rodear su abdomen?" options "No, compresiones abdominales" to `maneuver`, "Sí, compresiones en el pecho" to `maneuver-chest`
 
 Old entry `assess`, new entry `assess`.
+
+## Lone rescuer time per country (owner decision, M26)
+
+Owner answer of 2026-12-31: the US files use the US sources, the UK and ES files keep the ERC value. The cue time was already data (`cue.afterSeconds` of the `cpr` node), not code. Only the two US files changed.
+
+| Country | Band   | contentVersion | Cue after | `u-alone` and cue text                                            | Source refs of `u-alone` and the cue                                                                                 |
+| ------- | ------ | -------------- | --------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| US      | infant | 0.3.0 -> 0.3.1 | 60 -> 120 | "If alone, do CPR for 1 minute, then go for help." -> "2 minutes" | MedlinePlus CPR infant (US-09), Sacramento CPR infants (US-04, new source entry), MedlinePlus choking infant (US-07) |
+| US      | child  | 0.3.0 -> 0.3.1 | 60 -> 120 | same change                                                       | MedlinePlus CPR child (US-10), Sacramento CPR children 1 to 8 (US-03, new source entry)                              |
+| UK, ES  | all    | unchanged      | 60        | unchanged                                                         | unchanged (ERC, RCUK, SJA, NHS, BRC, CERCP)                                                                          |
+| all     | older  | unchanged      | no cue    | unchanged                                                         | no adult source                                                                                                      |
+
+US passages used (2 minutes, "5 cycles of 30:2" at about 21 seconds a cycle is about 105 to 125 seconds):
+
+- Sacramento County, CPR infants (US-04): "If you are alone with the child, give two minutes of CPR before calling 911." and "After five cycles or about two minutes, call 911, and continue giving breaths and compressions as needed."
+- Sacramento County, CPR children 1 to 8 (US-03): "If you are alone with the child give two minutes of CPR before calling 911."
+- MedlinePlus, choking infant (US-07): "If you are alone, leave the infant to call 911 or the local emergency number, or carry the infant with you, only after you have performed 2 minutes of CPR."
+- MedlinePlus, CPR infant (US-09) and child (US-10): "After doing CPR for about 2 minutes, if no help has arrived, call 911 or the local emergency number."
+- American Red Cross, child and baby first aid (US-15): "You have performed approximately 2 minutes of CPR (5 sets of 30:2), you are alone and caring for baby, and you need to call 9-1-1".
+
+Because the cue shows at the first phase change after the time, the US cue appears after the sixth set of compressions (about 2 minutes plus up to one cycle). The voice clip of the new US text is one new clip (shared by `u-alone` and the cue of both US files). Clinician: confirm 2 minutes for the US and 1 minute for the UK and ES, and whether a visible cue is the right action (M26).
+
+## Other owner decisions on the loop screens
+
+- **CPR no longer waits long for its opening voice clip** (M36): compressions start after at most 3 seconds (`CPR_START_MAX_MS`), with soft ticks while a late clip still plays. No text changed.
+- **Back asks before leaving a loop or CPR screen** (M37): new UI text only, "Leave this step?", "Stay", "Leave" and in Spanish "¿Salir de este paso?", "Quedarme", "Salir". Not spoken. No protocol text changed.
+- **Pace constants kept** (M38): `COUNT_INTERVAL_MS`, `SETUP_HOLD_MS`, `BREATH_PHASE_MS` unchanged, still unsourced.
 
 ## Size of the change
 

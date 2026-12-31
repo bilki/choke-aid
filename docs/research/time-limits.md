@@ -675,7 +675,7 @@ So a counter that shows "n of 5" is sourced in every band, and the text can say 
 
 ## Sources that differ
 
-- Lone rescuer without help: ERC, RCUK, SJA, NHS and BRC say 1 minute of CPR; Sacramento, MedlinePlus and the American Red Cross (baby) say about 2 minutes (5 cycles of 30:2). Already logged as C-008.
+- Lone rescuer without help: ERC, RCUK, SJA, NHS and BRC say 1 minute of CPR; Sacramento, MedlinePlus and the American Red Cross (baby) say about 2 minutes (5 cycles of 30:2). Already logged as C-008. Resolved on 2026-12-31 by the owner per country: the US files use the US figure (2 minutes, 120 seconds), the UK and ES files keep 1 minute.
 - Breathing check: "no more than 10 seconds" (ERC, BRC, NHS, SJA, American Red Cross) against "5 seconds" (MedlinePlus, unconscious choking). New entry C-024 in [CONFLICTS.md](../CONFLICTS.md).
 - Mouth check: after every blow and thrust (SJA child and adult, NHS), after each set (MedlinePlus, semFYC), or not mentioned (ERC, AHA, BRC, AEPED). New entry C-025.
 - Pauses in compressions: US "less than 10 seconds" (Sacramento, MedlinePlus, American Red Cross, AHA 2025 for infants and children). ERC lay text: "Minimise chest compression pauses" with no number. The "(<5 s)" in the ERC paediatric text applies to rhythm checks and shocks in advanced life support, not to lay rescuers. The existing C-014 attributes "<5 s" to the lay pause rule, which this text does not support. Noted in C-014.

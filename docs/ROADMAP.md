@@ -54,7 +54,7 @@ Only tested in Chromium: iOS Safari autoplay unlock and Range requests, real dev
 ## Hands free loops (done, content still pending clinician review)
 
 - The choking chain (position, blows, check, thrusts, check) is one **loop screen**: a setup step, then a counted action (back blows, then thrusts), then again, with a big "n of 5" counter, the cycle and the elapsed time. No taps are needed. Only two half screen buttons leave it: "It came out" and "Not responding".
-- **CPR runs by itself**: 30 compressions with a tick at 110 a minute, a breath phase, again, with two half screen exits ("breathing" and "help is here"). The question after each cycle is gone. For a lone rescuer without a phone (infant and child files) a plain cue after 1 minute reminds them to go for help.
+- **CPR runs by itself**: 30 compressions with a tick at 110 a minute, a breath phase, again, with two half screen exits ("breathing" and "help is here"). The question after each cycle is gone. For a lone rescuer without a phone (infant and child files) a plain cue after 1 minute (UK, ES) or 2 minutes (US) reminds them to go for help.
 - **Default is to keep going.** Nothing answers a question or switches branch on a timer. No source gives a time or cycle limit (research in [research/time-limits.md](research/time-limits.md), questions M26 to M35 in [METHODOLOGY.md](METHODOLOGY.md)).
 - Floating **voice mute** toggle, and tapping the call link mutes the voice (ticks stay). [design/voice-audio.md](design/voice-audio.md).
 - **Screen wake lock** for the whole run. [design/wake-lock.md](design/wake-lock.md).
