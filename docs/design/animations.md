@@ -1,6 +1,8 @@
 # Step animations
 
-Looping vector illustrations for protocol steps, shown by `StepAnimation` (`src/animation/`). The player UI that places them next to the step text is built separately (Phase 3, FEAT-004).
+> **Content pending clinician review.** Nothing here is verified medical guidance.
+
+Looping vector illustrations for protocol steps, shown by `StepAnimation` (`src/animation/`). The player ([player.md](player.md)) places them next to the step text.
 
 ## Licence and provenance
 
@@ -24,7 +26,7 @@ Animated mode adds class `sa-animated`; reduced motion renders the same pose wit
 
 ## Accessibility decision
 
-Every drawing is `role="img"` with an accessible name from the dictionary (`anim-<id>`, EN and ES). The label describes the picture and is kept in sync with the node text. It is not hidden from assistive technology because the picture adds position detail (for example head lower than body). FEAT-004 may choose not to render the animation at all for screen reader users, but the component itself always labels it.
+Every drawing is `role="img"` with an accessible name from the dictionary (`anim-<id>`, EN and ES). The label describes the picture and is kept in sync with the node text. It is not hidden from assistive technology because the picture adds position detail (for example head lower than body). The player renders it for everyone, labelled.
 
 Motion is never the only cue: scenes draw arrows for the movement direction (all except the three symbol scenes below), and `30` is printed on CPR scenes. Hands and arrows use the accent colour plus an outline and a distinct shape. Figures use `currentColor`, so contrast follows the surrounding text colour.
 
@@ -65,4 +67,4 @@ Scenes show only what the node text says. Rescuer heads are solid, casualty head
 
 ## Size
 
-Source size is tracked in the FEAT-003 findings (target under 60 KB for `src/animation/` non-test sources).
+The animations are inline SVG in the JS bundle, not separate files. Their cost is part of the `js` line in `npm run size` (see [voice-audio.md](voice-audio.md#offline-size-budget)).

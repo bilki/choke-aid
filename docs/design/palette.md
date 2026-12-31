@@ -1,5 +1,7 @@
 # Palette and contrast
 
+> **Content pending clinician review.** Nothing here is verified medical guidance.
+
 Defined as CSS variables in `src/styles/theme.css`. WCAG 2.x contrast ratios below were computed with the relative luminance formula for sRGB.
 
 ## Protocol mode (body class `mode-protocol`)
@@ -47,3 +49,7 @@ The home screen buttons use white on #B00020 (Protocol) and white on #0F766E (Gu
 ## Motion
 
 A `prefers-reduced-motion: reduce` rule disables animations and transitions globally. The CPR pulse circle is not rendered at all with reduced motion: the counter number stays and the tick sound still works.
+
+## Checks
+
+`e2e/a11y.spec.ts` runs axe with the WCAG 2.0 A and AA and 2.1 AA rule sets, including colour contrast, in the light and dark themes. It found no violations on the audited screens, so no colours changed in the audit. The tables above remain the source of the computed ratios.
