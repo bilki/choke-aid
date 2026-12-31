@@ -79,6 +79,6 @@ Not checked, needs real phones: wake lock on iOS (including the installed app) a
 All four follow-ups left open after Phase 1 are fixed:
 
 - **Silent localStorage save failure.** The app keeps data in memory, shows a dismissible warning on Home and Settings (never in Protocol mode) advising an export, retries on the next change and clears the warning once a save succeeds.
-- **Deploy without e2e.** `deploy.yml` calls `ci.yml` (reusable workflow) so deploys run lint, typecheck, unit tests, build and size budget first. e2e was later limited to pull requests (`e2e: false` in the deploy call) until deploys are tied to releases.
+- **Deploy without e2e.** `deploy.yml` calls `ci.yml` (reusable workflow) so deploys run lint, typecheck, unit tests, build and size budget first. e2e was later disabled in every workflow (pull requests and deploys); run it locally with `npm run e2e`.
 - **Import confirmation.** Importing a backup validates the file, then asks for confirmation with the current and incoming profile counts and country. Cancel is focused by default.
 - **Install hint i18n and html lang.** The install hint is in the dictionary (English and Spanish), and `<html lang>` follows the country (`en`, `en-GB`, `es`).
