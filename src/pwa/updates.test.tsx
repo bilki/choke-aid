@@ -13,6 +13,7 @@ vi.mock('virtual:pwa-register', () => ({
 
 import { registerSW } from 'virtual:pwa-register';
 import App from '../App';
+import cfg from '../../vite.config.ts?raw';
 import { STORAGE_KEY } from '../storage/persist';
 import { resetUpdateStateForTests, startUpdateCheck } from './updates';
 
@@ -71,16 +72,21 @@ describe('update flow', () => {
     expect(updateSW).not.toHaveBeenCalled();
   });
 
-  it('hides the toast when a protocol button is pressed, and keeps it out of the protocol area', async () => {
+  it('never mounts the toast on the protocol screen, and a protocol button press dismisses it', async () => {
     startUpdateCheck();
     render(<App />);
     await userEvent.click(screen.getByRole('link', { name: /Protocol/ }));
     act(() => opts.onNeedRefresh!());
-    const toast = screen.getByRole('status');
-    expect(toast.closest('.protocol')).toBeNull();
-    expect(toast.closest('.emergency-bar')).toBeNull();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /Baby/ }));
     expect(screen.queryByText(/new version/i)).not.toBeInTheDocument();
     expect(updateSW).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('link', { name: 'Home' }));
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  it('keeps registerType prompt in the PWA config', () => {
+    expect(cfg).toMatch(/registerType:\s*'prompt'/);
+    expect(cfg).not.toMatch(/autoUpdate/);
   });
 });

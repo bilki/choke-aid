@@ -73,9 +73,9 @@ Date and reviewer on every entry: 2026-12-31 (sandbox clock, see the limitations
 
 - Source A: Sacramento US-03, US-04: "If you are alone with the child give two minutes of CPR before calling 911." MedlinePlus US-07, US-09, US-10 and the American Red Cross US-13 (baby alone): about 2 minutes. BRC UK-04, UK-05: "call 999 after you've spent one minute giving them rescue breaths and chest compressions". NHS UK-08: "continue resuscitation for about 1 minute before trying to get help".
 - Source B: ERC 2025 SUP-01: "A single rescuer without a mobile phone, should perform CPR for 1 min before going to seek help." Call at once on speaker if a phone is available. RCUK UK-16, UK-18 and SJA UK-14: call first, 1 minute only without a phone.
-- Resolution: if no one has called yet, call now on speaker. A lone rescuer without a phone does 1 minute of CPR, then goes for help (R1). No UK or ES source gives a no-phone rule for adults, so the UK and ES older files say only to send someone for an AED (UK) or to call (ES).
+- Resolution: if no one has called yet, call now on speaker. A lone rescuer without a phone does 1 minute of CPR, then goes for help (R1). No UK, ES or US adult source gives a no-phone rule for adults (the only source behind it is the ERC paediatric text), so the three older files say only to send someone for an AED (UK, US) or to call (ES). Review finding: the US older file used to carry the rule and it was removed.
 - Clinician: check, for the US where the teaching is 2 minutes.
-- Files: `u-call` in `us/infant`, `us/child`, `us/older`, `uk/infant`, `uk/child`, `es/infant`, `es/child`. `uk/older` and `es/older` have no no-phone rule.
+- Files: `u-call` in `us/infant`, `us/child`, `uk/infant`, `uk/child`, `es/infant`, `es/child`. `us/older`, `uk/older` and `es/older` have no no-phone rule.
 
 ### C-019 Breathing check or response check before CPR
 

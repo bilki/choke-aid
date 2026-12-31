@@ -82,7 +82,7 @@ function Shell() {
     <main className="app">
       {!accepted && <DisclaimerModal onAccept={accept} />}
       <h1>{t('appTitle')}</h1>
-      <UpdateToast />
+      {mode !== 'protocol' && <UpdateToast />}
       {!onboarded || !country ? (
         <Onboarding onDone={() => setOnboarded(true)} />
       ) : (

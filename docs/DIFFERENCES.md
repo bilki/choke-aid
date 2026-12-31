@@ -17,7 +17,7 @@ What is the same in all three countries: the sequence (cough or cry check, watch
 ### D-002 Language and register
 
 - What differs: US and UK English. Spanish files use the "tú" imperative and "insuflaciones" for rescue breaths, "compresiones abdominales" for abdominal thrusts, "manos libres" for speakerphone.
-- How the app handles it: the language follows the country and cannot be changed. No file is a translation of another, each follows its own country's sources.
+- How the app handles it: the language follows the country and cannot be changed. The Spanish protocol steps use the "tú" imperative because they are short urgent commands copied from the register of the Spanish first aid sources (AEPED, Madrid, Gencat, semFYC). The Spanish UI chrome (banner, settings, onboarding) uses "usted". The mismatch is known and left as is; see the open question on register in METHODOLOGY. No file is a translation of another, each follows its own country's sources.
 - Files: all nine.
 
 ### D-003 Spelling and units
@@ -40,7 +40,7 @@ What is the same in all three countries: the sequence (cough or cry check, watch
 
 ### D-006 Infant chest thrust position
 
-- What differs: US "lower half of the breastbone, just below the nipple line". UK "on the breastbone, one finger's width below the nipple line" (SJA). ES "sobre el esternón", with "más secas que las de la RCP". No Spanish source gives a nipple line. The infant is placed face up "on your thigh" (US), "along your thigh" (UK), "sobre tus rodillas" (ES).
+- What differs: US "lower half of the breastbone, just below the nipple line". UK "on the breastbone, one finger's width below the nipple line" (SJA). ES "sobre el esternón" (no lower-half landmark; ERC gives one for CPR only, so it was not added, see METHODOLOGY question 18), with "más secas que las de la RCP". No Spanish source gives a nipple line. The infant is placed face up "on your thigh" (US), "along your thigh" (UK), "sobre tus rodillas" (ES).
 - How the app handles it: each file keeps its country's wording (R3 for Spain). Related: C-002.
 - Files: `chest-thrusts` in `us/infant`, `uk/infant`, `es/infant`.
 
@@ -64,9 +64,9 @@ What is the same in all three countries: the sequence (cough or cry check, watch
 
 ### D-010 Lone rescuer without a phone
 
-- What differs: US infant, child and older files say "start CPR and go for help after 1 minute". UK and ES infant and child files say CPR for 1 minute, then take the baby or child with you (UK) or go for help (ES). The UK and ES older files have no such rule, because no UK or ES source gives one for adults.
+- What differs: US infant and child files say "start CPR and go for help after 1 minute". UK and ES infant and child files say CPR for 1 minute, then take the baby or child with you (UK) or go for help (ES). The three older files have no such rule, because no adult source gives one (the ERC text for it is paediatric).
 - How the app handles it: same rule where a source supports it, nothing where none does (R3). US teaching elsewhere is 2 minutes (MedlinePlus, American Red Cross). Related: C-008.
-- Files: `u-call` in all nine files, rule absent in `uk/older` and `es/older`.
+- Files: `u-call` in all nine files, rule absent in `us/older`, `uk/older` and `es/older`.
 
 ### D-011 Under 18 question in the older band
 

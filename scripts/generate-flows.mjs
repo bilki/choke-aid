@@ -109,6 +109,8 @@ export function renderAll(files) {
     '',
     '**All content is pending clinician review unless a file below says otherwise.**',
     '',
+    'The diagrams show step text and branching only. Node notes (for example "Do not squeeze the rib cage") are not drawn, so read the JSON for the full text a user sees.',
+    '',
     '| Country | Age band | Version | Review status | Diagram |',
     '| ------- | -------- | ------- | ------------- | ------- |',
     ...sorted.map(

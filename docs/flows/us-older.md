@@ -22,10 +22,10 @@ flowchart TD
   n_look_mouth["Look in the mouth. If you can see the object, take it out. Never sweep blindly with a finger."]
   n_thrust_check{"Is the object out, or can the person cough, speak or breathe?"}
   n_u_lay["Lay the person on the back on a firm, flat surface."]
-  n_u_call["Shout for help. If no one has called yet, call 911 now on speaker. Send someone to get an AED. If you are alone with no phone, start CPR and go for help after 1 minute."]
+  n_u_call["Shout for help. If no one has called yet, call 911 now on speaker. Send someone to get an AED."]
   n_u_cpr[["Push 30 times. Put the heel of one hand in the center of the chest and your other hand on top, with arms straight. Push down at least 2 inches (5 cm), no more than 2.4 inches (6 cm), 100 to 120 times a minute. Let the chest come back up each time."]]
   n_u_breaths["Look in the mouth. Take out an object only if you can see it. Tilt the head back, lift the chin, pinch the nose and give 2 breaths, about 1 second each."]
-  n_u_check{"Is the person breathing, moving or crying?"}
+  n_u_check{"Is the person breathing or moving?"}
   n_recovered(["Get the person checked by a doctor, even if they seem fine."])
   n_emergency_services(["Emergency help takes over. Follow their instructions."])
   n_assess -->|"Yes, strong cough"| n_cough_watch

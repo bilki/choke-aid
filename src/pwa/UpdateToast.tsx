@@ -7,7 +7,11 @@ import {
   subscribeUpdate,
 } from './updates';
 
-/** In normal page flow under the title, so it never covers protocol buttons or the emergency bar. */
+/**
+ * In normal page flow under the title. App.tsx does not mount it on the
+ * protocol screen, so it can never cover or shift protocol buttons or the
+ * emergency bar. Updates can still be applied from Settings.
+ */
 export default function UpdateToast() {
   const t = useT();
   const { toastVisible } = useSyncExternalStore(

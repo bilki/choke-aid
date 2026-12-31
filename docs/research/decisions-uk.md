@@ -109,7 +109,7 @@ Differences between the UK and US files as actually written (vocabulary aside: c
 - Pregnancy or hard to reach the belly: the US older file has a chest thrust branch (AHA). No UK source read mentions it, so the UK older file has none.
 - Compressions pause number is not stated in either file.
 - Infant back blow position: UK files say along the forearm resting on the thigh (BRC thigh, NHS thigh or forearm, ERC forearm on leg). US file says along the forearm.
-- No-phone adult rule: US older file has "1 minute then go for help". UK older file says not to leave the person to fetch an AED (SJA).
+- No-phone adult rule: the US older file had "1 minute then go for help" but it was removed after review (only paediatric sources). UK older file says not to leave the person to fetch an AED (SJA).
 - Aftercare: UK adds SJA's hospital rule for infants after chest thrusts and children after abdominal thrusts. US notes list warning signs (cough, fever, wheezing) from US sources.
 
 ## Not used, with reason

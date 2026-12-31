@@ -108,6 +108,7 @@ Still required before any file's `reviewStatus` changes from `pending-clinician-
 
 Checked against `src/data/protocols/`. None needed a data change.
 
+0. Review follow-up: the US older file used to carry the 1 minute no-phone rule, citing only the ERC paediatric text. It was removed so all three older files agree. The list below describes the other files.
 1. [research/decisions-es.md](research/decisions-es.md) says that the 1 minute of CPR before leaving for help appears in "ES, UK (infant, child) and US (older)". The data has it in all three US files (infant, child, older) and in the ES and UK infant and child files. The UK and ES older files have no such rule. The docs here use the data.
 2. [research/decisions-us.md](research/decisions-us.md) says the older US flow keeps chest thrusts "as an option (AHA)". The data also cites MedlinePlus and Sacramento County for it. No effect on behaviour.
 3. [research/decisions-us.md](research/decisions-us.md) says the pause length is "not shown in the flow". Confirmed in all nine files.
@@ -120,7 +121,7 @@ Consolidated and deduplicated from the open questions in [research/decisions-us.
 1. **Infant chest thrusts and compressions technique.** The files use two thumbs encircling the chest (ERC, SJA, RCUK 2025). AHA 2025 recommends the heel of one hand for infant choking, and BRC and NHS still teach two fingers. Is two thumbs acceptable in the US and UK? The NHS baby pages (reviewed 2024 and 2026) should be checked again before release. (US-1, UK-1, UK-9; C-002)
 2. **Five initial rescue breaths for the under 8 band in the US.** The US infant and child files give 5 initial breaths (ERC) where MedlinePlus and the American Red Cross start with compressions. Is that acceptable for US lay users? (US-2; C-003)
 3. **Calling before the first back blow.** All files call the emergency number on speaker as soon as the person cannot cough, speak or breathe, before the first back blows (ERC). BRC, SJA and the RCUK adult page say to call after the first cycle, and semFYC says to act first when alone. Is the earlier call acceptable? Should a mild episode ever be reported to emergency services? (UK-2, ES-1; C-007)
-4. **One minute of CPR before leaving for help when alone without a phone.** US teaching is about 2 minutes, ERC says 1 minute. The files use 1 minute. For an adult lone rescuer without a phone, no UK or ES source gives a rule, so those older files say nothing. What should they say? (US-4, UK-4; C-008)
+4. **One minute of CPR before leaving for help when alone without a phone.** US teaching is about 2 minutes, ERC says 1 minute. The files use 1 minute. For an adult lone rescuer without a phone, no UK, ES or US adult source gives a rule, so the three older files say nothing. What should they say? (US-4, UK-4; C-008)
 5. **Where "child" ends.** Should ages 8 to 12 follow the older flow (compressions first) or the child flow with 5 initial breaths (ERC calls them children up to 12)? Should the older file ask "is this a child or teenager, not yet an adult?" and give 5 initial breaths under 18 (UK and ES files, following ERC, RCUK, BHF and semFYC), or always start with compressions as the US older file and AHA do? (US-3, UK-3, ES-5; C-005, C-006)
 6. **Infant back blow position wording.** Is "face down along the forearm, head lower than the body, support the head or jaw" (and "resting on your thigh" in the UK files) enough for a lay user? ERC rests the forearm on the leg. (US-5, UK-7; C-020)
 7. **Blocked airway during rescue breaths.** Is "5 breaths, if the chest does not rise check the mouth, reposition the head and try again" adequate? NHS and ERC 2021 allow up to 5 attempts. (US-6, UK-8)
@@ -134,3 +135,11 @@ Consolidated and deduplicated from the open questions in [research/decisions-us.
 15. **Catalan sources and a Spanish government replacement.** Two Canal Salut pages in Catalan are cited and were translated by meaning into the Spanish text. Is there a Spanish language government source that can replace them? Cruz Roja and SAMUR were unreachable. (ES-10)
 16. **semFYC cited for infant CPR numbers.** The Spanish infant file cites semFYC beside ERC for numbers that semFYC states only for a "niño". Is that acceptable, since ERC states the same numbers? (ES-11)
 17. **Pause length in compressions.** US sources say under 10 seconds and ERC under 5 seconds. No file states it. Should it be added? (US decisions, "Pause length"; C-014)
+18. **Spanish register.** Spanish protocol steps use the "tú" imperative, the Spanish UI uses "usted". Which should the whole app use? Changing the protocol text needs a native clinician or editor, so it was not changed. (review finding)
+19. **Infant chest thrust landmark in Spain.** `es/infant` `chest-thrusts` says "sobre el esternón" (AEPED, Madrid, Gencat). ERC gives "lower half of the sternum" for CPR compressions, and the research read does not show it for choking thrusts. Should the Spanish text add "mitad inferior"? The text was left unchanged. (D-006)
+
+## Update flow notes
+
+The service worker uses `registerType: 'prompt'` and registers once at launch, with no timers. A new version downloads in the background and waits. Nothing reloads until the user taps Update in the toast or in Settings. The toast is not mounted on the protocol screen, so it can never cover or shift protocol buttons or the emergency bar. A press on any protocol button also dismisses it. A dismissed toast returns on the next launch while the worker is still waiting.
+
+Installed iOS web apps are often resumed from memory instead of relaunched, so the launch check can be days apart. This is accepted in exchange for no polling and no surprise reloads. Users can force a check by closing the app from the app switcher.

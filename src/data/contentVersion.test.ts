@@ -13,4 +13,10 @@ describe('contentVersion', () => {
       ]),
     ).toEqual({ version: '2', date: '2025-03-01' });
   });
+  it('picks the highest version on a date tie, whatever the order', () => {
+    const a = { contentVersion: '0.2.0', contentDate: '2026-01-01' };
+    const b = { contentVersion: '0.10.0', contentDate: '2026-01-01' };
+    expect(contentVersion([a, b])?.version).toBe('0.10.0');
+    expect(contentVersion([b, a])?.version).toBe('0.10.0');
+  });
 });

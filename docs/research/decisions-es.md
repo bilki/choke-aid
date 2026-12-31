@@ -124,7 +124,7 @@ Differences between the Spanish files and the US and UK files as actually writte
 - Older band, unconscious: ES and UK ask "child or teenager, not yet an adult" and give 5 breaths if so. US older always starts with compressions.
 - Pregnancy or hard to reach the belly: ES and US older files have a chest thrust branch (semFYC, OCU, AHA). The UK older file has none.
 - Call timing: all three use the ERC rule (call at once on speaker when severe). Spanish pages differ among themselves, like the UK and US pages.
-- Lone rescuer without phone: ES, UK (infant, child) and US (older) say 1 minute of CPR before going for help. The ES older file has no such rule (no source gives it for adults), same as UK older.
+- Lone rescuer without phone: ES, UK and US infant and child files say 1 minute of CPR before going for help. The ES, UK and US older files have no such rule (no source gives it for adults).
 - Aftercare: ES and UK recovered ends say to get medical help even if fine. US says "checked by a doctor" and adds warning signs from US sources.
 - Mouth check wording: all files remove only a visible object. ES wording follows AEPED ("No metas los dedos a ciegas").
 - Source language: ES cites two Catalan pages (Canal Salut) and three English ERC originals alongside the Spanish ones. UK and US cite English only.

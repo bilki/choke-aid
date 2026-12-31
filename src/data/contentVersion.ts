@@ -13,8 +13,19 @@ function str(o: unknown, key: string): string | null {
   return typeof v === 'string' && v.trim() ? v : null;
 }
 
+function compareVersions(a: string, b: string): number {
+  const pa = a.split('.').map((n) => parseInt(n, 10) || 0);
+  const pb = b.split('.').map((n) => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] ?? 0) - (pb[i] ?? 0);
+    if (d !== 0) return d;
+  }
+  return 0;
+}
+
 /**
- * Newest content version and date across protocol files. Reads the optional
+ * Newest content version and date across protocol files (highest version on a
+ * date tie). Reads the optional
  * `contentVersion` and `contentDate` fields defensively, since the data model
  * only gains them later. Returns null when no file has them.
  */
@@ -26,7 +37,12 @@ export function contentVersion(
     const version = str(f, 'contentVersion');
     const date = str(f, 'contentDate');
     if (!version || !date) continue;
-    if (!best || date > best.date) best = { version, date };
+    if (
+      !best ||
+      date > best.date ||
+      (date === best.date && compareVersions(version, best.version) > 0)
+    )
+      best = { version, date };
   }
   return best;
 }

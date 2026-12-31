@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 test('app shell and protocol screen work offline after the first load', async ({
@@ -74,4 +75,12 @@ test('service worker registration does not reload or interrupt the protocol scre
   ).toBe('same-page');
   await expect(page.getByRole('link', { name: /Call 911/ })).toBeVisible();
   await expect(page.getByRole('status')).toHaveCount(0);
+});
+
+test('built service worker only skips waiting on the SKIP_WAITING message', () => {
+  const sw = readFileSync('dist/sw.js', 'utf8');
+  const calls = sw.match(/skipWaiting\(\)/g) ?? [];
+  expect(calls).toHaveLength(1);
+  expect(sw).toMatch(/"SKIP_WAITING"===[\w.]+\.type&&self\.skipWaiting\(\)/);
+  expect(sw).not.toMatch(/clientsClaim|self\.skipWaiting\(\),/);
 });

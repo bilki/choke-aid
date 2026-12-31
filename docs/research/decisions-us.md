@@ -36,7 +36,7 @@ Rule applied (user directive, [METHODOLOGY.md](../METHODOLOGY.md)): US governmen
 ### When to call for help
 
 - Sources: ERC SUP-01: call EMS immediately, speaker on. With no phone, 1 minute of CPR, then go for help. MedlinePlus US-07, US-09, US-10 and Sacramento US-03, US-04: a lone rescuer does about 2 minutes of CPR (5 cycles of 30:2) before calling. Red Cross US-13: call first for a child, 2 minutes first for a baby alone. MedlinePlus US-06: have someone call, and if alone, shout for help and begin first aid. Cleveland Clinic US-23: call yourself on speaker if alone, without delaying first aid.
-- Resolution: call 911 on speaker as soon as the person cannot cough, speak or breathe (before the first technique), and at the latest when they become unresponsive. A lone rescuer without a phone does CPR for 1 minute, then goes for help (ERC wins over the 2 minute rule).
+- Resolution: call 911 on speaker as soon as the person cannot cough, speak or breathe (before the first technique), and at the latest when they become unresponsive. A lone rescuer without a phone does CPR for 1 minute, then goes for help (ERC wins over the 2 minute rule). Infant and child files only: the older file has no such rule after review, because the ERC text is paediatric.
 
 ### Compression depth
 
