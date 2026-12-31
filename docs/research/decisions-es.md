@@ -54,7 +54,7 @@ Rule applied (user directive, [METHODOLOGY.md](../METHODOLOGY.md)): Spanish sour
 ### Compression depth
 
 - Sources: SUMMA 112 ES-09: "entre 4 y 5 centímetros" (adult). ERC ES: at least one third of the chest, and for adolescents the adult 5 to 6 cm, never more than 6 cm. ERC lay booklet SUP-03: adult 5 to 6 cm. No Spanish source gives centimetres for an infant or a child.
-- Resolution: older 5 to 6 cm (supranational wins over SUMMA 112). Infant and child: "al menos un tercio del grosor del tórax" with no centimetres, since no ES or ERC text read gives a figure. The UK files add about 4 cm and about 5 cm from UK sources, so this is a cross-country difference in the data, not a clinical one. Clinician: check.
+- Resolution: older 5 to 6 cm (supranational wins over SUMMA 112). Infant and child: "al menos un tercio del grosor (unos 4 cm)" and "(unos 5 cm)". Updated after the owner's answer of 2026-12-31 (M13): the ERC English 2025 paediatric text names 4 cm and 5 cm as ILCOR approximations ("can only be approximations"), so the fraction stays first and the cm figure is approximate. The CERCP translation gives the fraction only. Same figures as the UK files. Clinician: check.
 
 ### Compression rate and ratio
 
@@ -99,7 +99,7 @@ Rule applied (user directive, [METHODOLOGY.md](../METHODOLOGY.md)): Spanish sour
 ### 061
 
 - Source: semFYC lists "112 o 061". No other source read mentions 061.
-- Resolution: the number 112 is the only call number in the text. Each `call-help` node carries the note "También puedes llamar al 061" (semFYC). Clinician: check whether this adds confusion for a panicking user.
+- Resolution: the number 112 is the only call number in the text. The note "También puedes llamar al 061" was removed from the three `call-help` nodes on 2026-12-31 (M12): one source only (R4), and the app should show one emergency number.
 
 ## Age bands
 
@@ -112,22 +112,22 @@ No Spanish source demands a different threshold. `COUNTRY_AGE_BAND_THRESHOLDS_MO
 
 Differences between the Spanish files and the US and UK files as actually written in `src/data/protocols/`:
 
-- Emergency number: 112 (ES), 999 with a note on 112 (UK), 911 (US). Spain adds the note "También puedes llamar al 061", sourced from semFYC.
+- Emergency number: 112 (ES), 999 with a note on 112 (UK), 911 (US). Spain has 112 only (the 061 note was removed).
 - Language and voice: ES uses "tú" imperatives and "insuflaciones" for breaths. US and UK use English imperatives.
 - Back blows: ES "hasta 5", UK "up to 5", US "5" (US child and older use 5).
-- Depth: ES infant and child say "al menos un tercio del grosor del tórax" with no centimetres. UK says about 4 cm (infant) and about 5 cm (child). US says about 1.5 inches or 4 cm and 2 inches or 5 cm (see `us/*.en.json`). ES older "de 5 a 6 cm". UK older "at least 5 cm, no more than 6 cm". US older "at least 2 inches (5 cm), no more than 2.4 inches (6 cm)".
+- Depth: ES infant and child say "al menos un tercio del grosor (unos 4 cm)" and "(unos 5 cm)". UK says about 4 cm (infant) and about 5 cm (child). US says about 1.5 inches or 4 cm and 2 inches or 5 cm (see `us/*.en.json`). ES older "de 5 a 6 cm". UK older "at least 5 cm, no more than 6 cm". US older "at least 2 inches (5 cm), no more than 2.4 inches (6 cm)".
 - Infant technique: ES, UK and US all use two thumbs encircling (ERC). Spanish sources (Gencat, Madrid, ERC ES) already teach two thumbs, so unlike the UK and US there is no national conflict on this step.
 - Infant back blow position: ES "boca abajo sobre tu antebrazo, cabeza sujeta y más baja que el pecho". UK adds "resting on your thigh". ES says nothing about the thigh (AEPED, Gencat, Madrid do not).
 - Chest thrusts position: ES says "sobre el esternón", no nipple line. UK says "one finger's width below the nipple line" (SJA). No Spanish source gives that.
-- AED: neither ES nor the other files give AED steps. The UK and US files tell the rescuer to send someone for an AED. The ES files do not, because no Spanish source read (and not the ES extract of ERC) mentions it. See open question 8.
-- Pinching the nose for breaths: UK and US child and older files say "pinch the nose". ES files do not, because no ES source read gives it. See open question 7.
+- AED: no file gives AED steps. The UK, US and (since 2026-12-31, M14) ES files tell the rescuer to send someone for a DEA. The ES text follows the ERC paediatric 2025 text (second rescuer fetches the AED; a lone rescuer prioritises calling and CPR).
+- Pinching the nose for breaths: UK, US and (since 2026-12-31, M14) ES child and older files say to pinch the nose. ERC does not state it, so the ES text cites the NHS child resuscitation page ("Close the soft part of their nose using the index finger and thumb").
 - Older band, unconscious: ES and UK ask "child or teenager, not yet an adult" and give 5 breaths if so. US older always starts with compressions.
 - Pregnancy or hard to reach the belly: ES and US older files have a chest thrust branch (semFYC, OCU, AHA). The UK older file has none.
 - Call timing: all three use the ERC rule (call at once on speaker when severe). Spanish pages differ among themselves, like the UK and US pages.
 - Lone rescuer without phone: ES, UK and US infant and child files say 1 minute of CPR before going for help. The ES, UK and US older files have no such rule (no source gives it for adults).
 - Aftercare: ES and UK recovered ends say to get medical help even if fine. US says "checked by a doctor" and adds warning signs from US sources.
 - Mouth check wording: all files remove only a visible object. ES wording follows AEPED ("No metas los dedos a ciegas").
-- Source language: ES cites two Catalan pages (Canal Salut) and three English ERC originals alongside the Spanish ones. UK and US cite English only.
+- Source language: ES cites two Catalan pages (Canal Salut), the English ERC originals and, in the child and older files, one English NHS page alongside the Spanish ones. UK and US cite English only. Catalan citations were dropped from nodes that AEPED, CERCP or Madrid already support (M15).
 
 ## Not used, with reason
 
@@ -141,6 +141,8 @@ Differences between the Spanish files and the US and UK files as actually writte
 - Chest thrusts in infants "sobre las rodillas" vs "en el regazo": the infant file says "sobre tus rodillas" (ERC ES, Gencat).
 
 ## Open medical questions
+
+Status after the owner's answers of 2026-12-31 (full list and reasons in the "Medical questions" section of [METHODOLOGY.md](../METHODOLOGY.md), where these are ES-n): 1 is M3 (default kept), 2 is M12 (061 removed), 3 is M11 (default kept), 4 is M13 (cm added), 5 is M5 (answered automatically from a profile age), 6 is M10 (landmark kept), 7 and 8 are M14 (added), 9 is M9 (default kept), 10 is M15 (Catalan dropped where Spanish sources support the step), 11 is M16 (semFYC dropped from infant CPR numbers). The original questions are kept below.
 
 1. Is calling 112 before the first back blow (ERC, AEPED, Madrid, Gencat) acceptable when semFYC says act first when alone?
 2. Should the app mention 061 at all? Only semFYC lists it.

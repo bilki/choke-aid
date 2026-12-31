@@ -45,7 +45,7 @@ Rule applied (user directive, [METHODOLOGY.md](../METHODOLOGY.md)): UK sources (
 
 - Sources: RCUK UK-16, UK-18 and BHF UK-22: paediatric means 0 to 18, with 5 initial breaths. BRC and NHS: child is 1 year to puberty. SJA: no upper age. BHF and ERC: "if in doubt between a child and an adult, use the adult steps".
 - Resolution: the shared age bands are kept (see below). The older file asks "Is this a child or teenager, not yet an adult?" before CPR. Under 18: 5 breaths, then compressions at 5 to 6 cm. Adult, or not sure: compressions first. This is the only structural difference from the US older file, which has no such question. It follows the UK and ERC statement that children up to 18 get 5 initial breaths.
-- Clinician: check. The question relies on the rescuer judging age, which ERC and BHF allow.
+- Owner decision (M5, 2026-12-31): the question is answered automatically from the age in months when the flow runs from a stored profile (under 216 months gives the 5 breaths), and asked when there is no profile. Clinician: check. The question relies on the rescuer judging age, which ERC and BHF allow.
 
 ### Compression depth
 
@@ -122,6 +122,8 @@ Differences between the UK and US files as actually written (vocabulary aside: c
 - Drowning and 15:2: out of scope.
 
 ## Open medical questions
+
+Status after the owner's answers of 2026-12-31 (full list and reasons in the "Medical questions" section of [METHODOLOGY.md](../METHODOLOGY.md)): 1 is M1 (owner decision, two thumbs kept), 2 is M3 (default kept), 3 is M5 (auto answer from a profile age, asked otherwise), 4 is M4 (default kept), 5 is M9 (default kept), 6 is M10 (searched again, ERC and RCUK have no text, UK file stays without), 7 is M6 (default kept), 8 is M7 (default kept), 9 is M1 (NHS baby pages still to be re-checked before release). The original questions are kept below.
 
 1. Is it acceptable that UK infants get two-thumb chest thrusts and compressions (ERC, SJA, RCUK 2025) when BRC and NHS still teach two fingers?
 2. Is calling 999 before the first back blow (ERC, RCUK paediatric) acceptable when BRC, SJA and the RCUK adult page say to call after the first cycle?

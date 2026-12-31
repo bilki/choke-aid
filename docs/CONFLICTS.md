@@ -2,7 +2,7 @@
 
 Every real disagreement found between sources during Phase 2, how it was resolved under the hierarchy in [METHODOLOGY.md](METHODOLOGY.md), and which data files carry the result. Source ids (US-nn, UK-nn, ES-nn, SUP-nn) refer to [SOURCES.md](SOURCES.md) and the notes in [research/](research/README.md). The longer reasoning per country is in [decisions-us.md](research/decisions-us.md), [decisions-uk.md](research/decisions-uk.md) and [decisions-es.md](research/decisions-es.md). Differences that are not a clash of sources are in [DIFFERENCES.md](DIFFERENCES.md).
 
-**All resolutions are pending clinician review.** Entries marked "clinician: check" are the places where the rule changes what a national source says in a clinically important way. The matching questions are in the list at the end of [METHODOLOGY.md](METHODOLOGY.md).
+**All resolutions are pending clinician review.** Entries marked "clinician: check" are the places where the rule changes what a national source says in a clinically important way. The matching questions (M1 to M19) and their status are in [METHODOLOGY.md](METHODOLOGY.md), section "Medical questions for the owner and the clinician".
 
 Date and reviewer on every entry: 2026-12-31 (sandbox clock, see the limitations in METHODOLOGY.md), written by the implementing agent, not yet reviewed by a clinician.
 
@@ -28,6 +28,7 @@ Date and reviewer on every entry: 2026-12-31 (sandbox clock, see the limitations
 - Source A: AHA 2025 US-18 and MedlinePlus US-07: "The heel-of-1-hand technique for chest thrusts is now recommended for infants with severe FBAO." Place it "on the middle of the breastbone just below the nipples". British Red Cross UK-03 and UK-04 and NHS UK-07 and UK-08: two fingers, "just below the nipples". Sacramento US-04: "two or three fingers".
 - Source B: ERC 2025 SUP-01: "two-thumbs encircling technique to perform chest thrusts ... compressing the sternum more sharply". St John Ambulance UK-11 and UK-14 and RCUK UK-16 and UK-18 agree.
 - Resolution: two thumbs side by side, fingers around the chest, lower half of the breastbone (R1). Two fingers are dropped. The AHA 2025 text also says "The long-used 2-finger technique for infant CPR is no longer recommended".
+- Owner decision (M1, 2026-12-31): keep two thumbs, because supranational sources (ERC, ILCOR) win over national ones. Not a clinician sign off.
 - Clinician: check. This is the strongest departure from AHA, BRC and NHS in the files. In Spain no national conflict exists: Canal Salut ES-06 and Comunidad de Madrid ES-08 already teach two thumbs.
 - Files: `us/infant.en.json` (`chest-thrusts`, `u-cpr`), `uk/infant.en.json` (same nodes), `es/infant.es.json` (same nodes).
 
@@ -51,6 +52,7 @@ Date and reviewer on every entry: 2026-12-31 (sandbox clock, see the limitations
 - Source A: BRC and NHS: child is 1 year to puberty. AHA and MedlinePlus US-10, US-11: puberty. semFYC ES-02: "Si es un niño, primero realice 5 insuflaciones". No Spanish source gives an upper age.
 - Source B: RCUK UK-16: "Paediatric patients are defined as persons aged 0-18 years of age." ERC SUP-01: children 1 to 12, adolescents 13 to 18, 5 initial breaths up to 18, but "if the rescuer considers a person to be an adult, they should use the adult algorithm". BHF UK-22: "If in doubt between a child or an adult, refer to the adult CPR steps."
 - Resolution: UK and ES older files ask "Is this a child or teenager, not yet an adult?" (UK) or "¿Es un niño o un adolescente, todavía no un adulto?" (ES). Under 18 gets 5 initial breaths, an adult or "not sure" starts with compressions (R1). The US older file has no such question and always starts with compressions, because every US source read does (R5 for the US, see D-011).
+- Owner decision (M5, 2026-12-31): when the Protocol screen runs from a stored profile, the question is answered automatically from the profile's age in months (under 216 months gives the 5 breaths, 216 or more starts compressions). With no profile, or an age group button, it is still asked, because the older band includes adults. The `u-age` node carries `autoAnswer` in both files.
 - Clinician: check. The question relies on the rescuer judging age.
 - Files: `uk/older.en.json` (`u-age`, `u-breaths5`), `es/older.es.json` (same nodes), `us/older.en.json` (no question).
 
@@ -59,6 +61,7 @@ Date and reviewer on every entry: 2026-12-31 (sandbox clock, see the limitations
 - Source A: Sacramento US-02, US-03: 8 years separates "child" from "adults and children 8 or older". ERC SUP-01 uses 8 years (25 kg) for AED mode and for one or two hands.
 - Source B: MedlinePlus US-10, BRC, NHS: until puberty. ERC SUP-01 and AHA education text US-20: child 1 to 12, adolescent 13 to 18. RCUK, BHF: child 1 to 18.
 - Resolution: the shared bands are kept, 0 to under 12 months, 12 to under 96 months (8 years), 96 to under 216 months, adults included. The choking technique is the same from 1 year up and CPR differs only by hands and depth. No country override is needed. See the age band section of [METHODOLOGY.md](METHODOLOGY.md).
+- Owner decision (M5, 2026-12-31): keep the 8 year line for the US (AHA, American Red Cross and Sacramento use 8). The UK and ES older files already give 5 initial breaths to anyone under 18 (ERC).
 - Files: `src/domain/age.ts` (thresholds), `ageCoverage` in all nine files.
 
 ### C-007 When to call for help during choking
@@ -73,7 +76,7 @@ Date and reviewer on every entry: 2026-12-31 (sandbox clock, see the limitations
 
 - Source A: Sacramento US-03, US-04: "If you are alone with the child give two minutes of CPR before calling 911." MedlinePlus US-07, US-09, US-10 and the American Red Cross US-13 (baby alone): about 2 minutes. BRC UK-04, UK-05: "call 999 after you've spent one minute giving them rescue breaths and chest compressions". NHS UK-08: "continue resuscitation for about 1 minute before trying to get help".
 - Source B: ERC 2025 SUP-01: "A single rescuer without a mobile phone, should perform CPR for 1 min before going to seek help." Call at once on speaker if a phone is available. RCUK UK-16, UK-18 and SJA UK-14: call first, 1 minute only without a phone.
-- Resolution: if no one has called yet, call now on speaker. A lone rescuer without a phone does 1 minute of CPR, then goes for help (R1). No UK, ES or US adult source gives a no-phone rule for adults (the only source behind it is the ERC paediatric text), so the three older files say only to send someone for an AED (UK, US) or to call (ES). Review finding: the US older file used to carry the rule and it was removed.
+- Resolution: if no one has called yet, call now on speaker. A lone rescuer without a phone does 1 minute of CPR, then goes for help (R1). No UK, ES or US adult source gives a no-phone rule for adults (the only source behind it is the ERC paediatric text), so the three older files say only to send someone for an AED and, in the UK and ES older files, not to leave the person to fetch it. Review finding: the US older file used to carry the rule and it was removed.
 - Clinician: check, for the US where the teaching is 2 minutes.
 - Files: `u-call` in `us/infant`, `us/child`, `uk/infant`, `uk/child`, `es/infant`, `es/child`. `us/older`, `uk/older` and `es/older` have no no-phone rule.
 
@@ -90,7 +93,7 @@ Date and reviewer on every entry: 2026-12-31 (sandbox clock, see the limitations
 
 - Source A: US pages give fixed values, infant about 1.5 inches (4 cm), child about 2 inches (5 cm), adult at least 2 inches (US-02, US-04, US-09, US-10, US-11, US-13). SUMMA 112 ES-09 for adults: "entre 4 y 5 centímetros". BRC gives no centimetres.
 - Source B: ERC 2025 SUP-01: "Depress the chest by at least one third of the antero-posterior dimension. Use the adult depth recommendation of 5 to 6 cm in adolescents and do not exceed a depth of 6 cm at any age." NHS UK-08: "Push down 4cm (for a baby or infant) or 5cm (a child), which is approximately one-third of the chest depth."
-- Resolution: use both the fraction and the number where a source gives one. Infant "one third of the chest, about 1.5 inches (4 cm)" (US) or "about 4 cm" (UK). Child about 2 inches (5 cm) (US) or about 5 cm (UK). Older at least 2 inches (5 cm), no more than 2.4 inches (6 cm) (US) or at least 5 cm, no more than 6 cm (UK), "de 5 a 6 cm" (ES). The 2.4 inch figure is 6 cm converted, no source states it in inches. SUMMA 112 "4 to 5 cm" is not used (R1). The ES infant and child files say "al menos un tercio del grosor del tórax" with no centimetres (R3).
+- Resolution: use both the fraction and the number where a source gives one. Infant "one third of the chest, about 1.5 inches (4 cm)" (US) or "about 4 cm" (UK). Child about 2 inches (5 cm) (US) or about 5 cm (UK). Older at least 2 inches (5 cm), no more than 2.4 inches (6 cm) (US) or at least 5 cm, no more than 6 cm (UK), "de 5 a 6 cm" (ES). The 2.4 inch figure is 6 cm converted, no source states it in inches. SUMMA 112 "4 to 5 cm" is not used (R1). The ES infant and child files say "al menos un tercio del grosor (unos 4 cm)" and "(unos 5 cm)" since the owner decision of 2026-12-31 (M13): ERC 2025 SUP-01 states "The ERC recognises that the ILCOR CoSTR recommended age-related absolute compression depths of 4 cm and 5 cm can only be approximations, as the anteroposterior diameter of the thorax increases continuously during growth." and then "Therefore, the ERC recommends depressing the lower half of the sternum by at least one third of the anteroposterior diameter of the chest." ERC 2021 (SUP-04) gave the 2015 values as "(infant 4 cm, child 5 cm)" and said "Visually determining depth in cm is near impossible". The fraction therefore stays first and the cm figure is given as approximate. The CERCP translation of ERC has the fraction only.
 - Clinician: check, for Spain.
 - Files: `u-cpr` node in all nine files.
 
@@ -150,6 +153,7 @@ Date and reviewer on every entry: 2026-12-31 (sandbox clock, see the limitations
 
 - Source A: AHA 2025 US-18 (figure footnote), MedlinePlus US-06, Sacramento US-01 ("markedly obese persons or in late stages of pregnancy"), AHA Spanish highlights ES-05: use 5 chest thrusts instead. semFYC ES-02: "realice las compresiones en el tercio inferior del tórax". OCU ES-10: fist "en mitad del esternón".
 - Source B: ERC adult first aid text SUP-02, as read: no such alternative. No UK source mentions it.
+- Decision (M10, 2026-12-31): the UK older file stays without it. ERC First Aid 2025, ERC paediatric 2025, the ERC lay booklet and the RCUK pages were searched again and none describes chest thrusts for pregnancy or obesity (the only mention is general: "Back blows, abdominal and chest thrusts are reserved for persons who have signs of severe complete airway obstruction, such as inability to cough or speak."). The Spanish landmark stays as semFYC states it.
 - Resolution: the US and ES older files keep a decision "late pregnancy or cannot reach around the belly?" with chest thrusts. The US position is the middle of the breastbone between the nipples. The ES position is the lower third of the chest (semFYC, the Spanish source that gives the place), and OCU is not used (R4). The UK older file has none (R3). Not conflicting with ERC, which is silent.
 - Clinician: check.
 - Files: `us/older.en.json` (`which-thrust`, `chest-thrusts`), `es/older.es.json` (same nodes).
@@ -182,8 +186,7 @@ Date and reviewer on every entry: 2026-12-31 (sandbox clock, see the limitations
 
 - Source A: semFYC ES-02: "112 o 061".
 - Source B: AEPED, Canal Salut, Madrid, ERC ES: 112 only.
-- Resolution: 112 is the only number in the step text. Each ES `call-help` node carries the note "También puedes llamar al 061" (semFYC). This is the only place a single source is kept, because it is an additional number and not a clinical step (exception to R4).
-- Clinician: check, whether it adds confusion.
+- Resolution (M12, 2026-12-31): 112 is the only number in the text. The note "También puedes llamar al 061" (semFYC only) was removed from the three ES `call-help` nodes: it rested on one source (R4), and the owner wants only the emergency number visible. An earlier version kept it as an exception to R4.
 - Files: `es/infant.es.json`, `es/child.es.json`, `es/older.es.json` (`call-help`).
 
 ### C-023 Recovery position

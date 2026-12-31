@@ -10,14 +10,14 @@ What is the same in all three countries: the sequence (cough or cry check, watch
 
 ### D-001 Emergency number
 
-- Countries and sources: US 911. UK 999, with a note that 112 also reaches the emergency services (SJA, RCUK, NHS). Spain 112, with a note "También puedes llamar al 061" (semFYC only).
+- Countries and sources: US 911. UK 999, with a note that 112 also reaches the emergency services (SJA, RCUK, NHS). Spain 112 only (the 061 note from semFYC was removed, M12).
 - How the app handles it: the number is in the `call-help` and `u-call` text of each file and in the always visible emergency bar, driven by the country (see `src/domain/countries.ts`).
 - Files: all nine. Related: C-007, C-022.
 
 ### D-002 Language and register
 
 - What differs: US and UK English. Spanish files use the "tú" imperative and "insuflaciones" for rescue breaths, "compresiones abdominales" for abdominal thrusts, "manos libres" for speakerphone.
-- How the app handles it: the language follows the country and cannot be changed. The Spanish protocol steps use the "tú" imperative because they are short urgent commands copied from the register of the Spanish first aid sources (AEPED, Madrid, Gencat, semFYC). The Spanish UI chrome (banner, settings, onboarding) uses "usted". The mismatch is known and left as is; see the open question on register in METHODOLOGY. No file is a translation of another, each follows its own country's sources.
+- How the app handles it: the language follows the country and cannot be changed. The Spanish protocol steps use the "tú" imperative because they are short urgent commands copied from the register of the Spanish first aid sources (AEPED, Madrid, Gencat, semFYC). The Spanish UI chrome (banner, settings, onboarding) also uses "tú" since the owner decision of 2026-12-31 (M18), so the app is consistent. No file is a translation of another, each follows its own country's sources.
 - Files: all nine.
 
 ### D-003 Spelling and units
@@ -40,14 +40,14 @@ What is the same in all three countries: the sequence (cough or cry check, watch
 
 ### D-006 Infant chest thrust position
 
-- What differs: US "lower half of the breastbone, just below the nipple line". UK "on the breastbone, one finger's width below the nipple line" (SJA). ES "sobre el esternón" (no lower-half landmark; ERC gives one for CPR only, so it was not added, see METHODOLOGY question 18), with "más secas que las de la RCP". No Spanish source gives a nipple line. The infant is placed face up "on your thigh" (US), "along your thigh" (UK), "sobre tus rodillas" (ES).
+- What differs: US "lower half of the breastbone, just below the nipple line". UK "on the breastbone, one finger's width below the nipple line" (SJA). ES "sobre el esternón" (no lower-half landmark; ERC gives one for CPR only, so it was not added, see METHODOLOGY M19), with "más secas que las de la RCP". No Spanish source gives a nipple line. The infant is placed face up "on your thigh" (US), "along your thigh" (UK), "sobre tus rodillas" (ES).
 - How the app handles it: each file keeps its country's wording (R3 for Spain). Related: C-002.
 - Files: `chest-thrusts` in `us/infant`, `uk/infant`, `es/infant`.
 
 ### D-007 CPR depth, infant and child
 
-- What differs: US "one third of the chest, about 1.5 inches (4 cm)" for infants and "about 2 inches (5 cm)" for children. UK about 4 cm and about 5 cm. ES "al menos un tercio del grosor del tórax" for both, with no centimetres, because no Spanish or ERC text read gives one.
-- How the app handles it: Spain shows the fraction only (R3). Open question for the clinician. Related: C-009.
+- What differs: US "one third of the chest, about 1.5 inches (4 cm)" for infants and "about 2 inches (5 cm)" for children. UK about 4 cm and about 5 cm. ES "al menos un tercio del grosor (unos 4 cm)" for infants and "(unos 5 cm)" for children, from the ERC 2025 approximations (M13). The remaining difference is units and wording only.
+- How the app handles it: each country shows the fraction and the approximate figure in its units. Related: C-009.
 - Files: `u-cpr` in the infant and child files of all three countries.
 
 ### D-008 CPR depth, older band
@@ -70,26 +70,26 @@ What is the same in all three countries: the sequence (cough or cry check, watch
 
 ### D-011 Under 18 question in the older band
 
-- What differs: UK and ES older files ask "Is this a child or teenager, not yet an adult?" and give 5 initial breaths if so, then compressions. The US older file always starts with compressions.
+- What differs: UK and ES older files ask "Is this a child or teenager, not yet an adult?" and give 5 initial breaths if so, then compressions. When the flow runs from a stored profile the app answers it from the profile's age (under 216 months is a child or teenager) and does not show it; with no profile it is asked. The US older file always starts with compressions.
 - How the app handles it: UK and ES follow ERC, RCUK, BHF and semFYC. The US sources read all start with compressions for the older band. "If you are not sure, treat the person as an adult" in both. Related: C-005.
 - Files: `uk/older.en.json` and `es/older.es.json` (`u-age`, `u-breaths5`), `us/older.en.json` (none).
 
 ### D-012 Pinching the nose for rescue breaths
 
-- What differs: US and UK child and older files say "pinch the nose". The ES child and older files do not, because no Spanish source read says it.
-- How the app handles it: Spain leaves it out (R3). Open question for the clinician.
+- What differs: US, UK and ES child and older files say to pinch the nose (ES: "Pellízcale la nariz"). The ES infant file does not, as in the UK and US infant files (mouth over mouth and nose).
+- How the app handles it: the ES text was added on the owner's instruction (M14). ERC does not state it, so the NHS child resuscitation page (English, cited as "original en inglés") is the source. Related: METHODOLOGY M14.
 - Files: `u-breaths`, `u-breaths2` in the child and older files.
 
 ### D-013 Defibrillator (AED)
 
-- What differs: US and UK files say "Send someone to get an AED" in `u-call` (UK older: "If someone else can, send them for an AED. Do not leave the person to fetch one yourself"). ES files do not mention a defibrillator, because no Spanish source read does. The files give no AED operating steps in any country.
-- How the app handles it: Spain leaves it out (R3). Open question for the clinician.
+- What differs: US and UK files say "Send someone to get an AED" in `u-call` (UK older: "If someone else can, send them for an AED. Do not leave the person to fetch one yourself"). ES files now say "Si hay alguien más, envíalo a buscar un DEA (desfibrilador)" (older: "No dejes a la persona para ir a buscarlo tú"), from ERC paediatric 2025 (M14). The files give no AED operating steps in any country.
+- How the app handles it: same rule in all three countries. Related: METHODOLOGY M14.
 - Files: `u-call` in all nine files.
 
 ### D-014 Chest thrusts for late pregnancy or when the belly cannot be reached
 
 - What differs: US and ES older files have a decision and chest thrusts (US: middle of the breastbone between the nipples. ES: lower third of the chest, "hacia ti"). The UK older file has none. Infant and child files have none.
-- How the app handles it: only where a national source gives it. Related: C-016.
+- How the app handles it: only where a national source gives it. The owner's question of whether the UK file should have it (M10) was answered by searching ERC and RCUK again: neither has it, so the UK file stays without. The Spanish landmark stays as semFYC states it. Related: C-016.
 - Files: `us/older.en.json`, `es/older.es.json` (`which-thrust`, `chest-thrusts`).
 
 ### D-015 Aftercare
@@ -112,8 +112,8 @@ What is the same in all three countries: the sequence (cough or cry check, watch
 
 ### D-018 Source languages and origin
 
-- What differs: US and UK files cite English sources only. ES files cite Spanish sources plus two Catalan pages (Canal Salut, "en catalán") and three English ERC originals beside the CERCP translation. The Spanish text of the node was written from them.
-- How the app handles it: the title of each Catalan source says it is in Catalan. Open question for the clinician.
+- What differs: US and UK files cite English sources only. ES files cite Spanish sources plus two Catalan pages (Canal Salut, "en catalán"), the English ERC originals beside the CERCP translation, and in the child and older files one NHS page in English. The Spanish text of the node was written from them.
+- How the app handles it: the title of each Catalan or English source says so. Catalan citations were dropped from every node that a Spanish source (AEPED, CERCP, Madrid) already supports (M15). Related: METHODOLOGY M15.
 - Files: `sources` of all three `es/*.es.json`.
 
 ### D-019 Child CPR hands and head position

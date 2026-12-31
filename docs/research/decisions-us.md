@@ -31,7 +31,7 @@ Rule applied (user directive, [METHODOLOGY.md](../METHODOLOGY.md)): US governmen
 
 - Sources: ERC says children up to 18 get 5 initial breaths (SUP-01), but also "if the rescuer considers a person to be an adult, they should use the adult algorithm" and adult lay CPR is compressions first (SUP-03, SUP-02). MedlinePlus US-08 and US-11, Red Cross US-14, AHA 2025 (adult): compressions first, with a visible object check before breaths.
 - Resolution: compressions first, then look in the mouth, then 2 breaths. The older band shares the adult flow, so this follows ERC adult and the US sources, which agree. No conflict is resolved against a source.
-- Clinician: check. Should ages 8 to 12 (ERC "child") get the 5 initial breaths? See the open questions.
+- Owner decision (M5, 2026-12-31): the bands stay, ages 8 to 12 follow the older flow (compressions first) in the US. Clinician: check.
 
 ### When to call for help
 
@@ -87,6 +87,8 @@ Rule applied (user directive, [METHODOLOGY.md](../METHODOLOGY.md)): US governmen
 - Opioid and naloxone, drowning, hands-only CPR for untrained adults: out of scope.
 
 ## Open medical questions
+
+Status after the owner's answers of 2026-12-31 (full list and reasons in the "Medical questions" section of [METHODOLOGY.md](../METHODOLOGY.md)): 1 is M1 (owner decision: two thumbs kept, ERC wins), 2 is M2 (still open, clinician), 3 is M5 (owner decision: bands kept), 4 is M4 and C-008 (default kept), 5 is M6 (default kept), 6 is M7 (default kept), 7 is M8 (default kept, second attempt to read AHA failed, see METHODOLOGY for an open secondary review). The original questions are kept below.
 
 1. Is it acceptable that the US infant chest thrust technique follows ERC (two thumbs) rather than AHA 2025 (heel of one hand)?
 2. Is it acceptable that US infants and children (under 8) get 5 initial breaths, where MedlinePlus and Red Cross start with compressions?

@@ -25,7 +25,7 @@ Done:
 
 Still open before Phase 2 can be called finished:
 
-- **Clinician review** of the protocols, answering the list "Unresolved medical questions for the owner" in [METHODOLOGY.md](METHODOLOGY.md). Until then every file stays `pending-clinician-review`.
+- **Clinician review** of the protocols, answering the open question and confirming the defaults in "Medical questions for the owner and the clinician" in [METHODOLOGY.md](METHODOLOGY.md). Until then every file stays `pending-clinician-review`.
 
 ## Phase 3: Protocol UX
 

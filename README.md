@@ -10,7 +10,7 @@ Phase 1 (walking skeleton) is implemented: installable offline PWA, country and 
 
 Phase 2 (research and protocols) has written step by step choking and CPR protocols for the United States, the United Kingdom and Spain, each for three age bands (under 1 year, 1 to under 8 years, 8 years to 18 with adults). Every step cites its sources. Protocol mode shows the decision flow with large buttons.
 
-**Pending clinician review.** All protocol files carry `reviewStatus: pending-clinician-review`, and the app says so in Protocol mode. A clinician or certified first aid instructor should review them before public release. The open medical questions are listed in [docs/METHODOLOGY.md](docs/METHODOLOGY.md#unresolved-medical-questions-for-the-owner).
+**Pending clinician review.** All protocol files carry `reviewStatus: pending-clinician-review`, and the app says so in Protocol mode. A clinician or certified first aid instructor should review them before public release. The medical questions, with the owner decisions and defaults applied, are listed in [docs/METHODOLOGY.md](docs/METHODOLOGY.md#medical-questions-for-the-owner-and-the-clinician).
 
 The Guide is still a stub. There is no voice and no animation yet. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
