@@ -4,89 +4,98 @@
 
 - Country: ES (es)
 - Age band: older (96 to under 216 months)
-- Content version: 0.2.1 (2026-12-31)
+- Content version: 0.3.0 (2026-12-31)
 - Review status: pending-clinician-review
 
 ```mermaid
 flowchart TD
   start((Start)) --> n_assess
   n_assess{"¿La persona puede toser, hablar o respirar?"}
-  n_cough_watch["Dile que siga tosiendo. No le des golpes en la espalda ni le metas los dedos en la boca. Quédate a su lado y vigílala."]
+  n_cough_watch["Dile que siga tosiendo y quédate a su lado."]
   n_cough_check{"¿La tos es débil o no suena, o le cuesta respirar?"}
-  n_call_help["Pide ayuda en voz alta. Que alguien llame al 112. Si estás solo, llama al 112 con el manos libres. No retrases la maniobra."]
-  n_back_blows["Colócate detrás de la persona e inclínala hacia delante. Da hasta 5 golpes secos y firmes entre los omóplatos con el talón de la mano."]
+  n_call_help["Llama al 112 y ponlo en manos libres. (phone)"]
+  n_call_shout["Pide ayuda a gritos y que alguien llame al 112. (no phone)"]
+  n_bb_position["Colócate detrás, inclina a la persona hacia delante y sujeta su pecho."]
+  n_back_blows["Da hasta 5 golpes secos entre los omóplatos con el talón de la mano."]
   n_back_check{"¿Ha salido el objeto, o la persona tose, habla o respira?"}
-  n_which_thrust{"¿Está en las últimas fases del embarazo, es muy obesa o no puedes rodear su abdomen?"}
-  n_abdominal_thrusts["Colócate detrás y rodea su abdomen con los brazos. Cierra el puño y ponlo entre el ombligo y el final del esternón. Cúbrelo con tu otra mano. Tira con fuerza hacia dentro y hacia arriba, hasta 5 veces."]
-  n_chest_thrusts["Rodea su pecho con los brazos. Cierra el puño y ponlo en el tercio inferior del tórax. Cúbrelo con tu otra mano. Comprime con fuerza hacia ti, hasta 5 veces."]
-  n_look_mouth["Mira en la boca. Si ves el objeto con claridad, sácalo. No metas los dedos a ciegas."]
+  n_which_thrust{"¿Embarazo avanzado, obesidad o no puedes rodear su abdomen?"}
+  n_at_position["Colócate detrás, rodea su abdomen y pon el puño entre ombligo y esternón."]
+  n_abdominal_thrusts["Da hasta 5 tirones hacia dentro y arriba, con la otra mano encima."]
+  n_ct_position["Colócate detrás, rodea su pecho, puño en el tercio inferior del tórax."]
+  n_chest_thrusts["Cubre el puño con tu otra mano y comprime hacia ti, hasta 5 veces."]
   n_thrust_check{"¿Ha salido el objeto, o la persona tose, habla o respira?"}
   n_u_lay["Túmbala con cuidado en el suelo, boca arriba."]
-  n_u_call["Pide ayuda en voz alta. Si nadie ha llamado todavía, llama ya al 112 con el manos libres. Si hay alguien más, envíalo a buscar un DEA (desfibrilador). No dejes a la persona para ir a buscarlo tú."]
-  n_u_look["Mira en la boca. Si ves el objeto con claridad, sácalo. No metas los dedos a ciegas."]
+  n_u_look["Mira en la boca y saca el objeto solo si lo ves con claridad."]
   n_u_age{"¿Es un niño o un adolescente, todavía no un adulto?"}
-  n_u_breaths5["Inclina la cabeza hacia atrás y levanta la barbilla. Pellízcale la nariz y cubre su boca con la tuya. Da 5 insuflaciones de 1 segundo cada una. El pecho debe elevarse con cada una. Si no se eleva, mira la boca, recoloca la cabeza e inténtalo de nuevo."]
-  n_u_cpr[["Haz 30 compresiones. Pon el talón de una mano en el centro del pecho y la otra mano encima, con los brazos rectos. Hunde el pecho de 5 a 6 cm, entre 100 y 120 veces por minuto. Deja que el pecho suba del todo cada vez."]]
-  n_u_breaths["Mira en la boca y saca el objeto solo si lo ves con claridad. Inclina la cabeza hacia atrás, levanta la barbilla, pellízcale la nariz y da 2 insuflaciones de 1 segundo cada una."]
+  n_u_airway5["Inclina la cabeza hacia atrás y levanta la barbilla."]
+  n_u_breaths5["Pellízcale la nariz y da 5 insuflaciones de 1 segundo, boca con boca."]
+  n_u_cpr[["Haz 30 compresiones en el centro del pecho, manos superpuestas, brazos rectos."]]
+  n_u_breaths["Inclina la cabeza, levanta la barbilla, pellízcale la nariz y da 2 insuflaciones."]
   n_u_check{"¿La persona respira, se mueve o tose?"}
   n_recovered(["Haz que un profesional sanitario la vea, aunque parezca estar bien."])
-  n_emergency_services(["Los servicios de emergencia se hacen cargo. Sigue sus instrucciones."])
+  n_emergency_services(["Deja que los servicios de emergencia se hagan cargo y sigue sus instrucciones."])
   n_assess -->|"Sí, tose con fuerza"| n_cough_watch
-  n_assess -->|"No, no puede respirar, toser ni hablar, o se pone azulada"| n_call_help
+  n_assess -->|"No, sin voz o azulada"| n_call_help
   n_cough_watch --> n_cough_check
   n_cough_check -->|"Sí, empeora"| n_call_help
   n_cough_check -->|"Sigue tosiendo con fuerza"| n_cough_watch
-  n_cough_check -->|"No, ya respira con normalidad"| n_recovered
-  n_call_help --> n_back_blows
+  n_cough_check -->|"No, respira con normalidad"| n_recovered
+  n_call_help --> n_call_shout
+  n_call_shout --> n_bb_position
+  n_bb_position --> n_back_blows
   n_back_blows --> n_back_check
   n_back_check -->|"Sí, respira o habla"| n_recovered
   n_back_check -->|"No, sigue atragantada"| n_which_thrust
-  n_back_check -->|"Está flácida o no responde"| n_u_lay
-  n_which_thrust -->|"No, haz compresiones abdominales"| n_abdominal_thrusts
-  n_which_thrust -->|"Sí, haz compresiones en el pecho"| n_chest_thrusts
-  n_abdominal_thrusts --> n_look_mouth
-  n_chest_thrusts --> n_look_mouth
-  n_look_mouth --> n_thrust_check
+  n_back_check -->|"Flácida, no responde"| n_u_lay
+  n_which_thrust -->|"No, compresiones abdominales"| n_at_position
+  n_which_thrust -->|"Sí, compresiones en el pecho"| n_ct_position
+  n_at_position --> n_abdominal_thrusts
+  n_abdominal_thrusts --> n_thrust_check
+  n_ct_position --> n_chest_thrusts
+  n_chest_thrusts --> n_thrust_check
   n_thrust_check -->|"Sí, respira o habla"| n_recovered
-  n_thrust_check -->|"No, sigue atragantada"| n_back_blows
-  n_thrust_check -->|"Está flácida o no responde"| n_u_lay
-  n_u_lay --> n_u_call
-  n_u_call --> n_u_look
+  n_thrust_check -->|"No, sigue atragantada"| n_bb_position
+  n_thrust_check -->|"Flácida, no responde"| n_u_lay
+  n_u_lay --> n_u_look
   n_u_look --> n_u_age
-  n_u_age -->|"Sí, menor de 18 años"| n_u_breaths5
+  n_u_age -->|"Sí, menor de 18 años"| n_u_airway5
   n_u_age -->|"No, es un adulto"| n_u_cpr
+  n_u_airway5 --> n_u_breaths5
   n_u_breaths5 --> n_u_cpr
   n_u_cpr --> n_u_breaths
   n_u_breaths --> n_u_check
   n_u_check -->|"No, sigue"| n_u_cpr
-  n_u_check -->|"Sí"| n_recovered
+  n_u_check -->|"Sí, respira"| n_recovered
   n_u_check -->|"Ha llegado la ayuda"| n_emergency_services
   classDef auto stroke-dasharray: 5 5
   class n_u_age auto
 ```
 
-Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = end. Dashed diamond = answered automatically from a stored profile age, asked when no profile is used.
+Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = end. Dashed diamond = answered automatically from a stored profile age, asked when no profile is used. "(phone)" and "(no phone)" steps are shown only when the user can or cannot call; the other kind is skipped.
 
 ## Node sources
 
 - `assess`: [1] [2] [3] [11]
-- `cough-watch`: [2] [8] [4] [11]
-- `cough-check`: [6] [3] [11]
-- `call-help`: [3] [1] [2] [11]
-- `back-blows`: [2] [8] [1] [3] [11]
+- `cough-watch`: [2] [4] [8] [11]
+- `cough-check`: [3] [6] [11]
+- `call-help`: [1] [2] [3] [11]
+- `call-shout`: [1] [2] [3] [11]
+- `bb-position`: [1] [2] [3] [8] [11]
+- `back-blows`: [1] [2] [3] [8] [11]
 - `back-check`: [3] [11]
 - `which-thrust`: [2] [8] [9]
-- `abdominal-thrusts`: [2] [8] [3] [11]
+- `at-position`: [2] [3] [8] [11]
+- `abdominal-thrusts`: [2] [3] [8] [11]
+- `ct-position`: [2] [8] [9]
 - `chest-thrusts`: [2] [8] [9]
-- `look-mouth`: [1] [2] [3] [11]
-- `thrust-check`: [3] [11]
-- `u-lay`: [2] [8] [5]
-- `u-call`: [3] [2] [12] [10]
+- `thrust-check`: [1] [2] [3] [11]
+- `u-lay`: [2] [3] [5] [8] [10] [12]
 - `u-look`: [1] [2] [3] [11]
-- `u-age`: [10] [2] [3] [12]
-- `u-breaths5`: [3] [10] [2] [13]
-- `u-cpr`: [3] [10] [7] [2] [12]
-- `u-breaths`: [2] [12] [11] [1] [13]
+- `u-age`: [2] [3] [10] [12]
+- `u-airway5`: [2] [3] [10] [13]
+- `u-breaths5`: [2] [3] [10] [13]
+- `u-cpr`: [2] [3] [7] [10] [12]
+- `u-breaths`: [1] [2] [11] [12] [13]
 - `u-check`: [2] [5] [7]
 - `recovered`: [4] [11]
 - `emergency-services`: [3]

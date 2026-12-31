@@ -4,78 +4,87 @@
 
 - Country: US (en)
 - Age band: child (12 to under 96 months)
-- Content version: 0.1.2 (2026-12-31)
+- Content version: 0.2.0 (2026-12-31)
 - Review status: pending-clinician-review
 
 ```mermaid
 flowchart TD
   start((Start)) --> n_assess
   n_assess{"Can the child cough, speak or cry strongly?"}
-  n_cough_watch["Let the child cough. Do not hit the back or put fingers in the mouth. Stay close and watch."]
+  n_cough_watch["Let the child cough and stay close."]
   n_cough_check{"Is the cough weak or silent, or is it hard to breathe?"}
-  n_call_help["Shout for help. Have someone call 911. If you are alone, call 911 on speaker. Do not delay first aid."]
-  n_back_blows["Kneel or stand behind the child. Lean the child forward and support the chest with one arm. Give 5 firm blows between the shoulder blades with the heel of your other hand."]
+  n_call_help["Call 911 and put it on speaker. (phone)"]
+  n_call_shout["Shout for help and send someone to call 911. (no phone)"]
+  n_bb_position["Kneel behind the child, lean them forward and support the chest."]
+  n_back_blows["Give 5 firm blows between the shoulder blades with the heel of your hand."]
   n_back_check{"Is the object out, or can the child cough, cry or breathe?"}
-  n_abdominal_thrusts["Stand or kneel behind the child and put your arms around the belly. Make a fist and put it just above the navel, well below the breastbone. Cover it with your other hand. Give 5 quick thrusts inward and upward."]
-  n_look_mouth["Look in the mouth. If you can see the object, take it out. Never sweep blindly with a finger."]
+  n_at_position["Stand or kneel behind, arms round the belly, fist above the navel."]
+  n_abdominal_thrusts["Give 5 quick thrusts in and up, other hand over the fist."]
   n_abdominal_check{"Is the object out, or can the child cough, cry or breathe?"}
   n_u_lay["Lay the child on the back on a firm, flat surface."]
-  n_u_call["Shout for help. If no one has called yet, call 911 now on speaker. Send someone to get an AED. If you are alone with no phone, start CPR and go for help after 1 minute."]
-  n_u_look["Look in the mouth. If you can see the object, take it out. Never sweep blindly with a finger."]
-  n_u_breaths["Tilt the head back a little past neutral. Pinch the nose and cover the child's mouth with your mouth. Give 5 breaths, about 1 second each. Each breath should make the chest rise. If it does not, tilt the head again and retry."]
-  n_u_cpr[["Push 30 times. Put the heel of one hand on the lower half of the breastbone, in the center of the chest. Use your other hand on top if the child is big. Push down about 2 inches (5 cm), 100 to 120 times a minute. Let the chest come back up each time."]]
-  n_u_breaths2["Look in the mouth. Take out an object only if you can see it. Pinch the nose, cover the mouth with yours and give 2 breaths, about 1 second each."]
+  n_u_alone["If alone, do CPR for 1 minute, then go for help. (no phone)"]
+  n_u_look["Look in the mouth and remove an object only if you see it."]
+  n_u_airway["Tilt the head back a little past neutral."]
+  n_u_breaths["Pinch the nose, cover the mouth and give 5 one-second breaths."]
+  n_u_cpr[["Push 30 times, heel of one or two hands on the lower breastbone."]]
+  n_u_breaths2["Tilt the head, lift the chin, pinch the nose, give 2 one-second breaths."]
   n_u_check{"Is the child breathing, moving or crying?"}
   n_recovered(["Get the child checked by a doctor, even if they seem fine."])
-  n_emergency_services(["Emergency help takes over. Follow their instructions."])
+  n_emergency_services(["Let the emergency team take over and follow their instructions."])
   n_assess -->|"Yes, strong cough"| n_cough_watch
-  n_assess -->|"No, cannot breathe, cough, speak or cry, or turning blue"| n_call_help
+  n_assess -->|"No, silent or turning blue"| n_call_help
   n_cough_watch --> n_cough_check
   n_cough_check -->|"Yes, getting worse"| n_call_help
   n_cough_check -->|"Still coughing hard"| n_cough_watch
-  n_cough_check -->|"No, breathing normally again"| n_recovered
-  n_call_help --> n_back_blows
+  n_cough_check -->|"No, breathing normally"| n_recovered
+  n_call_help --> n_call_shout
+  n_call_shout --> n_bb_position
+  n_bb_position --> n_back_blows
   n_back_blows --> n_back_check
   n_back_check -->|"Yes, breathing or talking"| n_recovered
-  n_back_check -->|"No, still choking"| n_abdominal_thrusts
-  n_back_check -->|"Child is limp or not responding"| n_u_lay
-  n_abdominal_thrusts --> n_look_mouth
-  n_look_mouth --> n_abdominal_check
+  n_back_check -->|"No, still choking"| n_at_position
+  n_back_check -->|"Limp, not responding"| n_u_lay
+  n_at_position --> n_abdominal_thrusts
+  n_abdominal_thrusts --> n_abdominal_check
   n_abdominal_check -->|"Yes, breathing or talking"| n_recovered
-  n_abdominal_check -->|"No, still choking"| n_back_blows
-  n_abdominal_check -->|"Child is limp or not responding"| n_u_lay
-  n_u_lay --> n_u_call
-  n_u_call --> n_u_look
-  n_u_look --> n_u_breaths
+  n_abdominal_check -->|"No, still choking"| n_bb_position
+  n_abdominal_check -->|"Limp, not responding"| n_u_lay
+  n_u_lay --> n_u_alone
+  n_u_alone --> n_u_look
+  n_u_look --> n_u_airway
+  n_u_airway --> n_u_breaths
   n_u_breaths --> n_u_cpr
   n_u_cpr --> n_u_breaths2
   n_u_breaths2 --> n_u_check
   n_u_check -->|"No, keep going"| n_u_cpr
-  n_u_check -->|"Yes"| n_recovered
-  n_u_check -->|"Help has arrived"| n_emergency_services
+  n_u_check -->|"Yes, breathing"| n_recovered
+  n_u_check -->|"Help is here"| n_emergency_services
 ```
 
-Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = end.
+Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = end. "(phone)" and "(no phone)" steps are shown only when the user can or cannot call; the other kind is skipped.
 
 ## Node sources
 
 - `assess`: [1] [2] [3] [4]
-- `cough-watch`: [1] [5] [4]
-- `cough-check`: [1] [4] [3]
-- `call-help`: [1] [6] [5] [4] [7]
+- `cough-watch`: [1] [4] [5]
+- `cough-check`: [1] [3] [4]
+- `call-help`: [1] [4] [5] [6] [7]
+- `call-shout`: [1] [4] [5] [6] [7]
+- `bb-position`: [1] [4] [7] [8]
 - `back-blows`: [1] [4] [7] [8]
-- `back-check`: [4] [1]
-- `abdominal-thrusts`: [1] [4] [8] [2]
-- `look-mouth`: [1] [4] [2] [6]
-- `abdominal-check`: [4] [1]
-- `u-lay`: [1] [9]
-- `u-call`: [4] [1] [9] [7]
-- `u-look`: [1] [4] [2] [7]
-- `u-breaths`: [4] [10] [11] [9]
-- `u-cpr`: [9] [11] [4] [2]
-- `u-breaths2`: [1] [9] [11] [4]
-- `u-check`: [11] [9] [4]
-- `recovered`: [1] [12] [6]
+- `back-check`: [1] [4]
+- `at-position`: [1] [2] [4] [8]
+- `abdominal-thrusts`: [1] [2] [4] [8]
+- `abdominal-check`: [1] [2] [4] [6]
+- `u-lay`: [1] [4] [7] [9]
+- `u-alone`: [1] [4] [7] [9]
+- `u-look`: [1] [2] [4] [7]
+- `u-airway`: [4] [9] [10] [11]
+- `u-breaths`: [4] [9] [10] [11]
+- `u-cpr`: [2] [4] [9] [11]
+- `u-breaths2`: [1] [4] [9] [11]
+- `u-check`: [4] [9] [11]
+- `recovered`: [1] [6] [12]
 - `emergency-services`: [4]
 
 ## Sources
