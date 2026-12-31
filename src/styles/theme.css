@@ -369,6 +369,38 @@ body.mode-protocol .app-protocol {
   font-weight: 700;
 }
 
+/* Back confirmation of a loop or CPR screen: takes the place of the
+   Back / Start over row on one line, so nothing else moves. The question
+   shrinks and wraps, the buttons keep their size. */
+.back-confirm {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.back-confirm-ask {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.app .back-confirm .back-confirm-stay,
+.app .back-confirm .back-confirm-leave {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0.125rem 0.625rem;
+  font-size: 0.9375rem;
+}
+
+/* Stay is the default and the larger of the two. */
+.app .back-confirm .back-confirm-stay {
+  min-width: 5rem;
+  font-size: 1rem;
+}
+
 /* Start screen ------------------------------------------------------- */
 
 .start-screen {

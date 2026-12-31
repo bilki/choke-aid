@@ -95,6 +95,13 @@ for (const f of FILES) {
               await page
                 .getByRole('button', { name: /^(←\s*)?(Back|Atrás)$/ })
                 .click(SLOW);
+              // Back from a loop or CPR screen asks first.
+              const left = nodes.get(m.to)!.kind;
+              if (left === 'maneuver' || left === 'cpr')
+                await page
+                  .getByRole('alertdialog')
+                  .getByRole('button', { name: /^(Leave|Salir)$/ })
+                  .click(SLOW);
               if (node.exits)
                 await expect(
                   page.locator('.exit-button').first(),

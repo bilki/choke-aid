@@ -229,6 +229,53 @@ async function expectHalves(page: Page) {
   }
 }
 
+// The Back question in both languages, with the real keyboard and the clock.
+for (const country of ['US', 'ES'] as const) {
+  const f = FILES.find((x) => x.country === country && x.group === 'infant')!;
+  const g = graphOf(f.path);
+  for (const kind of ['maneuver', 'cpr'] as const) {
+    test(`Back asks first on the ${kind} screen and Stay keeps it running: ${country}`, async ({
+      page,
+    }) => {
+      await openRun(page, f);
+      const target = [...g.nodes.values()].find((n) => n.kind === kind)!;
+      await walk(
+        page,
+        g,
+        pathTo(g.nodes, g.entry, (n) => n.id === target.id),
+      );
+      await expect(page.locator('.exit-button')).toHaveCount(2);
+      await page.getByRole('button', { name: MUTE }).click();
+      await page.clock.runFor(1500);
+      const back = page.locator('.player-secondary .big-button-secondary');
+      const before = await text(page, '.loop-meta');
+      await back.click();
+      const ask = page.getByRole('alertdialog');
+      await expect(ask).toBeVisible();
+      await expect(ask).toContainText(
+        country === 'US' ? 'Leave this step?' : '¿Salir de este paso?',
+      );
+      await expect(ask.getByRole('button').first()).toBeFocused();
+      await expect(ask.getByRole('button')).toHaveText(
+        country === 'US' ? ['Stay', 'Leave'] : ['Quedarme', 'Salir'],
+      );
+      // The loop runs underneath.
+      await page.clock.runFor(5000);
+      expect(await text(page, '.loop-meta')).not.toBe(before);
+      await expect(page.locator('.exit-button')).toHaveCount(2);
+      // Stay closes the question, Back gets the focus.
+      await ask.getByRole('button').first().click();
+      await expect(ask).toHaveCount(0);
+      await expect(back).toBeFocused();
+      await expect(page.locator('.exit-button')).toHaveCount(2);
+      // Leave goes back.
+      await back.click();
+      await ask.getByRole('button').nth(1).click();
+      await expect(page.locator('.exit-button')).toHaveCount(0);
+    });
+  }
+}
+
 // Voice and ticks, with real audio and the real clock.
 for (const country of ['US', 'UK', 'ES'] as const) {
   const f = FILES.find((x) => x.country === country && x.group === 'infant')!;
@@ -398,10 +445,33 @@ for (const f of FILES) {
 
             const failures: string[] = [];
             const seen = new Set<string>();
+            // Back asks first on these screens. The question takes the place
+            // of the Back row: nothing is covered or pushed out of view.
+            await page
+              .locator('.player-secondary .big-button-secondary')
+              .click();
+            const ask = page.getByRole('alertdialog');
+            await expect(ask).toBeVisible();
+            await expect(ask.getByRole('button').first()).toBeFocused();
+            const askLabel = `${f.country}/${f.group} ${target.id} canCall=${canCall} ${vp.w}x${vp.h}@${scale}% back question`;
+            const askList = await problems(page, {
+              strict,
+              label: askLabel,
+              minPrimary: 72,
+            });
+            if (strict)
+              askList.push(...(await handsFree(page, isPortrait(vp))));
+            else askList.push(...(await reachable(page)));
+            for (const p of askList) failures.push(`${askLabel}: ${p}`);
+            await page.clock.runFor(2000);
+            await expect(ask).toBeVisible();
+            await page.keyboard.press('Escape');
+            await expect(ask).toHaveCount(0);
+            await expect(page.locator('.exit-button')).toHaveCount(2);
             // CPR: compressions, the breath phase and, for a lone rescuer,
             // the cue after a minute.
             const total =
-              target.kind === 'cpr' ? (canCall ? 70_000 : 130_000) : 90_000;
+              target.kind === 'cpr' ? (canCall ? 70_000 : 140_000) : 90_000;
             for (let t = 0; t <= total; t += 500) {
               const key = await page.evaluate(
                 () =>

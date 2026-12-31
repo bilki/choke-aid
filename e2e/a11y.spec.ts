@@ -123,6 +123,11 @@ for (const scheme of SCHEMES) {
             await expect(page.locator('.exit-button')).toHaveCount(2);
             await expect(page.locator('.mute-toggle')).toBeVisible();
             await audit(page, `protocol ${country} ${kind} screen`);
+            await page
+              .locator('.player-secondary .big-button-secondary')
+              .click();
+            await expect(page.getByRole('alertdialog')).toBeVisible();
+            await audit(page, `protocol ${country} ${kind} back question`);
           }
         });
       }

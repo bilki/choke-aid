@@ -239,7 +239,9 @@ describe('protocol mode', () => {
     await user.click(screen.getByRole('button', { name: 'Start over' }));
     expect(screen.getByText('Yes, start over')).toBeInTheDocument();
     // Back, then Next: the same step again, with a new history.
+    // The step is a loop, so Back asks first.
     await user.click(screen.getByRole('button', { name: 'Back' }));
+    await user.click(screen.getByRole('button', { name: 'Leave' }));
     expect(screen.queryByText('Yes, start over')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Next' }));
     expect(screen.getByRole('heading', { level: 3 }).textContent).not.toBe(

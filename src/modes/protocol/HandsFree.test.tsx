@@ -5,7 +5,7 @@ import { Ticker } from '../../audio/ticker';
 import { getVoicePlayer, resetVoicePlayer } from '../../audio/voice';
 import { STORAGE_KEY } from '../../storage/persist';
 import type { StoreData } from '../../storage/schema';
-import { COUNT_INTERVAL_MS, SETUP_HOLD_MS } from './pacing';
+import { COUNT_INTERVAL_MS, CPR_START_MAX_MS, SETUP_HOLD_MS } from './pacing';
 
 const now = new Date();
 
@@ -155,6 +155,113 @@ describe('automatic CPR screen', () => {
     expect(
       screen.queryByRole('button', { name: /Help is here/ }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('CPR start with a slow voice clip', () => {
+  it('starts the compressions after the cap when the clip never arrives', async () => {
+    // The clip request hangs: the voice stays "playing" and never ends.
+    vi.stubGlobal('fetch', () => new Promise(() => {}));
+    await openCpr();
+    expect(getVoicePlayer().getStatus()).toBe('playing');
+    expect(screen.getByText('0 of 30')).toBeInTheDocument();
+    tick.mockClear();
+    await runFor(CPR_START_MAX_MS - 500);
+    expect(screen.getByText('0 of 30')).toBeInTheDocument();
+    expect(tick).not.toHaveBeenCalled();
+    await runFor(1500);
+    expect(screen.queryByText('0 of 30')).not.toBeInTheDocument();
+    expect(tick).toHaveBeenCalled();
+    // The clip is still pending, so the ticks are soft and the voice is not cut.
+    expect(tick).toHaveBeenCalledWith({ soft: true });
+    expect(getVoicePlayer().getStatus()).toBe('playing');
+  });
+
+  it('starts at once when the voice is muted', async () => {
+    const user = await openCpr();
+    await user.click(screen.getByRole('button', { name: 'Mute voice' }));
+    tick.mockClear();
+    await runFor(1500);
+    expect(screen.queryByText('0 of 30')).not.toBeInTheDocument();
+    expect(tick).toHaveBeenCalledWith({ soft: false });
+  });
+});
+
+describe('Back confirmation on the loop and CPR screens', () => {
+  const back = () => screen.getByRole('button', { name: /Back/ });
+  const prompt = () => screen.queryByRole('alertdialog');
+
+  it('asks first on the choking loop, and the loop keeps running underneath', async () => {
+    const user = await openLoop();
+    await user.click(screen.getByRole('button', { name: 'Mute voice' }));
+    await user.click(back());
+    const dialog = screen.getByRole('alertdialog');
+    expect(dialog).toHaveAccessibleName('Leave this step?');
+    expect(screen.getByRole('button', { name: 'Stay' })).toHaveFocus();
+    // Still on the loop, the exits and the toggle stay available.
+    expect(document.querySelector('.loop-meta')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /It came out/ })).toHaveLength(
+      1,
+    );
+    const meta = document.querySelector('.loop-meta')?.textContent;
+    tick.mockClear();
+    await runFor(SETUP_HOLD_MS + COUNT_INTERVAL_MS * 3);
+    expect(tick).toHaveBeenCalledWith({ soft: true });
+    expect(document.querySelector('.loop-meta')?.textContent).not.toBe(meta);
+    expect(prompt()).toBeInTheDocument();
+  });
+
+  it('Stay and Escape close the question and give the focus back to Back', async () => {
+    const user = await openLoop();
+    await user.click(back());
+    await user.click(screen.getByRole('button', { name: 'Stay' }));
+    expect(prompt()).not.toBeInTheDocument();
+    expect(back()).toHaveFocus();
+    expect(document.querySelector('.loop-meta')).toBeInTheDocument();
+    await user.click(back());
+    expect(prompt()).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(prompt()).not.toBeInTheDocument();
+    expect(back()).toHaveFocus();
+  });
+
+  it('Leave goes back, resets the loop and shows no question after', async () => {
+    const user = await openLoop();
+    await runFor(SETUP_HOLD_MS);
+    await user.click(back());
+    await user.click(screen.getByRole('button', { name: 'Leave' }));
+    expect(prompt()).not.toBeInTheDocument();
+    expect(document.querySelector('.loop-meta')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Next' })).toBeInTheDocument();
+  });
+
+  it('asks on the CPR screen too, keeps counting, and Leave resets CPR', async () => {
+    const user = await openCpr();
+    await user.click(screen.getByRole('button', { name: 'Mute voice' }));
+    await runFor(1500);
+    await user.click(back());
+    expect(prompt()).toBeInTheDocument();
+    await runFor(3000);
+    expect(screen.queryByText('0 of 30')).not.toBeInTheDocument();
+    expect(prompt()).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Leave' }));
+    expect(prompt()).not.toBeInTheDocument();
+    expect(document.querySelector('.loop-meta')).not.toBeInTheDocument();
+    // Going forward again starts CPR from zero.
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(document.querySelector('.loop-meta')).toHaveTextContent(/Cycle 1,/);
+    expect(document.querySelector('.loop-meta')).toHaveTextContent(/0:0\d/);
+  });
+
+  it('keeps one tap Back on ordinary steps', async () => {
+    const user = await openLoop();
+    await user.click(screen.getByRole('button', { name: /Not responding/ }));
+    // An ordinary step: Back leaves at once and lands on the loop.
+    await user.click(back());
+    expect(prompt()).not.toBeInTheDocument();
+    expect(document.querySelector('.loop-meta')).toBeInTheDocument();
+    await user.click(back());
+    expect(prompt()).toBeInTheDocument();
   });
 });
 
