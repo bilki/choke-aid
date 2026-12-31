@@ -4,7 +4,7 @@
 
 - Country: ES (es)
 - Age band: child (12 to under 96 months)
-- Content version: 0.2.0 (2026-12-31)
+- Content version: 0.2.1 (2026-12-31)
 - Review status: pending-clinician-review
 
 ```mermaid

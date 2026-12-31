@@ -3,7 +3,7 @@
   "country": "US",
   "language": "en",
   "ageBand": "infant",
-  "contentVersion": "0.1.0",
+  "contentVersion": "0.1.1",
   "contentDate": "2026-12-31",
   "reviewStatus": "pending-clinician-review",
   "ageCoverage": {
@@ -100,6 +100,8 @@
         "id": "assess",
         "kind": "decision",
         "text": "Is the baby coughing hard or crying strongly?",
+        "spoken": "Is the baby coughing hard or crying strongly?",
+        "animation": "check-response",
         "sourceRefs": [0, 1, 2, 3],
         "options": [
           {
@@ -116,6 +118,8 @@
         "id": "cough-watch",
         "kind": "step",
         "text": "Let the baby cough. Do not give back blows or put fingers in the mouth. Stay close and watch.",
+        "spoken": "Let the baby cough. Do not hit the back. Stay close and watch.",
+        "animation": "cough-encourage",
         "sourceRefs": [0, 3],
         "next": "cough-check"
       },
@@ -123,6 +127,8 @@
         "id": "cough-check",
         "kind": "decision",
         "text": "Is the cough weak or silent, or is it hard to breathe?",
+        "spoken": "Is the cough weak or silent, or is it hard to breathe?",
+        "animation": "check-breathing",
         "sourceRefs": [0, 3, 2],
         "options": [
           {
@@ -143,6 +149,8 @@
         "id": "call-help",
         "kind": "step",
         "text": "Shout for help. Have someone call 911. If you are alone, call 911 on speaker. Do not delay first aid.",
+        "spoken": "Shout for help. Have someone call 9 1 1. If you are alone, call 9 1 1 on speaker.",
+        "animation": "call-emergency",
         "sourceRefs": [0, 4, 3, 5],
         "next": "back-blows"
       },
@@ -150,6 +158,8 @@
         "id": "back-blows",
         "kind": "step",
         "text": "Lay the baby face down along your forearm, head lower than the body. Support the jaw. Give 5 firm blows between the shoulder blades with the palm of your hand.",
+        "spoken": "Lay the baby face down along your forearm, head lower than the body. Give 5 firm blows between the shoulder blades.",
+        "animation": "back-blows-infant",
         "sourceRefs": [0, 3, 5, 1],
         "next": "back-check"
       },
@@ -157,6 +167,8 @@
         "id": "back-check",
         "kind": "decision",
         "text": "Is the object out, or is the baby crying, coughing or breathing?",
+        "spoken": "Is the object out, or is the baby crying, coughing or breathing?",
+        "animation": "check-breathing",
         "sourceRefs": [3, 0],
         "options": [
           {
@@ -177,6 +189,8 @@
         "id": "chest-thrusts",
         "kind": "step",
         "text": "Turn the baby face up on your thigh, head supported and lower than the body. Put two thumbs side by side on the lower half of the breastbone, just below the nipple line. Wrap your fingers around the chest. Give 5 sharp chest thrusts.",
+        "spoken": "Turn the baby face up on your thigh, head lower than the body. Put two thumbs on the lower breastbone. Give 5 sharp chest thrusts.",
+        "animation": "chest-thrusts-infant",
         "sourceRefs": [3, 0, 5, 1],
         "next": "look-mouth",
         "note": "Do not use abdominal thrusts on a baby."
@@ -185,6 +199,8 @@
         "id": "look-mouth",
         "kind": "step",
         "text": "Look in the mouth. If you can see the object, take it out. Never sweep blindly with a finger.",
+        "spoken": "Look in the mouth. If you can see the object, take it out. Never sweep blindly with a finger.",
+        "animation": "look-in-mouth",
         "sourceRefs": [0, 3, 1, 4],
         "next": "chest-check"
       },
@@ -192,6 +208,8 @@
         "id": "chest-check",
         "kind": "decision",
         "text": "Is the object out, or is the baby crying, coughing or breathing?",
+        "spoken": "Is the object out, or is the baby crying, coughing or breathing?",
+        "animation": "check-breathing",
         "sourceRefs": [3, 0],
         "options": [
           {
@@ -212,6 +230,8 @@
         "id": "u-lay",
         "kind": "step",
         "text": "Lay the baby on the back on a firm, flat surface.",
+        "spoken": "Lay the baby on the back on a firm, flat surface.",
+        "animation": "lay-on-back",
         "sourceRefs": [0, 6],
         "next": "u-call"
       },
@@ -219,6 +239,8 @@
         "id": "u-call",
         "kind": "step",
         "text": "Shout for help. If no one has called yet, call 911 now on speaker. Send someone to get an AED. If you are alone with no phone, start CPR and go for help after 1 minute.",
+        "spoken": "Shout for help. If no one has called yet, call 9 1 1 now on speaker. Send someone to get an AED.",
+        "animation": "call-emergency",
         "sourceRefs": [3, 0, 6, 5],
         "next": "u-look"
       },
@@ -226,6 +248,8 @@
         "id": "u-look",
         "kind": "step",
         "text": "Look in the mouth. If you can see the object, take it out. Never sweep blindly with a finger.",
+        "spoken": "Look in the mouth. If you can see the object, take it out. Never sweep blindly with a finger.",
+        "animation": "look-in-mouth",
         "sourceRefs": [0, 3, 1, 5],
         "next": "u-breaths"
       },
@@ -233,6 +257,8 @@
         "id": "u-breaths",
         "kind": "step",
         "text": "Tilt the head to a neutral position. Cover the baby's mouth and nose with your mouth. Give 5 breaths, about 1 second each. Each breath should make the chest rise. If it does not, tilt the head again and retry.",
+        "spoken": "Cover the baby's mouth and nose with your mouth. Give 5 breaths, about 1 second each. The chest should rise.",
+        "animation": "rescue-breaths",
         "sourceRefs": [3, 7, 8, 6],
         "next": "u-cpr",
         "note": "If you cannot or will not give breaths, keep pushing without stopping."
@@ -241,6 +267,8 @@
         "id": "u-cpr",
         "kind": "cpr",
         "text": "Push 30 times. Put two thumbs side by side on the lower half of the breastbone, just below the nipple line, with your fingers around the chest. Push down about 1.5 inches (4 cm), 100 to 120 times a minute. Let the chest come back up each time.",
+        "spoken": "Push 30 times. Push down about 1.5 inches, 100 to 120 times a minute. Let the chest come back up each time.",
+        "animation": "cpr-compressions-infant",
         "sourceRefs": [6, 8, 3, 5],
         "next": "u-breaths2",
         "compressions": 30,
@@ -253,6 +281,8 @@
         "id": "u-breaths2",
         "kind": "step",
         "text": "Look in the mouth. Take out an object only if you can see it. Cover the baby's mouth and nose with your mouth and give 2 breaths, about 1 second each.",
+        "spoken": "Look in the mouth. Take out an object only if you can see it. Cover the baby's mouth and nose with your mouth. Give 2 breaths.",
+        "animation": "rescue-breaths",
         "sourceRefs": [0, 6, 8, 3],
         "next": "u-check",
         "note": "If you cannot or will not give breaths, keep pushing without stopping."
@@ -261,6 +291,8 @@
         "id": "u-check",
         "kind": "decision",
         "text": "Is the baby breathing, moving or crying?",
+        "spoken": "Is the baby breathing, moving or crying?",
+        "animation": "check-breathing",
         "sourceRefs": [8, 6, 3],
         "options": [
           {
@@ -282,6 +314,8 @@
         "id": "recovered",
         "kind": "terminal",
         "text": "Get the baby checked by a doctor, even if they seem fine.",
+        "spoken": "Get the baby checked by a doctor, even if they seem fine.",
+        "animation": "recovered",
         "sourceRefs": [0, 9, 4],
         "outcome": "recovered",
         "note": "Watch for a cough that does not go away, fever, trouble swallowing or breathing, or wheezing."
@@ -290,6 +324,8 @@
         "id": "emergency-services",
         "kind": "terminal",
         "text": "Emergency help takes over. Follow their instructions.",
+        "spoken": "Emergency help takes over. Follow their instructions.",
+        "animation": "help-arrives",
         "sourceRefs": [3],
         "outcome": "emergency-services"
       }

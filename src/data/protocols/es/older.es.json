@@ -3,7 +3,7 @@
   "country": "ES",
   "language": "es",
   "ageBand": "older",
-  "contentVersion": "0.2.0",
+  "contentVersion": "0.2.1",
   "contentDate": "2026-12-31",
   "reviewStatus": "pending-clinician-review",
   "ageCoverage": {
@@ -124,6 +124,8 @@
         "id": "assess",
         "kind": "decision",
         "text": "¿La persona puede toser, hablar o respirar?",
+        "spoken": "¿La persona puede toser, hablar o respirar?",
+        "animation": "check-response",
         "sourceRefs": [0, 1, 2, 10],
         "options": [
           {
@@ -140,6 +142,8 @@
         "id": "cough-watch",
         "kind": "step",
         "text": "Dile que siga tosiendo. No le des golpes en la espalda ni le metas los dedos en la boca. Quédate a su lado y vigílala.",
+        "spoken": "Dile que siga tosiendo. No le des golpes en la espalda. Quédate a su lado y vigílala.",
+        "animation": "cough-encourage",
         "sourceRefs": [1, 7, 3, 10],
         "next": "cough-check"
       },
@@ -147,6 +151,8 @@
         "id": "cough-check",
         "kind": "decision",
         "text": "¿La tos es débil o no suena, o le cuesta respirar?",
+        "spoken": "¿La tos es débil o no suena, o le cuesta respirar?",
+        "animation": "check-breathing",
         "sourceRefs": [5, 2, 10],
         "options": [
           {
@@ -167,6 +173,8 @@
         "id": "call-help",
         "kind": "step",
         "text": "Pide ayuda en voz alta. Que alguien llame al 112. Si estás solo, llama al 112 con el manos libres. No retrases la maniobra.",
+        "spoken": "Pide ayuda en voz alta. Que alguien llame al 1 1 2. Si estás solo, llama con el manos libres.",
+        "animation": "call-emergency",
         "sourceRefs": [2, 0, 1, 10],
         "next": "back-blows"
       },
@@ -174,6 +182,8 @@
         "id": "back-blows",
         "kind": "step",
         "text": "Colócate detrás de la persona e inclínala hacia delante. Da hasta 5 golpes secos y firmes entre los omóplatos con el talón de la mano.",
+        "spoken": "Colócate detrás de la persona e inclínala hacia delante. Da hasta 5 golpes secos entre los omóplatos con el talón de la mano.",
+        "animation": "back-blows-child",
         "sourceRefs": [1, 7, 0, 2, 10],
         "next": "back-check",
         "note": "Si ves el objeto con claridad en la boca, sácalo. No metas los dedos a ciegas."
@@ -182,6 +192,8 @@
         "id": "back-check",
         "kind": "decision",
         "text": "¿Ha salido el objeto, o la persona tose, habla o respira?",
+        "spoken": "¿Ha salido el objeto, o la persona tose, habla o respira?",
+        "animation": "check-breathing",
         "sourceRefs": [2, 10],
         "options": [
           {
@@ -202,6 +214,8 @@
         "id": "which-thrust",
         "kind": "decision",
         "text": "¿Está en las últimas fases del embarazo, es muy obesa o no puedes rodear su abdomen?",
+        "spoken": "¿Está en las últimas fases del embarazo, es muy obesa o no puedes rodear su abdomen?",
+        "animation": "none",
         "sourceRefs": [1, 7, 8],
         "options": [
           {
@@ -218,6 +232,8 @@
         "id": "abdominal-thrusts",
         "kind": "step",
         "text": "Colócate detrás y rodea su abdomen con los brazos. Cierra el puño y ponlo entre el ombligo y el final del esternón. Cúbrelo con tu otra mano. Tira con fuerza hacia dentro y hacia arriba, hasta 5 veces.",
+        "spoken": "Colócate detrás y rodea su abdomen con los brazos. Pon el puño entre el ombligo y el esternón. Tira hacia dentro y hacia arriba, hasta 5 veces.",
+        "animation": "abdominal-thrusts",
         "sourceRefs": [1, 7, 2, 10],
         "next": "look-mouth"
       },
@@ -225,6 +241,8 @@
         "id": "chest-thrusts",
         "kind": "step",
         "text": "Rodea su pecho con los brazos. Cierra el puño y ponlo en el tercio inferior del tórax. Cúbrelo con tu otra mano. Comprime con fuerza hacia ti, hasta 5 veces.",
+        "spoken": "Rodea su pecho con los brazos. Pon el puño en el tercio inferior del tórax. Comprime con fuerza hacia ti, hasta 5 veces.",
+        "animation": "chest-thrusts-adult",
         "sourceRefs": [1, 7, 8],
         "next": "look-mouth"
       },
@@ -232,6 +250,8 @@
         "id": "look-mouth",
         "kind": "step",
         "text": "Mira en la boca. Si ves el objeto con claridad, sácalo. No metas los dedos a ciegas.",
+        "spoken": "Mira en la boca. Si ves el objeto con claridad, sácalo. No metas los dedos a ciegas.",
+        "animation": "look-in-mouth",
         "sourceRefs": [0, 1, 2, 10],
         "next": "thrust-check"
       },
@@ -239,6 +259,8 @@
         "id": "thrust-check",
         "kind": "decision",
         "text": "¿Ha salido el objeto, o la persona tose, habla o respira?",
+        "spoken": "¿Ha salido el objeto, o la persona tose, habla o respira?",
+        "animation": "check-breathing",
         "sourceRefs": [2, 10],
         "options": [
           {
@@ -259,6 +281,8 @@
         "id": "u-lay",
         "kind": "step",
         "text": "Túmbala con cuidado en el suelo, boca arriba.",
+        "spoken": "Túmbala con cuidado en el suelo, boca arriba.",
+        "animation": "lay-on-back",
         "sourceRefs": [1, 7, 4],
         "next": "u-call"
       },
@@ -266,6 +290,8 @@
         "id": "u-call",
         "kind": "step",
         "text": "Pide ayuda en voz alta. Si nadie ha llamado todavía, llama ya al 112 con el manos libres. Si hay alguien más, envíalo a buscar un DEA (desfibrilador). No dejes a la persona para ir a buscarlo tú.",
+        "spoken": "Pide ayuda en voz alta. Si nadie ha llamado, llama ya al 1 1 2 con el manos libres. Envía a alguien a buscar un DEA. No dejes a la persona.",
+        "animation": "call-emergency",
         "sourceRefs": [2, 1, 11, 9],
         "next": "u-look"
       },
@@ -273,6 +299,8 @@
         "id": "u-look",
         "kind": "step",
         "text": "Mira en la boca. Si ves el objeto con claridad, sácalo. No metas los dedos a ciegas.",
+        "spoken": "Mira en la boca. Si ves el objeto con claridad, sácalo. No metas los dedos a ciegas.",
+        "animation": "look-in-mouth",
         "sourceRefs": [0, 1, 2, 10],
         "next": "u-age"
       },
@@ -280,6 +308,8 @@
         "id": "u-age",
         "kind": "decision",
         "text": "¿Es un niño o un adolescente, todavía no un adulto?",
+        "spoken": "¿Es un niño o un adolescente, todavía no un adulto?",
+        "animation": "none",
         "sourceRefs": [9, 1, 2, 11],
         "options": [
           {
@@ -302,6 +332,8 @@
         "id": "u-breaths5",
         "kind": "step",
         "text": "Inclina la cabeza hacia atrás y levanta la barbilla. Pellízcale la nariz y cubre su boca con la tuya. Da 5 insuflaciones de 1 segundo cada una. El pecho debe elevarse con cada una. Si no se eleva, mira la boca, recoloca la cabeza e inténtalo de nuevo.",
+        "spoken": "Inclina la cabeza hacia atrás y levanta la barbilla. Pellízcale la nariz y cubre su boca con la tuya. Da 5 insuflaciones de 1 segundo cada una.",
+        "animation": "rescue-breaths",
         "sourceRefs": [2, 9, 1, 12],
         "next": "u-cpr",
         "note": "Si no puedes o no quieres dar insuflaciones, sigue con las compresiones sin parar."
@@ -310,6 +342,8 @@
         "id": "u-cpr",
         "kind": "cpr",
         "text": "Haz 30 compresiones. Pon el talón de una mano en el centro del pecho y la otra mano encima, con los brazos rectos. Hunde el pecho de 5 a 6 cm, entre 100 y 120 veces por minuto. Deja que el pecho suba del todo cada vez.",
+        "spoken": "Haz 30 compresiones. Hunde el pecho de 5 a 6 centímetros, entre 100 y 120 veces por minuto. Deja que el pecho suba del todo cada vez.",
+        "animation": "cpr-compressions-adult",
         "sourceRefs": [2, 9, 6, 1, 11],
         "next": "u-breaths",
         "compressions": 30,
@@ -322,6 +356,8 @@
         "id": "u-breaths",
         "kind": "step",
         "text": "Mira en la boca y saca el objeto solo si lo ves con claridad. Inclina la cabeza hacia atrás, levanta la barbilla, pellízcale la nariz y da 2 insuflaciones de 1 segundo cada una.",
+        "spoken": "Mira en la boca y saca el objeto solo si lo ves. Inclina la cabeza, levanta la barbilla y da 2 insuflaciones de 1 segundo cada una.",
+        "animation": "rescue-breaths",
         "sourceRefs": [1, 11, 10, 0, 12],
         "next": "u-check",
         "note": "Si no puedes o no quieres dar insuflaciones, sigue con las compresiones sin parar."
@@ -330,6 +366,8 @@
         "id": "u-check",
         "kind": "decision",
         "text": "¿La persona respira, se mueve o tose?",
+        "spoken": "¿La persona respira, se mueve o tose?",
+        "animation": "check-breathing",
         "sourceRefs": [1, 4, 6],
         "options": [
           {
@@ -351,6 +389,8 @@
         "id": "recovered",
         "kind": "terminal",
         "text": "Haz que un profesional sanitario la vea, aunque parezca estar bien.",
+        "spoken": "Haz que un profesional sanitario la vea, aunque parezca estar bien.",
+        "animation": "recovered",
         "sourceRefs": [3, 10],
         "outcome": "recovered",
         "note": "Quien haya recibido compresiones abdominales o en el pecho debe ser valorado por un profesional sanitario."
@@ -359,6 +399,8 @@
         "id": "emergency-services",
         "kind": "terminal",
         "text": "Los servicios de emergencia se hacen cargo. Sigue sus instrucciones.",
+        "spoken": "Los servicios de emergencia se hacen cargo. Sigue sus instrucciones.",
+        "animation": "help-arrives",
         "sourceRefs": [2],
         "outcome": "emergency-services"
       }

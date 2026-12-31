@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ANIMATION_IDS } from '../animation/ids';
 import { COUNTRIES } from '../domain/countries';
 
 /** Age groups that protocol files exist for. Adults share the 'older' group. */
@@ -37,6 +38,14 @@ const nodeBase = {
   id: z.string().min(1),
   /** Short imperative text in the country's language. */
   text: z.string().min(1),
+  /**
+   * Short text read aloud by the bundled voice clip, in the country's
+   * language. Derived from `text`; for CPR nodes it only uses numbers already
+   * in the node. Changing it requires `npm run audio` (a test checks).
+   */
+  spoken: z.string().min(1),
+  /** Animation shown with the node. */
+  animation: z.enum(ANIMATION_IDS),
   /** Indexes into `sources`. Every node must cite at least one source. */
   sourceRefs: z.array(z.number().int().nonnegative()).min(1),
   note: z.string().min(1).optional(),

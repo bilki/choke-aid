@@ -4,7 +4,7 @@
 
 - Country: US (en)
 - Age band: older (96 to under 216 months)
-- Content version: 0.1.0 (2026-12-31)
+- Content version: 0.1.1 (2026-12-31)
 - Review status: pending-clinician-review
 
 ```mermaid

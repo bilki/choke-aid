@@ -3,7 +3,7 @@
   "country": "UK",
   "language": "en",
   "ageBand": "infant",
-  "contentVersion": "0.1.0",
+  "contentVersion": "0.1.1",
   "contentDate": "2026-12-31",
   "reviewStatus": "pending-clinician-review",
   "ageCoverage": {
@@ -108,6 +108,8 @@
         "id": "assess",
         "kind": "decision",
         "text": "Is the baby coughing hard or crying strongly?",
+        "spoken": "Is the baby coughing hard or crying strongly?",
+        "animation": "check-response",
         "sourceRefs": [0, 1, 2, 3],
         "options": [
           {
@@ -124,6 +126,8 @@
         "id": "cough-watch",
         "kind": "step",
         "text": "Let the baby cough. Do not give back blows or put fingers in the mouth. Stay close and watch.",
+        "spoken": "Let the baby cough. Do not hit the back. Stay close and watch.",
+        "animation": "cough-encourage",
         "sourceRefs": [1, 3, 10],
         "next": "cough-check"
       },
@@ -131,6 +135,8 @@
         "id": "cough-check",
         "kind": "decision",
         "text": "Is the cough weak or silent, or is it hard to breathe?",
+        "spoken": "Is the cough weak or silent, or is it hard to breathe?",
+        "animation": "check-breathing",
         "sourceRefs": [1, 3, 2],
         "options": [
           {
@@ -151,6 +157,8 @@
         "id": "call-help",
         "kind": "step",
         "text": "Shout for help. Have someone call 999. If you are alone, take the baby with you and call 999 on speaker. Do not delay first aid.",
+        "spoken": "Shout for help. Have someone call 9 9 9. If you are alone, take the baby with you and call 9 9 9 on speaker.",
+        "animation": "call-emergency",
         "sourceRefs": [3, 4, 1, 2, 0],
         "next": "back-blows",
         "note": "The number 112 also reaches the emergency services."
@@ -159,6 +167,8 @@
         "id": "back-blows",
         "kind": "step",
         "text": "Lay the baby face down along your forearm, resting on your thigh. Keep the head lower than the body and support the head. Give up to 5 firm blows between the shoulder blades with the heel of your hand.",
+        "spoken": "Lay the baby face down along your forearm, head lower than the body. Give up to 5 firm blows between the shoulder blades.",
+        "animation": "back-blows-infant",
         "sourceRefs": [0, 1, 2, 3],
         "next": "back-check",
         "note": "Look in the mouth after each blow. Take out an object only if you can see it. Never sweep blindly with a finger."
@@ -167,6 +177,8 @@
         "id": "back-check",
         "kind": "decision",
         "text": "Is the object out, or is the baby crying, coughing or breathing?",
+        "spoken": "Is the object out, or is the baby crying, coughing or breathing?",
+        "animation": "check-breathing",
         "sourceRefs": [3, 1],
         "options": [
           {
@@ -187,6 +199,8 @@
         "id": "chest-thrusts",
         "kind": "step",
         "text": "Turn the baby face up along your thigh, head supported and lower than the body. Put two thumbs side by side on the breastbone, one finger's width below the nipple line. Wrap your fingers around the chest. Give up to 5 sharp thrusts downward.",
+        "spoken": "Turn the baby face up along your thigh, head lower than the body. Put two thumbs on the breastbone. Give up to 5 sharp thrusts downward.",
+        "animation": "chest-thrusts-infant",
         "sourceRefs": [2, 3, 4, 0, 1],
         "next": "look-mouth",
         "note": "Do not squeeze the baby's belly."
@@ -195,6 +209,8 @@
         "id": "look-mouth",
         "kind": "step",
         "text": "Look in the mouth. If you can see the object, take it out. Never sweep blindly with a finger.",
+        "spoken": "Look in the mouth. If you can see the object, take it out. Never sweep blindly with a finger.",
+        "animation": "look-in-mouth",
         "sourceRefs": [1, 2, 3, 10],
         "next": "chest-check"
       },
@@ -202,6 +218,8 @@
         "id": "chest-check",
         "kind": "decision",
         "text": "Is the object out, or is the baby crying, coughing or breathing?",
+        "spoken": "Is the object out, or is the baby crying, coughing or breathing?",
+        "animation": "check-breathing",
         "sourceRefs": [3, 1],
         "options": [
           {
@@ -222,6 +240,8 @@
         "id": "u-lay",
         "kind": "step",
         "text": "Lay the baby on the back on a firm, flat surface.",
+        "spoken": "Lay the baby on the back on a firm, flat surface.",
+        "animation": "lay-on-back",
         "sourceRefs": [1, 7],
         "next": "u-call"
       },
@@ -229,6 +249,8 @@
         "id": "u-call",
         "kind": "step",
         "text": "Shout for help. If no one has called yet, call 999 now on speaker. Send someone to get an AED. If you are alone with no phone, do CPR for 1 minute, then take the baby with you to get help.",
+        "spoken": "Shout for help. If no one has called yet, call 9 9 9 now on speaker. Send someone to get an AED.",
+        "animation": "call-emergency",
         "sourceRefs": [3, 8, 7, 5, 6],
         "next": "u-look"
       },
@@ -236,6 +258,8 @@
         "id": "u-look",
         "kind": "step",
         "text": "Look in the mouth. If you can see the object, take it out. Never sweep blindly with a finger.",
+        "spoken": "Look in the mouth. If you can see the object, take it out. Never sweep blindly with a finger.",
+        "animation": "look-in-mouth",
         "sourceRefs": [1, 3, 10, 7],
         "next": "u-breaths"
       },
@@ -243,6 +267,8 @@
         "id": "u-breaths",
         "kind": "step",
         "text": "Keep the head in a neutral position and lift the chin. Cover the baby's mouth and nose with your mouth. Give 5 breaths, about 1 second each. Each breath should make the chest rise. If it does not, check the mouth, reposition the head and try again.",
+        "spoken": "Cover the baby's mouth and nose with your mouth. Give 5 breaths, about 1 second each. The chest should rise.",
+        "animation": "rescue-breaths",
         "sourceRefs": [3, 6, 7, 8, 5],
         "next": "u-cpr",
         "note": "If you cannot or will not give breaths, keep pushing without stopping."
@@ -251,6 +277,8 @@
         "id": "u-cpr",
         "kind": "cpr",
         "text": "Push 30 times. Put two thumbs side by side on the lower half of the breastbone, with your fingers around the chest. Push down about 4 cm, a third of the chest, 100 to 120 times a minute. Let the chest come back up each time.",
+        "spoken": "Push 30 times. Push down about 4 centimetres, 100 to 120 times a minute. Let the chest come back up each time.",
+        "animation": "cpr-compressions-infant",
         "sourceRefs": [3, 7, 8, 6, 9],
         "next": "u-breaths2",
         "compressions": 30,
@@ -263,6 +291,8 @@
         "id": "u-breaths2",
         "kind": "step",
         "text": "Look in the mouth. Take out an object only if you can see it. Cover the baby's mouth and nose with your mouth and give 2 breaths, about 1 second each.",
+        "spoken": "Look in the mouth. Take out an object only if you can see it. Cover the baby's mouth and nose with your mouth. Give 2 breaths.",
+        "animation": "rescue-breaths",
         "sourceRefs": [1, 6, 7, 3],
         "next": "u-check",
         "note": "If you cannot or will not give breaths, keep pushing without stopping."
@@ -271,6 +301,8 @@
         "id": "u-check",
         "kind": "decision",
         "text": "Is the baby breathing, moving or crying?",
+        "spoken": "Is the baby breathing, moving or crying?",
+        "animation": "check-breathing",
         "sourceRefs": [6, 7, 3],
         "options": [
           {
@@ -292,6 +324,8 @@
         "id": "recovered",
         "kind": "terminal",
         "text": "Get medical help for the baby, even if they seem fine.",
+        "spoken": "Get medical help for the baby, even if they seem fine.",
+        "animation": "recovered",
         "sourceRefs": [1, 2, 0],
         "outcome": "recovered",
         "note": "A baby who had chest thrusts should be seen in hospital."
@@ -300,6 +334,8 @@
         "id": "emergency-services",
         "kind": "terminal",
         "text": "Emergency help takes over. Follow their instructions.",
+        "spoken": "Emergency help takes over. Follow their instructions.",
+        "animation": "help-arrives",
         "sourceRefs": [4],
         "outcome": "emergency-services"
       }

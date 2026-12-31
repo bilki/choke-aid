@@ -13,6 +13,7 @@
     "test": "vitest run",
     "icons": "node scripts/generate-icons.mjs",
     "docs:flows": "node scripts/generate-flows.mjs",
+    "audio": "node scripts/audio.mjs",
     "e2e": "playwright test"
   },
   "dependencies": {

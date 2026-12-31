@@ -3,7 +3,7 @@
   "country": "US",
   "language": "en",
   "ageBand": "older",
-  "contentVersion": "0.1.0",
+  "contentVersion": "0.1.1",
   "contentDate": "2026-12-31",
   "reviewStatus": "pending-clinician-review",
   "ageCoverage": {
@@ -116,6 +116,8 @@
         "id": "assess",
         "kind": "decision",
         "text": "Can the person cough, speak or breathe?",
+        "spoken": "Can the person cough, speak or breathe?",
+        "animation": "check-response",
         "sourceRefs": [0, 1, 2],
         "options": [
           {
@@ -132,6 +134,8 @@
         "id": "cough-watch",
         "kind": "step",
         "text": "Tell them to keep coughing. Do not hit the back or put fingers in the mouth. Stay close and watch.",
+        "spoken": "Tell them to keep coughing. Do not hit the back. Stay close and watch.",
+        "animation": "cough-encourage",
         "sourceRefs": [0, 2, 1],
         "next": "cough-check"
       },
@@ -139,6 +143,8 @@
         "id": "cough-check",
         "kind": "decision",
         "text": "Is the cough weak or silent, or is it hard to breathe?",
+        "spoken": "Is the cough weak or silent, or is it hard to breathe?",
+        "animation": "check-breathing",
         "sourceRefs": [0, 2, 1],
         "options": [
           {
@@ -159,6 +165,8 @@
         "id": "call-help",
         "kind": "step",
         "text": "Shout for help. Have someone call 911. If you are alone, call 911 on speaker. Do not delay first aid.",
+        "spoken": "Shout for help. Have someone call 9 1 1. If you are alone, call 9 1 1 on speaker.",
+        "animation": "call-emergency",
         "sourceRefs": [0, 3, 2, 1],
         "next": "back-blows"
       },
@@ -166,6 +174,8 @@
         "id": "back-blows",
         "kind": "step",
         "text": "Stand behind the person and lean them forward. Support the chest with one arm. Give 5 firm blows between the shoulder blades with the heel of your other hand.",
+        "spoken": "Lean them forward. Give 5 firm blows between the shoulder blades with the heel of your hand.",
+        "animation": "back-blows-child",
         "sourceRefs": [0, 2, 1, 4],
         "next": "back-check"
       },
@@ -173,6 +183,8 @@
         "id": "back-check",
         "kind": "decision",
         "text": "Is the object out, or can the person cough, speak or breathe?",
+        "spoken": "Is the object out, or can the person cough, speak or breathe?",
+        "animation": "check-breathing",
         "sourceRefs": [2, 0],
         "options": [
           {
@@ -193,6 +205,8 @@
         "id": "which-thrust",
         "kind": "decision",
         "text": "Are they in late pregnancy, or can you not reach around their belly?",
+        "spoken": "Are they in late pregnancy, or can you not reach around their belly?",
+        "animation": "none",
         "sourceRefs": [1, 0, 5],
         "options": [
           {
@@ -209,6 +223,8 @@
         "id": "abdominal-thrusts",
         "kind": "step",
         "text": "Stand behind them and put your arms around the belly. Make a fist and put it just above the navel, well below the breastbone. Cover it with your other hand. Give 5 quick thrusts inward and upward.",
+        "spoken": "Stand behind them with your arms around the belly. Put a fist just above the navel. Give 5 quick thrusts inward and upward.",
+        "animation": "abdominal-thrusts",
         "sourceRefs": [0, 2, 1, 5],
         "next": "look-mouth",
         "note": "Do not squeeze the rib cage."
@@ -217,6 +233,8 @@
         "id": "chest-thrusts",
         "kind": "step",
         "text": "Put your arms around the chest. Make a fist and put it on the middle of the breastbone, between the nipples. Cover it with your other hand. Give 5 firm thrusts straight back.",
+        "spoken": "Put your arms around the chest. Put a fist on the middle of the breastbone. Give 5 firm thrusts straight back.",
+        "animation": "chest-thrusts-adult",
         "sourceRefs": [0, 1, 5],
         "next": "look-mouth"
       },
@@ -224,6 +242,8 @@
         "id": "look-mouth",
         "kind": "step",
         "text": "Look in the mouth. If you can see the object, take it out. Never sweep blindly with a finger.",
+        "spoken": "Look in the mouth. If you can see the object, take it out. Never sweep blindly with a finger.",
+        "animation": "look-in-mouth",
         "sourceRefs": [0, 2, 5, 3],
         "next": "thrust-check"
       },
@@ -231,6 +251,8 @@
         "id": "thrust-check",
         "kind": "decision",
         "text": "Is the object out, or can the person cough, speak or breathe?",
+        "spoken": "Is the object out, or can the person cough, speak or breathe?",
+        "animation": "check-breathing",
         "sourceRefs": [2, 0],
         "options": [
           {
@@ -251,6 +273,8 @@
         "id": "u-lay",
         "kind": "step",
         "text": "Lay the person on the back on a firm, flat surface.",
+        "spoken": "Lay the person on the back on a firm, flat surface.",
+        "animation": "lay-on-back",
         "sourceRefs": [6, 7],
         "next": "u-call"
       },
@@ -258,6 +282,8 @@
         "id": "u-call",
         "kind": "step",
         "text": "Shout for help. If no one has called yet, call 911 now on speaker. Send someone to get an AED.",
+        "spoken": "Shout for help. If no one has called yet, call 9 1 1 now on speaker. Send someone to get an AED.",
+        "animation": "call-emergency",
         "sourceRefs": [8, 6, 7, 1],
         "next": "u-cpr"
       },
@@ -265,6 +291,8 @@
         "id": "u-cpr",
         "kind": "cpr",
         "text": "Push 30 times. Put the heel of one hand in the center of the chest and your other hand on top, with arms straight. Push down at least 2 inches (5 cm), no more than 2.4 inches (6 cm), 100 to 120 times a minute. Let the chest come back up each time.",
+        "spoken": "Push 30 times. Push down at least 2 inches, no more than 2.4 inches, 100 to 120 times a minute. Let the chest come back up each time.",
+        "animation": "cpr-compressions-adult",
         "sourceRefs": [7, 9, 10, 8, 11],
         "next": "u-breaths",
         "compressions": 30,
@@ -277,6 +305,8 @@
         "id": "u-breaths",
         "kind": "step",
         "text": "Look in the mouth. Take out an object only if you can see it. Tilt the head back, lift the chin, pinch the nose and give 2 breaths, about 1 second each.",
+        "spoken": "Look in the mouth. Take out an object only if you can see it. Give 2 breaths, about 1 second each.",
+        "animation": "rescue-breaths",
         "sourceRefs": [6, 7, 1, 8],
         "next": "u-check",
         "note": "If you cannot or will not give breaths, keep pushing without stopping."
@@ -285,6 +315,8 @@
         "id": "u-check",
         "kind": "decision",
         "text": "Is the person breathing or moving?",
+        "spoken": "Is the person breathing or moving?",
+        "animation": "check-breathing",
         "sourceRefs": [11, 7, 8],
         "options": [
           {
@@ -306,6 +338,8 @@
         "id": "recovered",
         "kind": "terminal",
         "text": "Get the person checked by a doctor, even if they seem fine.",
+        "spoken": "Get the person checked by a doctor, even if they seem fine.",
+        "animation": "recovered",
         "sourceRefs": [0, 2, 3],
         "outcome": "recovered",
         "note": "Watch for a cough that does not go away, fever, trouble swallowing or breathing, or wheezing."
@@ -314,6 +348,8 @@
         "id": "emergency-services",
         "kind": "terminal",
         "text": "Emergency help takes over. Follow their instructions.",
+        "spoken": "Emergency help takes over. Follow their instructions.",
+        "animation": "help-arrives",
         "sourceRefs": [8],
         "outcome": "emergency-services"
       }
