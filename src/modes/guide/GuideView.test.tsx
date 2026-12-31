@@ -67,7 +67,7 @@ describe('GuideView', () => {
       'Spot the signs',
       'What to do',
       'Rhythm',
-      'Do not',
+      'Take care',
       'In your country',
       'Sources',
     ]) {
@@ -83,6 +83,45 @@ describe('GuideView', () => {
       screen.getAllByRole('link', { name: 'Call 911' })[0],
     ).toHaveAttribute('href', 'tel:911');
     expect(screen.getByText(/Content version/)).toBeInTheDocument();
+  });
+
+  it('shows the positioning text of a maneuver action', () => {
+    renderGuide('US', '/guide?band=infant');
+    expect(
+      screen.getByText(/Put two thumbs on the lower breastbone/),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Support the baby's jaw/)).toBeInTheDocument();
+  });
+
+  it('adds no wording of its own to the signs: headings are protocol answers', () => {
+    renderGuide('US', '/guide?band=older');
+    expect(
+      screen.getByRole('heading', { name: 'Yes, strong cough' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'No, silent or turning blue' }),
+    ).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent(/Repeat blows/);
+  });
+
+  it('starts hidden on the first render when it can observe', () => {
+    window.IntersectionObserver = class {
+      observe() {}
+      disconnect() {}
+      unobserve() {}
+    } as unknown as typeof IntersectionObserver;
+    const { container } = renderGuide('US');
+    expect(container.querySelector('.guide')).toHaveClass('guide-observe');
+  });
+
+  it('renders Spanish text, setup and the Take care heading', () => {
+    renderGuide('ES', '/guide?band=infant');
+    expect(
+      screen.getByRole('heading', { name: 'Ten cuidado' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Pon al bebé boca abajo sobre tu antebrazo/),
+    ).toBeInTheDocument();
   });
 
   it('differs by country: number, language and thrust steps', () => {
@@ -148,7 +187,7 @@ describe('GuideView', () => {
       document.getElementById('guide-rhythm'),
     );
     const nav = screen.getByRole('navigation', { name: 'Jump to a section' });
-    await user.click(within(nav).getByRole('link', { name: 'Do not' }));
+    await user.click(within(nav).getByRole('link', { name: 'Take care' }));
     expect(scroll.mock.contexts.at(-1)).toBe(
       document.getElementById('guide-dont'),
     );

@@ -14,13 +14,15 @@ export function canObserve(): boolean {
  * Also pauses all looping art while the tab is hidden (`guide-hidden` on root).
  * Returns false (and does nothing) when there is no IntersectionObserver or
  * when `enabled` is false, so the CSS leaves everything visible and running.
+ * The initial value is already true when it can observe, so the hidden start
+ * state is on the first paint and content does not flash before it hides.
  */
 export function useInView(
   rootRef: RefObject<HTMLElement | null>,
   enabled: boolean,
   dep: unknown,
 ): boolean {
-  const [active, setActive] = useState(false);
+  const [active, setActive] = useState(() => enabled && canObserve());
 
   useEffect(() => {
     const root = rootRef.current;

@@ -141,7 +141,6 @@ function AgeBandControl({
 }
 
 function Signs({ guide }: { guide: GuideData }) {
-  const t = useT();
   const { signs } = guide;
   return (
     <>
@@ -153,8 +152,7 @@ function Signs({ guide }: { guide: GuideData }) {
           style={stagger(0)}
         >
           <GuideArt kind="mild" />
-          <h4>{t('guideMild')}</h4>
-          <p className="guide-answer">{signs.mild.answer}</p>
+          <h4>{signs.mild.answer}</h4>
           <p>{signs.mild.text}</p>
           {signs.mild.note && <p className="guide-note">{signs.mild.note}</p>}
         </article>
@@ -164,8 +162,7 @@ function Signs({ guide }: { guide: GuideData }) {
           style={stagger(1)}
         >
           <GuideArt kind="severe" />
-          <h4>{t('guideSevere')}</h4>
-          <p className="guide-answer">{signs.severe.answer}</p>
+          <h4>{signs.severe.answer}</h4>
           <p>
             {signs.severe.worsening}{' '}
             <strong>{signs.severe.worseningAnswer}</strong>
@@ -211,6 +208,16 @@ function StepItem({
               })}
             </p>
           )}
+          {step.setup && (
+            <ul className="guide-setup">
+              {step.setup.map((x) => (
+                <li key={x.text}>
+                  {x.text}
+                  {x.note && <span className="guide-note"> {x.note}</span>}
+                </li>
+              ))}
+            </ul>
+          )}
           <p>{step.text}</p>
           {step.note && <p className="guide-note">{step.note}</p>}
         </div>
@@ -246,11 +253,6 @@ function Act({ guide }: { guide: GuideData }) {
                 <StepItem key={s.id} step={s} number={start + i} index={i} />
               ))}
             </ol>
-            {phase === 'choking' && (
-              <p className="guide-repeat" data-reveal>
-                <Icon name="chevronRight" size={16} /> {t('guideRepeat')}
-              </p>
-            )}
           </div>
         );
       })}
@@ -428,6 +430,12 @@ export default function GuideView({ country }: GuideViewProps) {
         ))}
       </nav>
 
+      {!guide && (
+        <p className="guide-notice" role="alert">
+          {t('guideUnavailable')}
+        </p>
+      )}
+
       {guide && (
         <>
           <section
@@ -493,7 +501,10 @@ export default function GuideView({ country }: GuideViewProps) {
                     style={stagger(i)}
                   >
                     <DontMark />
-                    <span>{d.text}</span>
+                    <span>
+                      {d.context && <strong>{d.context} </strong>}
+                      {d.text}
+                    </span>
                   </li>
                 ))}
               </ul>
