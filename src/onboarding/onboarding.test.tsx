@@ -165,10 +165,68 @@ describe('settings import', () => {
       screen.getByTestId('import-input'),
       file(exportBackup(incoming)),
     );
+    await user.click(
+      await screen.findByRole('button', { name: 'Replace my data' }),
+    );
     expect(await screen.findByRole('status')).toHaveTextContent(
       'Copia importada.',
     );
     await waitFor(() => expect(stored()).toEqual(incoming));
+  });
+
+  it('asks first, focuses Cancel, and leaves data untouched on cancel', async () => {
+    const user = await openSettings();
+    const incoming: StoreData = {
+      ...existing,
+      country: 'ES',
+      profiles: [],
+      lastUsedProfileId: null,
+    };
+    await user.upload(
+      screen.getByTestId('import-input'),
+      file(exportBackup(incoming)),
+    );
+    const dialog = await screen.findByRole('alertdialog');
+    expect(dialog).toHaveTextContent(
+      'On this device now. Profiles: 1. Country: United States.',
+    );
+    expect(dialog).toHaveTextContent(
+      'In the backup. Profiles: 0. Country: Spain.',
+    );
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus();
+    expect(stored()).toEqual(existing);
+    await user.keyboard('{Enter}');
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(/cancelled/);
+    expect(stored()).toEqual(existing);
+    expect(screen.getByText(/Keep/)).toBeInTheDocument();
+  });
+
+  it('does not ask for confirmation when the file is invalid', async () => {
+    const user = await openSettings();
+    await user.upload(screen.getByTestId('import-input'), file('not json'));
+    await screen.findByRole('alert');
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  });
+
+  it('shows the confirmation in Spanish for Spain', async () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ ...existing, country: 'ES' }),
+    );
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('link', { name: 'Ajustes' }));
+    await user.upload(
+      screen.getByTestId('import-input'),
+      file(exportBackup(existing)),
+    );
+    const dialog = await screen.findByRole('alertdialog');
+    expect(dialog).toHaveTextContent('País: España');
+    expect(dialog).toHaveTextContent('País: Estados Unidos');
+    expect(
+      screen.getByRole('button', { name: 'Reemplazar mis datos' }),
+    ).toBeInTheDocument();
   });
 
   it('deletes a profile only after confirmation', async () => {

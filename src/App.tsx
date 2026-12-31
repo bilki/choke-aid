@@ -9,7 +9,7 @@ import {
   useNavigate,
 } from 'react-router-dom';
 import DisclaimerModal from './DisclaimerModal';
-import { useT } from './i18n/useT';
+import { useDocumentLang, useT } from './i18n/useT';
 import GuideView from './modes/guide/GuideView';
 import PlaceholderBanner from './modes/PlaceholderBanner';
 import ProtocolView from './modes/protocol/ProtocolView';
@@ -17,6 +17,7 @@ import Onboarding from './onboarding/Onboarding';
 import Settings from './onboarding/Settings';
 import UpdateToast from './pwa/UpdateToast';
 import InstallHint from './pwa/InstallHint';
+import SaveWarning from './storage/SaveWarning';
 import { StoreProvider, useStore } from './storage/store';
 
 export const DISCLAIMER_SESSION_KEY = 'choke-aid:disclaimer-seen';
@@ -33,6 +34,7 @@ function Home() {
   const t = useT();
   return (
     <>
+      <SaveWarning />
       <PlaceholderBanner />
       <h2>{t('homePrompt')}</h2>
       <div className="big-buttons">
@@ -55,6 +57,7 @@ function Home() {
 function Shell() {
   const { data, acceptDisclaimer } = useStore();
   const t = useT();
+  useDocumentLang();
   const location = useLocation();
   const navigate = useNavigate();
   const [onboarded, setOnboarded] = useState(data.country !== null);

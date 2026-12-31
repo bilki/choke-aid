@@ -40,6 +40,15 @@ const en = {
   exportBackup: 'Export backup',
   importBackup: 'Import backup',
   importSuccess: 'Backup imported.',
+  importConfirmTitle: 'Replace your data with this backup?',
+  importConfirmBody:
+    'Importing replaces all profiles and the country on this device. This cannot be undone.',
+  importConfirmCurrent:
+    'On this device now. Profiles: {n}. Country: {country}.',
+  importConfirmIncoming: 'In the backup. Profiles: {n}. Country: {country}.',
+  importConfirmAction: 'Replace my data',
+  importCancelled: 'Import cancelled. Your data was not changed.',
+  countryNotSet: 'not set',
   importErrorInvalidJson:
     'This file is not valid JSON. Your data was not changed.',
   importErrorNotObject:
@@ -111,6 +120,12 @@ const en = {
   updateAvailable: 'A new version is ready.',
   updateAction: 'Update',
   updateDismiss: 'Later',
+  saveErrorMessage:
+    'Your changes could not be saved on this device, so they will be lost when you close the app. Export a backup to keep them.',
+  saveErrorDismiss: 'Dismiss',
+  installApp: 'Install app',
+  installIosHint: 'Install: tap Share, then Add to Home Screen.',
+  installDismiss: 'Dismiss',
   updateSettingsLabel: 'App update',
   contentVersionLabel: 'Protocol content version',
   contentVersionUnknown: 'not available yet',
@@ -192,6 +207,15 @@ const es: Record<TranslationKey, string> = {
   exportBackup: 'Exportar copia',
   importBackup: 'Importar copia',
   importSuccess: 'Copia importada.',
+  importConfirmTitle: '¿Reemplazar tus datos con esta copia?',
+  importConfirmBody:
+    'Al importar, se reemplazan todos los perfiles y el país de este dispositivo. No se puede deshacer.',
+  importConfirmCurrent:
+    'Ahora en este dispositivo. Perfiles: {n}. País: {country}.',
+  importConfirmIncoming: 'En la copia. Perfiles: {n}. País: {country}.',
+  importConfirmAction: 'Reemplazar mis datos',
+  importCancelled: 'Importación cancelada. Tus datos no se han cambiado.',
+  countryNotSet: 'sin definir',
   importErrorInvalidJson:
     'Este archivo no es JSON válido. Tus datos no se han cambiado.',
   importErrorNotObject:
@@ -264,6 +288,13 @@ const es: Record<TranslationKey, string> = {
   updateAvailable: 'Hay una nueva versión lista.',
   updateAction: 'Actualizar',
   updateDismiss: 'Más tarde',
+  saveErrorMessage:
+    'No se han podido guardar tus cambios en este dispositivo y se perderán al cerrar la app. Exporta una copia de seguridad para conservarlos.',
+  saveErrorDismiss: 'Cerrar aviso',
+  installApp: 'Instala la app',
+  installIosHint:
+    'Para instalar: toca Compartir y luego Añadir a pantalla de inicio.',
+  installDismiss: 'Cerrar',
   updateSettingsLabel: 'Actualización de la app',
   contentVersionLabel: 'Versión del contenido de protocolos',
   contentVersionUnknown: 'aún no disponible',
