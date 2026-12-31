@@ -52,7 +52,8 @@ body {
   padding: 0.5rem 1rem;
 }
 
-.update-toast {
+.update-toast,
+.save-warning {
   display: flex;
   flex-wrap: wrap;
   align-items: center;

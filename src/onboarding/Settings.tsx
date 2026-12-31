@@ -17,6 +17,7 @@ import {
   type BackupError,
 } from '../storage/backup';
 import type { Profile } from '../storage/schema';
+import SaveWarning from '../storage/SaveWarning';
 import { useStore } from '../storage/store';
 import ProfileForm from './ProfileForm';
 
@@ -93,6 +94,7 @@ export default function Settings({
   return (
     <section aria-labelledby="settings-title">
       <h2 id="settings-title">{t('settingsTitle')}</h2>
+      <SaveWarning />
 
       <label>
         {t('countrySetting')}

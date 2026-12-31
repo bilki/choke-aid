@@ -111,6 +111,9 @@ const en = {
   updateAvailable: 'A new version is ready.',
   updateAction: 'Update',
   updateDismiss: 'Later',
+  saveErrorMessage:
+    'Your changes could not be saved on this device, so they will be lost when you close the app. Export a backup to keep them.',
+  saveErrorDismiss: 'Dismiss',
   updateSettingsLabel: 'App update',
   contentVersionLabel: 'Protocol content version',
   contentVersionUnknown: 'not available yet',
@@ -264,6 +267,9 @@ const es: Record<TranslationKey, string> = {
   updateAvailable: 'Hay una nueva versión lista.',
   updateAction: 'Actualizar',
   updateDismiss: 'Más tarde',
+  saveErrorMessage:
+    'No se han podido guardar tus cambios en este dispositivo y se perderán al cerrar la app. Exporta una copia de seguridad para conservarlos.',
+  saveErrorDismiss: 'Cerrar aviso',
   updateSettingsLabel: 'Actualización de la app',
   contentVersionLabel: 'Versión del contenido de protocolos',
   contentVersionUnknown: 'aún no disponible',

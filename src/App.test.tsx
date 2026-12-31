@@ -108,3 +108,30 @@ describe('App', () => {
     expect(screen.getByText(/Cori Samuel \(LibriVox\)/)).toBeInTheDocument();
   });
 });
+
+describe('save failure warning', () => {
+  it('shows on Home in the user language, and not on the protocol screen', () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        country: 'ES',
+        profiles: [],
+        lastUsedProfileId: null,
+      }),
+    );
+    sessionStorage.setItem(DISCLAIMER_SESSION_KEY, '1');
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
+    window.location.hash = '#/';
+    const home = render(<App />);
+    expect(screen.getByRole('status')).toHaveTextContent(/copia de seguridad/);
+    home.unmount();
+    window.location.hash = '#/protocol';
+    render(<App />);
+    expect(screen.queryByText(/copia de seguridad/)).not.toBeInTheDocument();
+    window.location.hash = '';
+    vi.restoreAllMocks();
+  });
+});

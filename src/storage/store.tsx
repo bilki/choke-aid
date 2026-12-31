@@ -27,6 +27,11 @@ interface StoreApi {
   acceptDisclaimer: () => void;
   /** Replaces everything, used by backup import after validation. */
   replaceAll: (data: StoreData) => void;
+  /** True while the latest save to localStorage failed. Data stays in memory. */
+  saveError: boolean;
+  /** True once the user dismissed the warning for the current failure. */
+  saveErrorDismissed: boolean;
+  dismissSaveError: () => void;
 }
 
 const StoreContext = createContext<StoreApi | null>(null);
@@ -34,9 +39,19 @@ const StoreContext = createContext<StoreApi | null>(null);
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<StoreData>(() => loadData());
 
+  const [saveError, setSaveError] = useState(false);
+  const [saveErrorDismissed, setSaveErrorDismissed] = useState(false);
+
+  // Runs on every change, so a failed save is retried on the next change.
   useEffect(() => {
-    saveData(data);
+    // Mirrors the outcome of syncing with an external system (localStorage).
+    const ok = saveData(data);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSaveError(!ok);
+    if (ok) setSaveErrorDismissed(false);
   }, [data]);
+
+  const dismissSaveError = useCallback(() => setSaveErrorDismissed(true), []);
 
   const setCountry = useCallback(
     (country: Country) => setData((d) => ({ ...d, country })),
@@ -110,6 +125,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setLastUsed,
       acceptDisclaimer,
       replaceAll,
+      saveError,
+      saveErrorDismissed,
+      dismissSaveError,
     }),
     [
       data,
@@ -120,6 +138,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setLastUsed,
       acceptDisclaimer,
       replaceAll,
+      saveError,
+      saveErrorDismissed,
+      dismissSaveError,
     ],
   );
 

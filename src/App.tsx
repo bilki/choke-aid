@@ -17,6 +17,7 @@ import Onboarding from './onboarding/Onboarding';
 import Settings from './onboarding/Settings';
 import UpdateToast from './pwa/UpdateToast';
 import InstallHint from './pwa/InstallHint';
+import SaveWarning from './storage/SaveWarning';
 import { StoreProvider, useStore } from './storage/store';
 
 export const DISCLAIMER_SESSION_KEY = 'choke-aid:disclaimer-seen';
@@ -33,6 +34,7 @@ function Home() {
   const t = useT();
   return (
     <>
+      <SaveWarning />
       <PlaceholderBanner />
       <h2>{t('homePrompt')}</h2>
       <div className="big-buttons">
