@@ -1,65 +1,298 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "country": "US",
   "language": "en",
   "ageBand": "infant",
-  "status": "placeholder",
-  "title": "Infant choking (PLACEHOLDER, not verified)",
+  "contentVersion": "0.1.0",
+  "contentDate": "2026-12-31",
+  "reviewStatus": "pending-clinician-review",
+  "ageCoverage": {
+    "minMonths": 0,
+    "maxMonths": 12
+  },
+  "title": "US: Baby (under 1) choking and CPR",
   "sources": [
+    {
+      "title": "MedlinePlus: Choking, infant under 1 year",
+      "url": "https://medlineplus.gov/ency/article/000048.htm",
+      "publisher": "MedlinePlus",
+      "issuer": "NIH National Library of Medicine",
+      "type": "government",
+      "accessed": "2026-12-31"
+    },
     {
       "title": "Sacramento County: First aid procedures for choking",
       "url": "https://sacramentoready.saccounty.gov/us/en/are-you-prepared/first-aid-and-cpr/first-aid-procedures-for-choking.html",
-      "publisher": "Sacramento County",
-      "accessed": "not yet reviewed (Phase 2)"
+      "publisher": "Sacramento Ready",
+      "issuer": "Sacramento County",
+      "type": "government",
+      "accessed": "2026-12-31"
     },
     {
-      "title": "Sacramento County: CPR for infants",
-      "url": "https://sacramentoready.saccounty.gov/us/en/are-you-prepared/first-aid-and-cpr/cpr-infants.html",
-      "publisher": "Sacramento County",
-      "accessed": "not yet reviewed (Phase 2)"
+      "title": "AAP HealthyChildren: Choking prevention",
+      "url": "https://www.healthychildren.org/English/health-issues/injuries-emergencies/Pages/Choking-Prevention.aspx",
+      "publisher": "HealthyChildren.org",
+      "issuer": "American Academy of Pediatrics",
+      "type": "professional",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "ERC Guidelines 2025: Paediatric Life Support",
+      "url": "https://doi.org/10.1016/j.resuscitation.2025.110767",
+      "publisher": "Resuscitation (Elsevier)",
+      "issuer": "European Resuscitation Council",
+      "type": "professional",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "Cleveland Clinic: Choking",
+      "url": "https://my.clevelandclinic.org/health/symptoms/choking",
+      "publisher": "Cleveland Clinic",
+      "issuer": "Cleveland Clinic",
+      "type": "professional",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "AHA 2025 guidelines highlights",
+      "url": "https://cpr.heart.org/-/media/CPR-Files/2025-documents-for-cpr-heart-edits-posting/Resuscitation-Science/252500_Hghlghts_2025ECCGuidelines.pdf",
+      "publisher": "American Heart Association",
+      "issuer": "American Heart Association",
+      "type": "professional",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "MedlinePlus: CPR, infant",
+      "url": "https://medlineplus.gov/ency/article/000011.htm",
+      "publisher": "MedlinePlus",
+      "issuer": "NIH National Library of Medicine",
+      "type": "government",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "ERC Guidelines 2021: Paediatric Life Support",
+      "url": "https://doi.org/10.1016/j.resuscitation.2021.02.015",
+      "publisher": "Resuscitation (Elsevier)",
+      "issuer": "European Resuscitation Council",
+      "type": "professional",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "American Red Cross: Child and baby CPR",
+      "url": "https://www.redcross.org/take-a-class/cpr/performing-cpr/child-baby-cpr",
+      "publisher": "American Red Cross",
+      "issuer": "American Red Cross",
+      "type": "ngo",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "ERC Guidelines 2025: First Aid",
+      "url": "https://doi.org/10.1016/j.resuscitation.2025.110752",
+      "publisher": "Resuscitation (Elsevier)",
+      "issuer": "European Resuscitation Council",
+      "type": "professional",
+      "accessed": "2026-12-31"
     }
   ],
-  "steps": [
-    {
-      "id": "check",
-      "text": "PLACEHOLDER. Check if the baby cannot cry, cough or breathe.",
-      "type": "action",
-      "sourceRefs": [0]
-    },
-    {
-      "id": "call",
-      "text": "PLACEHOLDER. Call 911 now, or ask someone else to call.",
-      "type": "action",
-      "sourceRefs": [0, 1]
-    },
-    {
-      "id": "blows-thrusts",
-      "text": "PLACEHOLDER. Give 5 back blows, then 5 chest thrusts.",
-      "type": "action",
-      "sourceRefs": [0, 1]
-    },
-    {
-      "id": "repeat",
-      "text": "PLACEHOLDER. What is happening now?",
-      "type": "question",
-      "options": [
-        { "label": "Still choking, repeat", "next": "blows-thrusts" },
-        { "label": "Baby is not responding", "next": "cpr" },
-        { "label": "Object is out", "next": "recovered" }
-      ],
-      "sourceRefs": [0, 1]
-    },
-    {
-      "id": "cpr",
-      "text": "PLACEHOLDER. Start CPR and keep going until help arrives.",
-      "type": "action",
-      "sourceRefs": [1]
-    },
-    {
-      "id": "recovered",
-      "text": "PLACEHOLDER. Stay with the baby and tell the emergency services what happened.",
-      "type": "action",
-      "sourceRefs": [0]
-    }
-  ]
+  "graph": {
+    "entry": "assess",
+    "nodes": [
+      {
+        "id": "assess",
+        "kind": "decision",
+        "text": "Is the baby coughing hard or crying strongly?",
+        "sourceRefs": [0, 1, 2, 3],
+        "options": [
+          {
+            "label": "Yes, strong cough or cry",
+            "next": "cough-watch"
+          },
+          {
+            "label": "No, cannot cry, cough or breathe, or turning blue",
+            "next": "call-help"
+          }
+        ]
+      },
+      {
+        "id": "cough-watch",
+        "kind": "step",
+        "text": "Let the baby cough. Do not give back blows or put fingers in the mouth. Stay close and watch.",
+        "sourceRefs": [0, 3],
+        "next": "cough-check"
+      },
+      {
+        "id": "cough-check",
+        "kind": "decision",
+        "text": "Is the cough weak or silent, or is it hard to breathe?",
+        "sourceRefs": [0, 3, 2],
+        "options": [
+          {
+            "label": "Yes, getting worse",
+            "next": "call-help"
+          },
+          {
+            "label": "Still coughing hard",
+            "next": "cough-watch"
+          },
+          {
+            "label": "No, breathing normally again",
+            "next": "recovered"
+          }
+        ]
+      },
+      {
+        "id": "call-help",
+        "kind": "step",
+        "text": "Shout for help. Have someone call 911. If you are alone, call 911 on speaker. Do not delay first aid.",
+        "sourceRefs": [0, 4, 3, 5],
+        "next": "back-blows"
+      },
+      {
+        "id": "back-blows",
+        "kind": "step",
+        "text": "Lay the baby face down along your forearm, head lower than the body. Support the jaw. Give 5 firm blows between the shoulder blades with the palm of your hand.",
+        "sourceRefs": [0, 3, 5, 1],
+        "next": "back-check"
+      },
+      {
+        "id": "back-check",
+        "kind": "decision",
+        "text": "Is the object out, or is the baby crying, coughing or breathing?",
+        "sourceRefs": [3, 0],
+        "options": [
+          {
+            "label": "Yes, breathing or crying",
+            "next": "recovered"
+          },
+          {
+            "label": "No, still choking",
+            "next": "chest-thrusts"
+          },
+          {
+            "label": "Baby is limp or not responding",
+            "next": "u-lay"
+          }
+        ]
+      },
+      {
+        "id": "chest-thrusts",
+        "kind": "step",
+        "text": "Turn the baby face up on your thigh, head supported and lower than the body. Put two thumbs side by side on the lower half of the breastbone, just below the nipple line. Wrap your fingers around the chest. Give 5 sharp chest thrusts.",
+        "sourceRefs": [3, 0, 5, 1],
+        "next": "look-mouth",
+        "note": "Do not use abdominal thrusts on a baby."
+      },
+      {
+        "id": "look-mouth",
+        "kind": "step",
+        "text": "Look in the mouth. If you can see the object, take it out. Never sweep blindly with a finger.",
+        "sourceRefs": [0, 3, 1, 4],
+        "next": "chest-check"
+      },
+      {
+        "id": "chest-check",
+        "kind": "decision",
+        "text": "Is the object out, or is the baby crying, coughing or breathing?",
+        "sourceRefs": [3, 0],
+        "options": [
+          {
+            "label": "Yes, breathing or crying",
+            "next": "recovered"
+          },
+          {
+            "label": "No, still choking",
+            "next": "back-blows"
+          },
+          {
+            "label": "Baby is limp or not responding",
+            "next": "u-lay"
+          }
+        ]
+      },
+      {
+        "id": "u-lay",
+        "kind": "step",
+        "text": "Lay the baby on the back on a firm, flat surface.",
+        "sourceRefs": [0, 6],
+        "next": "u-call"
+      },
+      {
+        "id": "u-call",
+        "kind": "step",
+        "text": "Shout for help. If no one has called yet, call 911 now on speaker. Send someone to get an AED. If you are alone with no phone, start CPR and go for help after 1 minute.",
+        "sourceRefs": [3, 0, 6, 5],
+        "next": "u-look"
+      },
+      {
+        "id": "u-look",
+        "kind": "step",
+        "text": "Look in the mouth. If you can see the object, take it out. Never sweep blindly with a finger.",
+        "sourceRefs": [0, 3, 1, 5],
+        "next": "u-breaths"
+      },
+      {
+        "id": "u-breaths",
+        "kind": "step",
+        "text": "Tilt the head to a neutral position. Cover the baby's mouth and nose with your mouth. Give 5 breaths, about 1 second each. Each breath should make the chest rise. If it does not, tilt the head again and retry.",
+        "sourceRefs": [3, 7, 8, 6],
+        "next": "u-cpr",
+        "note": "If you cannot or will not give breaths, keep pushing without stopping."
+      },
+      {
+        "id": "u-cpr",
+        "kind": "cpr",
+        "text": "Push 30 times. Put two thumbs side by side on the lower half of the breastbone, just below the nipple line, with your fingers around the chest. Push down about 1.5 inches (4 cm), 100 to 120 times a minute. Let the chest come back up each time.",
+        "sourceRefs": [6, 8, 3, 5],
+        "next": "u-breaths2",
+        "compressions": 30,
+        "breaths": 2,
+        "rateMin": 100,
+        "rateMax": 120,
+        "depth": "one third of the chest, about 1.5 inches (4 cm)"
+      },
+      {
+        "id": "u-breaths2",
+        "kind": "step",
+        "text": "Look in the mouth. Take out an object only if you can see it. Cover the baby's mouth and nose with your mouth and give 2 breaths, about 1 second each.",
+        "sourceRefs": [0, 6, 8, 3],
+        "next": "u-check",
+        "note": "If you cannot or will not give breaths, keep pushing without stopping."
+      },
+      {
+        "id": "u-check",
+        "kind": "decision",
+        "text": "Is the baby breathing, moving or crying?",
+        "sourceRefs": [8, 6, 3],
+        "options": [
+          {
+            "label": "No, keep going",
+            "next": "u-cpr"
+          },
+          {
+            "label": "Yes",
+            "next": "recovered"
+          },
+          {
+            "label": "Help has arrived",
+            "next": "emergency-services"
+          }
+        ],
+        "note": "Keep going until help arrives, the person recovers, or you cannot continue."
+      },
+      {
+        "id": "recovered",
+        "kind": "terminal",
+        "text": "Get the baby checked by a doctor, even if they seem fine.",
+        "sourceRefs": [0, 9, 4],
+        "outcome": "recovered",
+        "note": "Watch for a cough that does not go away, fever, trouble swallowing or breathing, or wheezing."
+      },
+      {
+        "id": "emergency-services",
+        "kind": "terminal",
+        "text": "Emergency help takes over. Follow their instructions.",
+        "sourceRefs": [3],
+        "outcome": "emergency-services"
+      }
+    ]
+  }
 }
