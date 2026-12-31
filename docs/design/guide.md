@@ -14,10 +14,10 @@ The Guide is the "learn before it happens" screen. It is an illustrated, animate
 
 Hero (title, intro, emergency call pill) then notice, age band control, jump chips, then six sections:
 
-1. Spot the signs: mild and severe cards (the assess question and answers from the JSON).
+1. Spot the signs: two cards headed by the assess answers from the JSON (the strong cough answer and the silent or blue answer).
 2. What to do: numbered timeline in two phases (while awake, if unresponsive) with a stepper line. Steps carry their condition ("If: question answer") where the protocol has one.
 3. Rhythm: CPR beat dial, 30 plus 2 dots, numerals for compressions, breaths and rate, depth text.
-4. What not to do: notes and cautions from fixed protocol nodes.
+4. Take care (deep link `dont`): notes and cautions from fixed protocol nodes. Not all are prohibitions, so the section is not called "Do not". Sentences are de-duplicated one by one, and the AED note is shown with its step text.
 5. Country notes: emergency number, extra call text, depth, lone rescuer, under 18.
 6. Sources: only the sources cited, with links.
 
@@ -25,7 +25,7 @@ A call to action leads to Protocol mode, and the docs link is kept.
 
 ## Content derivation and gaps
 
-The JSON has no list of choking signs, so "Spot the signs" uses only the assess question, answer labels and cough-watch text. Mild and severe headings are dictionary labels. The Do not list uses notes and cautions from fixed node ids, de-duplicated. These gaps are listed in the task findings and are questions for the clinician.
+The JSON has no list of choking signs, so "Spot the signs" uses only the assess question, answer labels and cough-watch text. The Guide writes no medical sentence of its own: card headings are the JSON answer labels, there is no "repeat until it clears" line, and maneuver steps show the `setup` positioning text of the JSON before the action text. The Take care list uses notes and cautions from fixed node ids, de-duplicated by sentence. When no protocol derives (or a file lacks a node the Guide needs), the screen shows an alert and keeps the call and Protocol buttons. Reveal starts hidden on the first render (no flash) when `IntersectionObserver` exists. These gaps are listed in the task findings and are questions for the clinician.
 
 ## Accessibility
 
@@ -55,13 +55,13 @@ Listed with their motion in [animations.md](animations.md#guide-animations).
 
 390x844, reduced motion (static end state), infant band, US. Regenerate with `npm run build && node scripts/screenshots.mjs docs/design/screenshots`.
 
-|        | Light                                                 | Dark                                                |
-| ------ | ----------------------------------------------------- | --------------------------------------------------- |
-| Top    | ![top light](screenshots/guide-top-light.png)         | ![top dark](screenshots/guide-top-dark.png)         |
-| Signs  | ![signs light](screenshots/guide-recognise-light.png) | ![signs dark](screenshots/guide-recognise-dark.png) |
-| Steps  | ![steps light](screenshots/guide-act-light.png)       | ![steps dark](screenshots/guide-act-dark.png)       |
-| Rhythm | ![rhythm light](screenshots/guide-rhythm-light.png)   | ![rhythm dark](screenshots/guide-rhythm-dark.png)   |
-| Do not | ![do not light](screenshots/guide-dont-light.png)     | ![do not dark](screenshots/guide-dont-dark.png)     |
+|           | Light                                                 | Dark                                                |
+| --------- | ----------------------------------------------------- | --------------------------------------------------- |
+| Top       | ![top light](screenshots/guide-top-light.png)         | ![top dark](screenshots/guide-top-dark.png)         |
+| Signs     | ![signs light](screenshots/guide-recognise-light.png) | ![signs dark](screenshots/guide-recognise-dark.png) |
+| Steps     | ![steps light](screenshots/guide-act-light.png)       | ![steps dark](screenshots/guide-act-dark.png)       |
+| Rhythm    | ![rhythm light](screenshots/guide-rhythm-light.png)   | ![rhythm dark](screenshots/guide-rhythm-dark.png)   |
+| Take care | ![take care light](screenshots/guide-dont-light.png)  | ![take care dark](screenshots/guide-dont-dark.png)  |
 
 ## Trade-offs
 

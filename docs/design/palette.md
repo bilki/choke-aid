@@ -48,7 +48,7 @@ Every text pair meets AA (4.5:1). The emergency bar and the call pill meet AAA (
 
 ## Guide tokens
 
-The Guide (`src/modes/guide`) adds `--guide-*` tokens in `tokens.css`, each with a dark value. Hero: `--guide-hero-a` and `--guide-hero-b` (gradient), `--guide-on-hero` (white text), `--guide-hero-pill` and `--guide-hero-pill-ink` (call pill, ink on white is 8.5:1 or more). Art: `--guide-plate-a/b` (round plate behind a drawing), `--guide-skin-a/b`, `--guide-cloth-a/b`, `--guide-accent-a/b`, `--guide-outline`, `--guide-screen`, `--guide-mouth`. `--guide-ok` is the green rule and label of the mild card (light #1b6e2e, dark #7fd48f). The drawings are decorative or have a text alternative next to them, and colour is never the only carrier: cards are named Mild and Severe in text and the severe card has an alert badge. `e2e/guide.spec.ts` runs axe contrast on all bands and countries in both themes.
+The Guide (`src/modes/guide`) adds `--guide-*` tokens in `tokens.css`, each with a dark value. Hero: `--guide-hero-a` and `--guide-hero-b` (gradient), `--guide-on-hero` (white text), `--guide-hero-pill` and `--guide-hero-pill-ink` (call pill, ink on white is 8.5:1 or more). Art: `--guide-plate-a/b` (round plate behind a drawing), `--guide-skin-a/b`, `--guide-cloth-a/b`, `--guide-accent-a/b`, `--guide-outline`, `--guide-screen`, `--guide-mouth`. `--guide-ok` is the green rule and label of the mild card (light #1b6e2e, dark #7fd48f). The drawings are decorative or have a text alternative next to them, and colour is never the only carrier: the two sign cards are named in text by the protocol answers and the severe card has an alert badge. `e2e/guide.spec.ts` runs axe contrast on all bands and countries in both themes.
 
 ## Sizing
 
