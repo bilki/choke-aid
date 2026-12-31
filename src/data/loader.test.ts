@@ -15,12 +15,11 @@ import {
 } from './schema';
 
 /**
- * Countries the full coverage matrix must hold for. Part A of FEAT-003 only
- * ships US data.
- * TODO(FEAT-003 parts B and C): add 'UK' and 'ES' here (finally use COUNTRIES)
- * when their files land.
+ * Countries the full coverage matrix must hold for. US and UK ship data so far.
+ * TODO(FEAT-003 part C): add 'ES' here (finally use COUNTRIES) when its files
+ * land.
  */
-const EXPECTED_COUNTRIES: readonly Country[] = ['US'];
+const EXPECTED_COUNTRIES: readonly Country[] = ['US', 'UK'];
 
 const MAX_MONTHS = 18 * 12;
 

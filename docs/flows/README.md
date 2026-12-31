@@ -11,3 +11,6 @@ Mermaid diagrams of every protocol file in `src/data/protocols/`. Regenerate wit
 | US | infant | 0.1.0 | pending-clinician-review | [us-infant.md](us-infant.md) |
 | US | child | 0.1.0 | pending-clinician-review | [us-child.md](us-child.md) |
 | US | older | 0.1.0 | pending-clinician-review | [us-older.md](us-older.md) |
+| UK | infant | 0.1.0 | pending-clinician-review | [uk-infant.md](uk-infant.md) |
+| UK | child | 0.1.0 | pending-clinician-review | [uk-child.md](uk-child.md) |
+| UK | older | 0.1.0 | pending-clinician-review | [uk-older.md](uk-older.md) |

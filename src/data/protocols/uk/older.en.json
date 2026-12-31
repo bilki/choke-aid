@@ -1,0 +1,349 @@
+{
+  "schemaVersion": 2,
+  "country": "UK",
+  "language": "en",
+  "ageBand": "older",
+  "contentVersion": "0.1.0",
+  "contentDate": "2026-12-31",
+  "reviewStatus": "pending-clinician-review",
+  "ageCoverage": {
+    "minMonths": 96,
+    "maxMonths": 216
+  },
+  "title": "UK: Older child (8 to 17) and adult choking and CPR",
+  "sources": [
+    {
+      "title": "British Red Cross: Adult choking",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid/choking",
+      "publisher": "British Red Cross",
+      "issuer": "British Red Cross",
+      "type": "ngo",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "St John Ambulance: Choking (adult)",
+      "url": "https://www.sja.org.uk/first-aid-advice/choking/",
+      "publisher": "St John Ambulance",
+      "issuer": "St John Ambulance",
+      "type": "ngo",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "Resuscitation Council UK: 2025 First Aid guidelines",
+      "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines",
+      "publisher": "Resuscitation Council UK",
+      "issuer": "Resuscitation Council UK",
+      "type": "professional",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "Resuscitation Council UK: Choking guidance",
+      "url": "https://www.resus.org.uk/additional-guidance/guidance-choking",
+      "publisher": "Resuscitation Council UK",
+      "issuer": "Resuscitation Council UK",
+      "type": "professional",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "NHS: How to stop a child from choking",
+      "url": "https://www.nhs.uk/baby/first-aid-and-safety/first-aid/how-to-stop-a-child-from-choking/",
+      "publisher": "NHS (nhs.uk)",
+      "issuer": "NHS England",
+      "type": "government",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "St John Ambulance: CPR (adult)",
+      "url": "https://www.sja.org.uk/first-aid-advice/cpr/",
+      "publisher": "St John Ambulance",
+      "issuer": "St John Ambulance",
+      "type": "ngo",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "Resuscitation Council UK: 2025 Adult Basic Life Support guidelines",
+      "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/adult-basic-life-support-guidelines",
+      "publisher": "Resuscitation Council UK",
+      "issuer": "Resuscitation Council UK",
+      "type": "professional",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "British Red Cross: Adult unresponsive and not breathing",
+      "url": "https://www.redcross.org.uk/first-aid/learn-first-aid/unresponsive-and-not-breathing",
+      "publisher": "British Red Cross",
+      "issuer": "British Red Cross",
+      "type": "ngo",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "British Heart Foundation: How to do CPR",
+      "url": "https://www.bhf.org.uk/how-you-can-help/how-to-save-a-life/how-to-do-cpr",
+      "publisher": "British Heart Foundation",
+      "issuer": "British Heart Foundation",
+      "type": "ngo",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "British Heart Foundation: CPR on a child or baby",
+      "url": "https://www.bhf.org.uk/how-you-can-help/how-to-save-a-life/how-to-do-cpr/how-to-do-cpr-on-a-child-or-baby",
+      "publisher": "British Heart Foundation",
+      "issuer": "British Heart Foundation",
+      "type": "ngo",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "Resuscitation Council UK: 2025 Paediatric Life Support guidelines",
+      "url": "https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/paediatric-basic-life-support-guidelines",
+      "publisher": "Resuscitation Council UK",
+      "issuer": "Resuscitation Council UK",
+      "type": "professional",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "ERC Guidelines 2025: First Aid",
+      "url": "https://doi.org/10.1016/j.resuscitation.2025.110752",
+      "publisher": "Resuscitation (Elsevier)",
+      "issuer": "European Resuscitation Council",
+      "type": "professional",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "ERC Guidelines 2025: Paediatric Life Support",
+      "url": "https://doi.org/10.1016/j.resuscitation.2025.110767",
+      "publisher": "Resuscitation (Elsevier)",
+      "issuer": "European Resuscitation Council",
+      "type": "professional",
+      "accessed": "2026-12-31"
+    },
+    {
+      "title": "Resuscitation Council UK: How to do CPR",
+      "url": "https://www.resus.org.uk/public-resource/how-do-cpr",
+      "publisher": "Resuscitation Council UK",
+      "issuer": "Resuscitation Council UK",
+      "type": "professional",
+      "accessed": "2026-12-31"
+    }
+  ],
+  "graph": {
+    "entry": "assess",
+    "nodes": [
+      {
+        "id": "assess",
+        "kind": "decision",
+        "text": "Can the person cough, speak or breathe?",
+        "sourceRefs": [0, 1, 2, 4],
+        "options": [
+          {
+            "label": "Yes, strong cough",
+            "next": "cough-watch"
+          },
+          {
+            "label": "No, cannot breathe, cough or speak, or turning blue",
+            "next": "call-help"
+          }
+        ]
+      },
+      {
+        "id": "cough-watch",
+        "kind": "step",
+        "text": "Tell them to keep coughing. Do not hit the back or put fingers in the mouth. Stay close and watch.",
+        "sourceRefs": [0, 1, 2, 3],
+        "next": "cough-check"
+      },
+      {
+        "id": "cough-check",
+        "kind": "decision",
+        "text": "Is the cough weak or silent, or is it hard to breathe?",
+        "sourceRefs": [1, 2, 4],
+        "options": [
+          {
+            "label": "Yes, getting worse",
+            "next": "call-help"
+          },
+          {
+            "label": "Still coughing hard",
+            "next": "cough-watch"
+          },
+          {
+            "label": "No, breathing normally again",
+            "next": "recovered"
+          }
+        ]
+      },
+      {
+        "id": "call-help",
+        "kind": "step",
+        "text": "Shout for help. Have someone call 999. If you are alone, call 999 on speaker. Do not delay first aid.",
+        "sourceRefs": [2, 11, 10, 0, 1],
+        "next": "back-blows",
+        "note": "The number 112 also reaches the emergency services."
+      },
+      {
+        "id": "back-blows",
+        "kind": "step",
+        "text": "Stand behind the person and lean them forward. Support the chest with one arm. Give up to 5 firm blows between the shoulder blades with the heel of your other hand.",
+        "sourceRefs": [0, 1, 2, 3],
+        "next": "back-check",
+        "note": "Look in the mouth after each blow. Take out an object only if you can see it. Never sweep blindly with a finger."
+      },
+      {
+        "id": "back-check",
+        "kind": "decision",
+        "text": "Is the object out, or can the person cough, speak or breathe?",
+        "sourceRefs": [2, 1],
+        "options": [
+          {
+            "label": "Yes, breathing or talking",
+            "next": "recovered"
+          },
+          {
+            "label": "No, still choking",
+            "next": "abdominal-thrusts"
+          },
+          {
+            "label": "Person is limp or not responding",
+            "next": "u-lay"
+          }
+        ]
+      },
+      {
+        "id": "abdominal-thrusts",
+        "kind": "step",
+        "text": "Stand behind them and put your arms around the belly. Make a fist and put it between the belly button and the breastbone. Cover it with your other hand. Give up to 5 sharp thrusts inward and upward.",
+        "sourceRefs": [0, 1, 2, 11, 4],
+        "next": "look-mouth",
+        "note": "Do not squeeze the rib cage."
+      },
+      {
+        "id": "look-mouth",
+        "kind": "step",
+        "text": "Look in the mouth. If you can see the object, take it out. Never sweep blindly with a finger.",
+        "sourceRefs": [1, 2, 3, 4],
+        "next": "thrust-check"
+      },
+      {
+        "id": "thrust-check",
+        "kind": "decision",
+        "text": "Is the object out, or can the person cough, speak or breathe?",
+        "sourceRefs": [2, 1],
+        "options": [
+          {
+            "label": "Yes, breathing or talking",
+            "next": "recovered"
+          },
+          {
+            "label": "No, still choking",
+            "next": "back-blows"
+          },
+          {
+            "label": "Person is limp or not responding",
+            "next": "u-lay"
+          }
+        ]
+      },
+      {
+        "id": "u-lay",
+        "kind": "step",
+        "text": "Lower the person gently to the ground, on their back.",
+        "sourceRefs": [0, 4, 5],
+        "next": "u-call"
+      },
+      {
+        "id": "u-call",
+        "kind": "step",
+        "text": "Shout for help. If no one has called yet, call 999 now on speaker. If someone else can, send them for an AED. Do not leave the person to fetch one yourself.",
+        "sourceRefs": [2, 6, 7, 5, 13],
+        "next": "u-look"
+      },
+      {
+        "id": "u-look",
+        "kind": "step",
+        "text": "Look in the mouth. If you can see the object, take it out. Never sweep blindly with a finger.",
+        "sourceRefs": [1, 2, 3, 4],
+        "next": "u-age"
+      },
+      {
+        "id": "u-age",
+        "kind": "decision",
+        "text": "Is this a child or teenager, not yet an adult?",
+        "sourceRefs": [10, 9, 12, 8],
+        "options": [
+          {
+            "label": "Yes, under 18",
+            "next": "u-breaths5"
+          },
+          {
+            "label": "No, an adult",
+            "next": "u-cpr"
+          }
+        ],
+        "note": "If you are not sure, treat the person as an adult."
+      },
+      {
+        "id": "u-breaths5",
+        "kind": "step",
+        "text": "Tilt the head back and lift the chin. Pinch the nose, cover the mouth with yours and give 5 breaths, about 1 second each. Each breath should make the chest rise. If it does not, check the mouth, tilt the head again and try again.",
+        "sourceRefs": [10, 12, 9, 13],
+        "next": "u-cpr",
+        "note": "If you cannot or will not give breaths, keep pushing without stopping."
+      },
+      {
+        "id": "u-cpr",
+        "kind": "cpr",
+        "text": "Push 30 times. Put the heel of one hand in the centre of the chest and your other hand on top, with arms straight. Push down 5 to 6 cm, 100 to 120 times a minute. Let the chest come back up each time.",
+        "sourceRefs": [5, 6, 7, 8, 13, 10],
+        "next": "u-breaths",
+        "compressions": 30,
+        "breaths": 2,
+        "rateMin": 100,
+        "rateMax": 120,
+        "depth": "at least 5 cm, no more than 6 cm"
+      },
+      {
+        "id": "u-breaths",
+        "kind": "step",
+        "text": "Look in the mouth. Take out an object only if you can see it. Tilt the head back, lift the chin, pinch the nose and give 2 breaths, about 1 second each.",
+        "sourceRefs": [5, 6, 2, 7],
+        "next": "u-check",
+        "note": "If you cannot or will not give breaths, keep pushing without stopping."
+      },
+      {
+        "id": "u-check",
+        "kind": "decision",
+        "text": "Is the person breathing or moving?",
+        "sourceRefs": [5, 6, 7],
+        "options": [
+          {
+            "label": "No, keep going",
+            "next": "u-cpr"
+          },
+          {
+            "label": "Yes",
+            "next": "recovered"
+          },
+          {
+            "label": "Help has arrived",
+            "next": "emergency-services"
+          }
+        ],
+        "note": "Keep going until help arrives, the person recovers, or you cannot continue."
+      },
+      {
+        "id": "recovered",
+        "kind": "terminal",
+        "text": "Get medical help for the person, even if they seem fine.",
+        "sourceRefs": [2, 1, 4],
+        "outcome": "recovered",
+        "note": "Anyone who had abdominal thrusts should be checked by a healthcare professional."
+      },
+      {
+        "id": "emergency-services",
+        "kind": "terminal",
+        "text": "Emergency help takes over. Follow their instructions.",
+        "sourceRefs": [12],
+        "outcome": "emergency-services"
+      }
+    ]
+  }
+}

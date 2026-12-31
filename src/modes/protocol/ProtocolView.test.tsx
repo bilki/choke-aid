@@ -131,6 +131,19 @@ describe('protocol mode', () => {
     ).toBeInTheDocument();
   });
 
+  it('shows the UK flow with 999 and two thumbs for a baby', async () => {
+    seed('UK', [profile('a', 'Mia', 0)]);
+    const user = await openProtocol();
+    await user.click(screen.getByRole('button', { name: /^No, cannot/ }));
+    expect(screen.getByText(/call 999/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByText(/up to 5 firm blows/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.click(screen.getByRole('button', { name: /^No, still/ }));
+    expect(screen.getByText(/two thumbs side by side/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /999/ })).toBeInTheDocument();
+  });
+
   it('shows the fallback in Spanish for Spain while ES content is missing', async () => {
     seed('ES');
     const user = await openProtocol();
