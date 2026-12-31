@@ -1,0 +1,110 @@
+// Takes UI screenshots (390x844, light and dark) of the main screens.
+// Usage: node scripts/screenshots.mjs <outDir> [baseUrl]
+// Run `npm run build` and `npx playwright install chromium` first. Without a
+// baseUrl it serves dist/ itself with the Vite preview server.
+import { mkdir } from 'node:fs/promises';
+import path from 'node:path';
+import { chromium } from '@playwright/test';
+import { preview } from 'vite';
+
+const out = process.argv[2] ?? 'docs/design/screenshots';
+let server = null;
+if (!process.argv[3]) server = await preview({ preview: { port: 4179 } });
+const base = process.argv[3] ?? 'http://localhost:4179/choke-aid/';
+await mkdir(out, { recursive: true });
+
+const d = new Date();
+d.setMonth(d.getMonth() - 3);
+const data = JSON.stringify({
+  version: 1,
+  country: 'US',
+  profiles: [
+    {
+      id: 'p1',
+      name: 'Baby',
+      birthYear: d.getFullYear(),
+      birthMonth: d.getMonth() + 1,
+      createdAt: new Date().toISOString(),
+    },
+  ],
+  lastUsedProfileId: 'p1',
+});
+
+const browser = await chromium.launch();
+
+async function shoot(page, scheme, name) {
+  await page.screenshot({
+    path: path.join(out, `${name}-${scheme}.png`),
+    animations: 'disabled',
+  });
+}
+
+for (const scheme of ['light', 'dark']) {
+  const ctxs = [];
+  const open = async (seeded, accepted) => {
+    const ctx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 1,
+      colorScheme: scheme,
+      reducedMotion: 'reduce',
+    });
+    ctxs.push(ctx);
+    const page = await ctx.newPage();
+    await page.addInitScript(
+      ([seed, ok, json]) => {
+        if (seed && !localStorage.getItem('choke-aid:v1:data'))
+          localStorage.setItem('choke-aid:v1:data', json);
+        if (ok) sessionStorage.setItem('choke-aid:disclaimer-seen', '1');
+      },
+      [seeded, accepted, data],
+    );
+    return page;
+  };
+
+  // Disclaimer on a fresh start.
+  let page = await open(true, false);
+  await page.goto(base);
+  await page.waitForSelector('.modal');
+  await shoot(page, scheme, 'disclaimer');
+  await page.close();
+
+  // Onboarding, country then child.
+  page = await open(false, true);
+  await page.goto(base);
+  await page.getByRole('heading', { level: 2 }).first().waitFor();
+  await shoot(page, scheme, 'onboarding-country');
+  await page.locator('button').first().click();
+  await page.locator('form').waitFor();
+  await shoot(page, scheme, 'onboarding-child');
+  await page.close();
+
+  // Home and Settings.
+  page = await open(true, true);
+  await page.goto(base);
+  await page.getByRole('heading', { level: 2 }).first().waitFor();
+  await shoot(page, scheme, 'home');
+  await page.goto(`${base}#/settings`);
+  await page.getByRole('heading', { level: 2 }).first().waitFor();
+  await shoot(page, scheme, 'settings');
+  await page.close();
+
+  // Protocol: start, a step, the maneuver loop, CPR.
+  page = await open(true, true);
+  await page.goto(`${base}#/protocol`);
+  await page.waitForSelector('.start-screen');
+  await shoot(page, scheme, 'protocol-start');
+  await page.locator('.start-who button').first().click();
+  await page.waitForSelector('.player');
+  await shoot(page, scheme, 'protocol-step');
+  for (let i = 0; i < 25 && !(await page.locator('.exit-button').count()); i++)
+    await page.locator('.player-actions button').first().click();
+  await shoot(page, scheme, 'protocol-maneuver');
+  await page.locator('.exit-other').click();
+  for (let i = 0; i < 25 && !(await page.locator('.exit-button').count()); i++)
+    await page.locator('.player-actions button').first().click();
+  await shoot(page, scheme, 'protocol-cpr');
+  await page.close();
+  for (const c of ctxs) await c.close();
+}
+await browser.close();
+await server?.close();

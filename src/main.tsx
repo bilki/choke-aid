@@ -1,8 +1,10 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
-import './index.css';
-import './styles/theme.css';
+import './styles/tokens.css';
+import './styles/base.css';
+import './styles/components.css';
+import './styles/protocol.css';
 import { startUpdateCheck } from './pwa/updates';
 
 startUpdateCheck();

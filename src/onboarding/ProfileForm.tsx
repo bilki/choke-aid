@@ -57,39 +57,47 @@ export default function ProfileForm({
 
   return (
     <form onSubmit={submit} className="profile-form">
-      <label>
-        {t('nameLabel')}
-        <input
-          value={name}
-          maxLength={60}
-          onChange={(e) => setName(e.target.value)}
-        />
-      </label>
-      <label>
-        {t('birthMonthLabel')}
-        <select value={month} onChange={(e) => setMonth(e.target.value)}>
-          <option value="">{t('selectPlaceholder')}</option>
-          {MONTHS.map((m) => (
-            <option key={m} value={m}>
-              {monthName(m)}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        {t('birthYearLabel')}
-        <select value={year} onChange={(e) => setYear(e.target.value)}>
-          <option value="">{t('selectPlaceholder')}</option>
-          {years.map((y) => (
-            <option key={y} value={y}>
-              {y}
-            </option>
-          ))}
-        </select>
-      </label>
-      {error && <p role="alert">{error}</p>}
-      <div className="button-row">
-        <button type="submit">{submitLabel}</button>
+      <div className="list">
+        <label className="list-row field">
+          <span className="field-label">{t('nameLabel')}</span>
+          <input
+            value={name}
+            maxLength={60}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </label>
+        <label className="list-row field">
+          <span className="field-label">{t('birthMonthLabel')}</span>
+          <select value={month} onChange={(e) => setMonth(e.target.value)}>
+            <option value="">{t('selectPlaceholder')}</option>
+            {MONTHS.map((m) => (
+              <option key={m} value={m}>
+                {monthName(m)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="list-row field">
+          <span className="field-label">{t('birthYearLabel')}</span>
+          <select value={year} onChange={(e) => setYear(e.target.value)}>
+            <option value="">{t('selectPlaceholder')}</option>
+            {years.map((y) => (
+              <option key={y} value={y}>
+                {y}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {error && (
+        <p role="alert" className="form-error">
+          {error}
+        </p>
+      )}
+      <div className="button-row button-stack">
+        <button type="submit" className="btn btn-primary">
+          {submitLabel}
+        </button>
         {secondary}
       </div>
     </form>

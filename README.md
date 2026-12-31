@@ -16,6 +16,8 @@ Phase 3 (protocol UX) adds a one step per screen player: large answer buttons, b
 
 Hands free loops: the choking maneuvers and CPR run on one screen each with no taps (a counter, a tick, the voice, and two half screen exit buttons). The screen stays awake, the voice can be muted (also by tapping the call link) and the first aid steps need fewer taps (see [docs/design/tap-count.md](docs/design/tap-count.md)). Voice audio focus after a call, the iPhone silent switch and the wake lock on iOS are not tested on real devices.
 
+UI redesign: one HIG-inspired visual language for iOS and Android (design tokens, system font, grouped lists, sheet, button hierarchy, dark surfaces), see [docs/design/ui-redesign.md](docs/design/ui-redesign.md).
+
 The Guide is still a stub. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Development
@@ -36,7 +38,7 @@ Requires Node 24 (see `.nvmrc`).
 | `npm run size`       | Precache size by type, fails over the budget (run after `build`)          |
 | `npm run spoken`     | Rebuild the `spoken` strings from `text` and `note`                       |
 | `npm run audio`      | Regenerate voice clips (needs Python 3.11, see below)                     |
-| `npm run icons`      | Regenerate PNG icons from `scripts/icon.svg`                              |
+| `npm run icons`      | Regenerate PNG icons and iOS launch images from `scripts/icon.svg`        |
 | `npm run docs:flows` | Regenerate Mermaid diagrams in `docs/flows/` from the protocol JSON       |
 
 The app is served under the base path `/choke-aid/`.
@@ -47,7 +49,7 @@ Clips live in `public/audio` and are committed. After editing a node's `text` or
 
 ### Size budget
 
-The service worker precaches the whole app, voice included (3396.4 KiB, most of it voice clips). `npm run size` fails above 4700 KiB. CI runs it after the build.
+The service worker precaches the whole app, voice included (3416.4 KiB, most of it voice clips). `npm run size` fails above 4700 KiB. CI runs it after the build.
 
 ## Deployment
 
