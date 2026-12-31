@@ -7,6 +7,7 @@
 //             name@light.png (white) and name@dark.png (black) are written too.
 // - *.html -> playwright chromium. Optional <meta name="render" content="WxH full">
 //             sets the viewport (default 1200x900) and full page capture.
+//             Add "@2x" for a device scale factor, "themes" for -light/-dark PNGs.
 // - Every PNG is optimised with sharp (palette, quality 90, effort 10).
 // Idempotent: output depends only on the sources. Uses existing dependencies only.
 import { readdir, readFile, writeFile, stat } from 'node:fs/promises';
@@ -65,18 +66,28 @@ async function renderHtml(files) {
       const meta =
         src.match(/<meta\s+name="render"\s+content="([^"]*)"/)?.[1] ?? '';
       const size = meta.match(/(\d+)x(\d+)/);
-      const page = await browser.newPage({
-        viewport: {
-          width: Number(size?.[1] ?? 1200),
-          height: Number(size?.[2] ?? 900),
-        },
-        deviceScaleFactor: 1,
-      });
-      await page.goto(pathToFileURL(resolve(file)).href);
-      await page.waitForLoadState('networkidle');
-      const buf = await page.screenshot({ fullPage: /full/.test(meta) });
-      await page.close();
-      await save(sharp(buf), file.replace(/\.html$/, '.png'));
+      // "@2x" sets the device scale factor, "themes" renders #light and #dark
+      // (the page reads location.hash) to name-light.png and name-dark.png.
+      const scale = Number(meta.match(/@(\d)x/)?.[1] ?? 1);
+      const themes = /themes/.test(meta) ? ['light', 'dark'] : [''];
+      for (const theme of themes) {
+        const page = await browser.newPage({
+          viewport: {
+            width: Number(size?.[1] ?? 1200),
+            height: Number(size?.[2] ?? 900),
+          },
+          deviceScaleFactor: scale,
+        });
+        const url = pathToFileURL(resolve(file)).href + (theme && `#${theme}`);
+        await page.goto(url);
+        await page.waitForLoadState('networkidle');
+        const buf = await page.screenshot({ fullPage: /full/.test(meta) });
+        await page.close();
+        await save(
+          sharp(buf),
+          file.replace(/\.html$/, theme ? `-${theme}.png` : '.png'),
+        );
+      }
     }
   } finally {
     await browser.close();
