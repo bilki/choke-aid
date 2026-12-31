@@ -66,8 +66,8 @@ What is the same in all three countries: the sequence (cough or cry check, watch
 
 ### D-010 Lone rescuer without a phone
 
-- What differs: US infant and child files say "start CPR and go for help after 1 minute". UK and ES infant and child files say CPR for 1 minute, then take the baby or child with you (UK) or go for help (ES). The three older files have no such rule, because no adult source gives one (the ERC text for it is paediatric).
-- How the app handles it: same rule where a source supports it, nothing where none does (R3). US teaching elsewhere is 2 minutes (MedlinePlus, American Red Cross). Related: C-008.
+- What differs: US infant and child files say "If alone, do CPR for 2 minutes, then go for help." and show the same cue after 120 seconds of CPR (Sacramento, MedlinePlus, American Red Cross). UK and ES infant and child files say CPR for 1 minute (cue after 60 seconds), then take the baby or child with you (UK) or go for help (ES). The three older files have no such rule, because no adult source gives one (the ERC text for it is paediatric).
+- How the app handles it: each country follows its own sources (owner decision, M26): ERC based UK and ES use 1 minute, US sources 2 minutes. The time is the `afterSeconds` value of the `cpr` node's `cue`, and the step text states the same number. Nothing where no source gives a rule (R3). Related: C-008.
 - Files: `u-call` in all nine files, rule absent in `us/older`, `uk/older` and `es/older`.
 
 ### D-011 Under 18 question in the older band

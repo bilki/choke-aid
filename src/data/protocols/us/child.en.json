@@ -1,9 +1,9 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "country": "US",
   "language": "en",
   "ageBand": "child",
-  "contentVersion": "0.2.1",
+  "contentVersion": "0.3.1",
   "contentDate": "2026-12-31",
   "reviewStatus": "pending-clinician-review",
   "ageCoverage": {
@@ -107,6 +107,14 @@
       "issuer": "European Resuscitation Council",
       "type": "professional",
       "accessed": "2026-12-31"
+    },
+    {
+      "title": "Sacramento County: CPR for children 1 to 8",
+      "url": "https://sacramentoready.saccounty.gov/us/en/are-you-prepared/first-aid-and-cpr/cpr-children-1-to-8.html",
+      "publisher": "Sacramento Ready",
+      "issuer": "Sacramento County",
+      "type": "government",
+      "accessed": "2026-12-31"
     }
   ],
   "graph": {
@@ -181,91 +189,61 @@
         "animation": "call-emergency",
         "sourceRefs": [0, 3, 4, 5, 6],
         "note": "Do not delay first aid.",
-        "next": "bb-position",
+        "next": "maneuver",
         "when": "cannot-call"
       },
       {
-        "id": "bb-position",
-        "kind": "step",
-        "text": "Kneel behind the child, lean them forward and support the chest.",
-        "spoken": "Kneel behind the child, lean them forward and support the chest.",
-        "animation": "back-blows-child",
-        "sourceRefs": [0, 3, 6, 7],
-        "next": "back-blows"
-      },
-      {
-        "id": "back-blows",
-        "kind": "step",
-        "text": "Give 5 firm blows between the shoulder blades with the heel of your hand.",
-        "spoken": "Give 5 firm blows between the shoulder blades with the heel of your hand.",
-        "animation": "back-blows-child",
-        "sourceRefs": [0, 3, 6, 7],
-        "next": "back-check"
-      },
-      {
-        "id": "back-check",
-        "kind": "decision",
-        "text": "Is the object out, or can the child cough, cry or breathe?",
-        "spoken": "Is the object out, or can the child cough, cry or breathe?",
-        "animation": "check-breathing",
-        "sourceRefs": [0, 3],
-        "options": [
+        "id": "maneuver",
+        "kind": "maneuver",
+        "sourceRefs": [0, 1, 3, 5, 6, 7],
+        "actions": [
           {
-            "label": "Yes, breathing or talking",
+            "id": "back-blows",
+            "setup": [
+              {
+                "text": "Kneel behind the child, lean them forward and support the chest.",
+                "spoken": "Kneel behind the child, lean them forward and support the chest.",
+                "animation": "back-blows-child"
+              }
+            ],
+            "text": "Give 5 firm blows between the shoulder blades with the heel of your hand.",
+            "spoken": "Give 5 firm blows between the shoulder blades with the heel of your hand.",
+            "animation": "back-blows-child",
+            "count": 5,
+            "sourceRefs": [0, 3, 6, 7]
+          },
+          {
+            "id": "abdominal-thrusts",
+            "setup": [
+              {
+                "text": "Stand or kneel behind, arms round the belly, fist above the navel.",
+                "spoken": "Stand or kneel behind, arms round the belly, fist above the navel. Keep the fist well below the breastbone.",
+                "animation": "abdominal-thrusts",
+                "note": "Keep the fist well below the breastbone."
+              }
+            ],
+            "text": "Give 5 quick thrusts in and up, other hand over the fist.",
+            "spoken": "Give 5 quick thrusts in and up, other hand over the fist. Do not squeeze the rib cage.",
+            "animation": "abdominal-thrusts",
+            "count": 5,
+            "note": "Do not squeeze the rib cage.",
+            "sourceRefs": [0, 1, 3, 7]
+          }
+        ],
+        "caution": {
+          "text": "Remove an object only if you see it. Never sweep blindly with a finger.",
+          "spoken": "Remove an object only if you see it. Never sweep blindly with a finger."
+        },
+        "exits": {
+          "recovered": {
+            "label": "It came out",
             "next": "recovered"
           },
-          {
-            "label": "No, still choking",
-            "next": "at-position"
-          },
-          {
-            "label": "Limp, not responding",
+          "unresponsive": {
+            "label": "Not responding",
             "next": "u-lay"
           }
-        ]
-      },
-      {
-        "id": "at-position",
-        "kind": "step",
-        "text": "Stand or kneel behind, arms round the belly, fist above the navel.",
-        "spoken": "Stand or kneel behind, arms round the belly, fist above the navel. Keep the fist well below the breastbone.",
-        "animation": "abdominal-thrusts",
-        "sourceRefs": [0, 1, 3, 7],
-        "note": "Keep the fist well below the breastbone.",
-        "next": "abdominal-thrusts"
-      },
-      {
-        "id": "abdominal-thrusts",
-        "kind": "step",
-        "text": "Give 5 quick thrusts in and up, other hand over the fist.",
-        "spoken": "Give 5 quick thrusts in and up, other hand over the fist. Do not squeeze the rib cage.",
-        "animation": "abdominal-thrusts",
-        "sourceRefs": [0, 1, 3, 7],
-        "note": "Do not squeeze the rib cage.",
-        "next": "abdominal-check"
-      },
-      {
-        "id": "abdominal-check",
-        "kind": "decision",
-        "text": "Is the object out, or can the child cough, cry or breathe?",
-        "spoken": "Is the object out, or can the child cough, cry or breathe? Remove an object only if you see it. Never sweep blindly with a finger.",
-        "animation": "check-breathing",
-        "sourceRefs": [0, 1, 3, 5],
-        "note": "Remove an object only if you see it. Never sweep blindly with a finger.",
-        "options": [
-          {
-            "label": "Yes, breathing or talking",
-            "next": "recovered"
-          },
-          {
-            "label": "No, still choking",
-            "next": "bb-position"
-          },
-          {
-            "label": "Limp, not responding",
-            "next": "u-lay"
-          }
-        ]
+        }
       },
       {
         "id": "u-lay",
@@ -288,10 +266,10 @@
       {
         "id": "u-alone",
         "kind": "step",
-        "text": "If alone, do CPR for 1 minute, then go for help.",
-        "spoken": "If alone, do CPR for 1 minute, then go for help.",
+        "text": "If alone, do CPR for 2 minutes, then go for help.",
+        "spoken": "If alone, do CPR for 2 minutes, then go for help.",
         "animation": "call-emergency",
-        "sourceRefs": [0, 3, 6, 8],
+        "sourceRefs": [8, 12],
         "next": "u-look",
         "when": "cannot-call"
       },
@@ -333,45 +311,41 @@
         "animation": "cpr-compressions-child",
         "sourceRefs": [1, 3, 8, 10],
         "note": "Push down about 2 inches (5 cm), 100 to 120 a minute. Let the chest rise.",
-        "next": "u-breaths2",
         "compressions": 30,
         "breaths": 2,
         "rateMin": 100,
         "rateMax": 120,
-        "depth": "one third of the chest, about 2 inches (5 cm)"
-      },
-      {
-        "id": "u-breaths2",
-        "kind": "step",
-        "text": "Tilt the head, lift the chin, pinch the nose, give 2 one-second breaths.",
-        "spoken": "Tilt the head, lift the chin, pinch the nose, give 2 one-second breaths. Remove an object only if you see it.",
-        "animation": "rescue-breaths",
-        "sourceRefs": [0, 3, 8, 10],
-        "note": "Remove an object only if you see it.",
-        "next": "u-check"
-      },
-      {
-        "id": "u-check",
-        "kind": "decision",
-        "text": "Is the child breathing, moving or crying?",
-        "spoken": "Is the child breathing, moving or crying? Keep going until help arrives, they recover, or you cannot continue.",
-        "animation": "check-breathing",
-        "sourceRefs": [3, 8, 10],
-        "options": [
-          {
-            "label": "No, keep going",
-            "next": "u-cpr"
-          },
-          {
-            "label": "Yes, breathing",
+        "depth": "one third of the chest, about 2 inches (5 cm)",
+        "breathPhase": {
+          "text": "Tilt the head, lift the chin, pinch the nose, give 2 one-second breaths.",
+          "spoken": "Tilt the head, lift the chin, pinch the nose, give 2 one-second breaths.",
+          "animation": "rescue-breaths",
+          "sourceRefs": [0, 3, 8, 10]
+        },
+        "caution": {
+          "text": "Keep going until help arrives, they recover, or you cannot continue.",
+          "spoken": "Keep going until help arrives, they recover, or you cannot continue."
+        },
+        "breathCaution": {
+          "text": "Remove an object only if you see it.",
+          "spoken": "Remove an object only if you see it."
+        },
+        "cue": {
+          "afterSeconds": 120,
+          "text": "If alone, do CPR for 2 minutes, then go for help.",
+          "spoken": "If alone, do CPR for 2 minutes, then go for help.",
+          "sourceRefs": [8, 12]
+        },
+        "exits": {
+          "recovered": {
+            "label": "Breathing or moving",
             "next": "recovered"
           },
-          {
+          "helpArrives": {
             "label": "Help is here",
             "next": "emergency-services"
           }
-        ],
-        "note": "Keep going until help arrives, they recover, or you cannot continue."
+        }
       },
       {
         "id": "recovered",

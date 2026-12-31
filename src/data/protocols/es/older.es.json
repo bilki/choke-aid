@@ -1,9 +1,9 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "country": "ES",
   "language": "es",
   "ageBand": "older",
-  "contentVersion": "0.3.1",
+  "contentVersion": "0.4.0",
   "contentDate": "2026-12-31",
   "reviewStatus": "pending-clinician-review",
   "ageCoverage": {
@@ -189,49 +189,8 @@
         "animation": "call-emergency",
         "sourceRefs": [0, 1, 2, 10],
         "note": "No retrases la maniobra.",
-        "next": "bb-position",
+        "next": "which-thrust",
         "when": "cannot-call"
-      },
-      {
-        "id": "bb-position",
-        "kind": "step",
-        "text": "Colócate detrás, inclina a la persona hacia delante y sujeta su pecho.",
-        "spoken": "Colócate detrás, inclina a la persona hacia delante y sujeta su pecho.",
-        "animation": "back-blows-child",
-        "sourceRefs": [0, 1, 2, 7, 10],
-        "next": "back-blows"
-      },
-      {
-        "id": "back-blows",
-        "kind": "step",
-        "text": "Da hasta 5 golpes secos entre los omóplatos con el talón de la mano.",
-        "spoken": "Da hasta 5 golpes secos entre los omóplatos con el talón de la mano. Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas.",
-        "animation": "back-blows-child",
-        "sourceRefs": [0, 1, 2, 7, 10],
-        "note": "Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas.",
-        "next": "back-check"
-      },
-      {
-        "id": "back-check",
-        "kind": "decision",
-        "text": "¿Ha salido el objeto, o la persona tose, habla o respira?",
-        "spoken": "¿Ha salido el objeto, o la persona tose, habla o respira?",
-        "animation": "check-breathing",
-        "sourceRefs": [2, 10],
-        "options": [
-          {
-            "label": "Sí, respira o habla",
-            "next": "recovered"
-          },
-          {
-            "label": "No, sigue atragantada",
-            "next": "which-thrust"
-          },
-          {
-            "label": "Flácida, no responde",
-            "next": "u-lay"
-          }
-        ]
       },
       {
         "id": "which-thrust",
@@ -243,72 +202,117 @@
         "options": [
           {
             "label": "No, compresiones abdominales",
-            "next": "at-position"
+            "next": "maneuver"
           },
           {
             "label": "Sí, compresiones en el pecho",
-            "next": "ct-position"
+            "next": "maneuver-chest"
           }
         ]
       },
       {
-        "id": "at-position",
-        "kind": "step",
-        "text": "Colócate detrás, rodea su abdomen y pon el puño entre ombligo y esternón.",
-        "spoken": "Colócate detrás, rodea su abdomen y pon el puño entre ombligo y esternón.",
-        "animation": "abdominal-thrusts",
-        "sourceRefs": [1, 2, 7, 10],
-        "next": "abdominal-thrusts"
-      },
-      {
-        "id": "abdominal-thrusts",
-        "kind": "step",
-        "text": "Da hasta 5 tirones hacia dentro y arriba, con la otra mano encima.",
-        "spoken": "Da hasta 5 tirones hacia dentro y arriba, con la otra mano encima.",
-        "animation": "abdominal-thrusts",
-        "sourceRefs": [1, 2, 7, 10],
-        "next": "thrust-check"
-      },
-      {
-        "id": "ct-position",
-        "kind": "step",
-        "text": "Colócate detrás, rodea su pecho, puño en el tercio inferior del tórax.",
-        "spoken": "Colócate detrás, rodea su pecho, puño en el tercio inferior del tórax.",
-        "animation": "chest-thrusts-adult",
-        "sourceRefs": [1, 7, 8],
-        "next": "chest-thrusts"
-      },
-      {
-        "id": "chest-thrusts",
-        "kind": "step",
-        "text": "Cubre el puño con tu otra mano y comprime hacia ti, hasta 5 veces.",
-        "spoken": "Cubre el puño con tu otra mano y comprime hacia ti, hasta 5 veces.",
-        "animation": "chest-thrusts-adult",
-        "sourceRefs": [1, 7, 8],
-        "next": "thrust-check"
-      },
-      {
-        "id": "thrust-check",
-        "kind": "decision",
-        "text": "¿Ha salido el objeto, o la persona tose, habla o respira?",
-        "spoken": "¿Ha salido el objeto, o la persona tose, habla o respira? Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas.",
-        "animation": "check-breathing",
-        "sourceRefs": [0, 1, 2, 10],
-        "note": "Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas.",
-        "options": [
+        "id": "maneuver",
+        "kind": "maneuver",
+        "sourceRefs": [0, 1, 2, 7, 10],
+        "actions": [
           {
-            "label": "Sí, respira o habla",
+            "id": "back-blows",
+            "setup": [
+              {
+                "text": "Colócate detrás, inclina a la persona hacia delante y sujeta su pecho.",
+                "spoken": "Colócate detrás, inclina a la persona hacia delante y sujeta su pecho.",
+                "animation": "back-blows-child"
+              }
+            ],
+            "text": "Da hasta 5 golpes secos entre los omóplatos con el talón de la mano.",
+            "spoken": "Da hasta 5 golpes secos entre los omóplatos con el talón de la mano. Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas.",
+            "animation": "back-blows-child",
+            "count": 5,
+            "note": "Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas.",
+            "sourceRefs": [0, 1, 2, 7, 10]
+          },
+          {
+            "id": "abdominal-thrusts",
+            "setup": [
+              {
+                "text": "Colócate detrás, rodea su abdomen y pon el puño entre ombligo y esternón.",
+                "spoken": "Colócate detrás, rodea su abdomen y pon el puño entre ombligo y esternón.",
+                "animation": "abdominal-thrusts"
+              }
+            ],
+            "text": "Da hasta 5 tirones hacia dentro y arriba, con la otra mano encima.",
+            "spoken": "Da hasta 5 tirones hacia dentro y arriba, con la otra mano encima.",
+            "animation": "abdominal-thrusts",
+            "count": 5,
+            "sourceRefs": [1, 2, 7, 10]
+          }
+        ],
+        "caution": {
+          "text": "Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas.",
+          "spoken": "Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas."
+        },
+        "exits": {
+          "recovered": {
+            "label": "Ha salido",
             "next": "recovered"
           },
-          {
-            "label": "No, sigue atragantada",
-            "next": "bb-position"
-          },
-          {
-            "label": "Flácida, no responde",
+          "unresponsive": {
+            "label": "No responde",
             "next": "u-lay"
           }
-        ]
+        }
+      },
+      {
+        "id": "maneuver-chest",
+        "kind": "maneuver",
+        "sourceRefs": [0, 1, 2, 7, 8, 10],
+        "actions": [
+          {
+            "id": "back-blows",
+            "setup": [
+              {
+                "text": "Colócate detrás, inclina a la persona hacia delante y sujeta su pecho.",
+                "spoken": "Colócate detrás, inclina a la persona hacia delante y sujeta su pecho.",
+                "animation": "back-blows-child"
+              }
+            ],
+            "text": "Da hasta 5 golpes secos entre los omóplatos con el talón de la mano.",
+            "spoken": "Da hasta 5 golpes secos entre los omóplatos con el talón de la mano. Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas.",
+            "animation": "back-blows-child",
+            "count": 5,
+            "note": "Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas.",
+            "sourceRefs": [0, 1, 2, 7, 10]
+          },
+          {
+            "id": "chest-thrusts",
+            "setup": [
+              {
+                "text": "Colócate detrás, rodea su pecho, puño en el tercio inferior del tórax.",
+                "spoken": "Colócate detrás, rodea su pecho, puño en el tercio inferior del tórax.",
+                "animation": "chest-thrusts-adult"
+              }
+            ],
+            "text": "Cubre el puño con tu otra mano y comprime hacia ti, hasta 5 veces.",
+            "spoken": "Cubre el puño con tu otra mano y comprime hacia ti, hasta 5 veces.",
+            "animation": "chest-thrusts-adult",
+            "count": 5,
+            "sourceRefs": [1, 7, 8]
+          }
+        ],
+        "caution": {
+          "text": "Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas.",
+          "spoken": "Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas."
+        },
+        "exits": {
+          "recovered": {
+            "label": "Ha salido",
+            "next": "recovered"
+          },
+          "unresponsive": {
+            "label": "No responde",
+            "next": "u-lay"
+          }
+        }
       },
       {
         "id": "u-lay",
@@ -389,47 +393,37 @@
         "text": "Haz 30 compresiones en el centro del pecho, manos superpuestas, brazos rectos.",
         "spoken": "Haz 30 compresiones en el centro del pecho, manos superpuestas, brazos rectos. Hunde el pecho de 5 a 6 centímetros, 100 a 120 por minuto. Deja que suba.",
         "animation": "cpr-compressions-adult",
-        "sourceRefs": [1, 2, 6, 9, 11],
+        "sourceRefs": [1, 2, 4, 6, 9, 11],
         "note": "Hunde el pecho de 5 a 6 cm, 100 a 120 por minuto. Deja que suba.",
-        "next": "u-breaths",
         "compressions": 30,
         "breaths": 2,
         "rateMin": 100,
         "rateMax": 120,
-        "depth": "de 5 a 6 cm"
-      },
-      {
-        "id": "u-breaths",
-        "kind": "step",
-        "text": "Inclina la cabeza, levanta la barbilla, pellízcale la nariz y da 2 insuflaciones.",
-        "spoken": "Inclina la cabeza, levanta la barbilla, pellízcale la nariz y da 2 insuflaciones. Saca solo un objeto visible. Si no puedes o no quieres dar insuflaciones, sigue comprimiendo.",
-        "animation": "rescue-breaths",
-        "sourceRefs": [0, 1, 10, 11, 12],
-        "note": "Saca solo un objeto visible. Si no puedes o no quieres dar insuflaciones, sigue comprimiendo.",
-        "next": "u-check"
-      },
-      {
-        "id": "u-check",
-        "kind": "decision",
-        "text": "¿La persona respira, se mueve o tose?",
-        "spoken": "¿La persona respira, se mueve o tose? Sigue hasta que llegue la ayuda, se recupere o no puedas continuar.",
-        "animation": "check-breathing",
-        "sourceRefs": [1, 4, 6],
-        "options": [
-          {
-            "label": "No, sigue",
-            "next": "u-cpr"
-          },
-          {
-            "label": "Sí, respira",
+        "depth": "de 5 a 6 cm",
+        "breathPhase": {
+          "text": "Inclina la cabeza, levanta la barbilla, pellízcale la nariz y da 2 insuflaciones.",
+          "spoken": "Inclina la cabeza, levanta la barbilla, pellízcale la nariz y da 2 insuflaciones.",
+          "animation": "rescue-breaths",
+          "sourceRefs": [0, 1, 10, 11, 12]
+        },
+        "caution": {
+          "text": "Sigue hasta que llegue la ayuda, se recupere o no puedas continuar.",
+          "spoken": "Sigue hasta que llegue la ayuda, se recupere o no puedas continuar."
+        },
+        "breathCaution": {
+          "text": "Saca solo un objeto visible. Si no puedes o no quieres dar insuflaciones, sigue comprimiendo.",
+          "spoken": "Saca solo un objeto visible. Si no puedes o no quieres dar insuflaciones, sigue comprimiendo."
+        },
+        "exits": {
+          "recovered": {
+            "label": "Respira o se mueve",
             "next": "recovered"
           },
-          {
+          "helpArrives": {
             "label": "Ha llegado la ayuda",
             "next": "emergency-services"
           }
-        ],
-        "note": "Sigue hasta que llegue la ayuda, se recupere o no puedas continuar."
+        }
       },
       {
         "id": "recovered",

@@ -36,18 +36,22 @@ export class Ticker {
     if (ctx && ctx.state === 'suspended') void ctx.resume().catch(() => {});
   }
 
-  /** One short click. Silent when WebAudio is unavailable. */
-  tick(): void {
+  /**
+   * One short click. Silent when WebAudio is unavailable. `soft` is the
+   * quieter, lower click of the choking loop. Ticks are never muted by the
+   * voice mute.
+   */
+  tick({ soft = false }: { soft?: boolean } = {}): void {
     const ctx = this.context();
     if (!ctx) return;
     try {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       const t = ctx.currentTime;
-      osc.type = 'square';
-      osc.frequency.value = 880;
+      osc.type = soft ? 'triangle' : 'square';
+      osc.frequency.value = soft ? 520 : 880;
       gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.exponentialRampToValueAtTime(0.5, t + 0.005);
+      gain.gain.exponentialRampToValueAtTime(soft ? 0.25 : 0.5, t + 0.005);
       gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
       osc.connect(gain).connect(ctx.destination);
       osc.start(t);

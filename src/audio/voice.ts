@@ -48,6 +48,10 @@ export class VoicePlayer {
   /** Bumped by every play/stop so a slow fetch cannot play stale audio. */
   private token = 0;
   private unlocked = false;
+  /** Voice mute. Only voice: the ticker is never muted. */
+  private muted = false;
+  /** Resolves the wait for the end of the clip of `playAll`. */
+  private endWaiter: (() => void) | null = null;
   private status: VoiceStatus = 'idle';
   private listeners = new Set<() => void>();
   private deps: VoiceDeps;
@@ -77,12 +81,30 @@ export class VoicePlayer {
     try {
       this.audio = this.deps.createAudio();
       this.audio.addEventListener('ended', () => {
+        const waiter = this.endWaiter;
+        if (waiter) {
+          // A sequence is playing: it decides what comes next.
+          this.endWaiter = null;
+          waiter();
+          return;
+        }
         if (this.status === 'playing') this.setStatus('idle');
       });
     } catch {
       this.audio = null;
     }
     return this.audio;
+  }
+
+  /** True while the voice is muted for the run. */
+  isMuted = (): boolean => this.muted;
+
+  /** Mutes or unmutes the voice. Muting stops the current clip. */
+  setMuted(muted: boolean): void {
+    if (this.muted === muted) return;
+    this.muted = muted;
+    if (muted) this.stop();
+    this.listeners.forEach((l) => l());
   }
 
   /** True once a user gesture has unlocked playback. */
@@ -149,6 +171,8 @@ export class VoicePlayer {
   /** Stops the current clip, if any. */
   stop(): void {
     this.token++;
+    this.endWaiter?.();
+    this.endWaiter = null;
     const audio = this.audio;
     // Only pause a real clip. Pausing the silent unlock clip before it
     // settles could leave the element locked on iOS Safari.
@@ -163,29 +187,64 @@ export class VoicePlayer {
     this.setStatus('idle');
   }
 
-  /** Plays a clip, replacing the current one. Never throws. */
-  async play(url: string | null): Promise<void> {
-    this.stop();
-    if (!url) return;
+  /** Starts one clip on the element. True when it started. Never throws. */
+  private async start(url: string, token: number): Promise<boolean> {
     const audio = this.element();
     if (!audio) {
       this.setStatus('unavailable');
-      return;
+      return false;
     }
-    const token = this.token;
     try {
       const blob = this.cache.get(url) ?? (await this.load(url));
       if (!blob) throw new Error('clip unavailable');
-      if (token !== this.token) return;
+      if (token !== this.token) return false;
+      this.release();
       this.objectUrl = this.deps.createObjectURL(blob);
       audio.src = this.objectUrl;
-      this.setStatus('playing');
       await audio.play();
+      return token === this.token;
     } catch {
-      if (token !== this.token) return;
+      if (token !== this.token) return false;
       this.release();
       this.setStatus('unavailable');
+      return false;
     }
+  }
+
+  /**
+   * Plays a clip, replacing the current one. Ignored while muted. The status
+   * is `playing` from the call on, also while the clip loads, so a caller
+   * that waits for the voice never sees a gap. Never throws.
+   */
+  async play(url: string | null): Promise<void> {
+    this.stop();
+    if (this.muted || !url) return;
+    const token = this.token;
+    this.setStatus('playing');
+    await this.start(url, token);
+  }
+
+  /**
+   * Plays clips one after the other, replacing the current one. The status
+   * stays `playing` until the last one ends, a new play or stop, or a failure.
+   * Ignored while muted. Never throws.
+   */
+  async playAll(urls: Array<string | null>): Promise<void> {
+    this.stop();
+    const clips = urls.filter((u): u is string => !!u);
+    if (this.muted || clips.length === 0) return;
+    const token = this.token;
+    this.setStatus('playing');
+    for (const url of clips) {
+      if (!(await this.start(url, token))) return;
+      // The clip plays. Wait for its end event (stop() also releases this).
+      await new Promise<void>((resolve) => {
+        this.endWaiter = resolve;
+      });
+      if (token !== this.token) return;
+    }
+    this.release();
+    this.setStatus('idle');
   }
 }
 

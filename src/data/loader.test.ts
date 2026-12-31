@@ -1,4 +1,5 @@
 import sourcesMd from '../../docs/SOURCES.md?raw';
+import { spokenUnits } from '../../scripts/spoken.mjs';
 import { COUNTRY_INFO, type Country } from '../domain/countries';
 import {
   loadProtocol,
@@ -12,6 +13,7 @@ import {
   findDeadEnds,
   findNodesWithoutExit,
   findUnreachable,
+  nodeSourceRefs,
   type ProtocolFile,
 } from './schema';
 
@@ -152,7 +154,7 @@ describe('graph integrity', () => {
 
   it('every listed source is cited by at least one node', () => {
     for (const f of files) {
-      const cited = new Set(f.graph.nodes.flatMap((n) => n.sourceRefs));
+      const cited = new Set(f.graph.nodes.flatMap(nodeSourceRefs));
       f.sources.forEach((s, i) => {
         expect(cited.has(i), `${f.country} ${f.ageBand}: ${s.url}`).toBe(true);
       });
@@ -191,6 +193,103 @@ describe('graph integrity', () => {
         expect(n.rateMax).toBe(120);
         expect(n.compressions).toBe(30);
         expect(n.breaths).toBe(2);
+      }
+    }
+  });
+});
+
+describe('maneuver and cpr nodes', () => {
+  const fixture = () =>
+    clone(
+      files.find(
+        (f) => f.country === 'US' && f.ageBand === 'older',
+      ) as ProtocolFile,
+    );
+  const ok = (f: ProtocolFile) => ProtocolFileSchema.safeParse(f).success;
+  type Loose = Record<string, unknown> & { exits?: Record<string, unknown> };
+  const node = (f: ProtocolFile, kind: string) =>
+    f.graph.nodes.find((n) => n.kind === kind) as unknown as Loose;
+
+  it('accepts the real files', () => {
+    expect(ok(fixture())).toBe(true);
+  });
+
+  it('rejects a loop without exits or with a missing exit', () => {
+    const none = fixture();
+    delete node(none, 'maneuver').exits;
+    expect(ok(none)).toBe(false);
+    const partial = fixture();
+    delete node(partial, 'maneuver').exits?.unresponsive;
+    expect(ok(partial)).toBe(false);
+  });
+
+  it('rejects a loop without actions or with a zero count', () => {
+    const none = fixture();
+    node(none, 'maneuver').actions = [];
+    expect(ok(none)).toBe(false);
+    const zero = fixture();
+    const m = zero.graph.nodes.find((n) => n.kind === 'maneuver');
+    if (m?.kind === 'maneuver') m.actions[0].count = 0;
+    expect(ok(zero)).toBe(false);
+  });
+
+  it('rejects unknown exit targets and exits to the wrong terminal', () => {
+    const unknown = fixture();
+    const m = unknown.graph.nodes.find((n) => n.kind === 'maneuver');
+    if (m?.kind === 'maneuver') m.exits.unresponsive.next = 'nowhere';
+    expect(ok(unknown)).toBe(false);
+    const wrong = fixture();
+    const w = wrong.graph.nodes.find((n) => n.kind === 'maneuver');
+    if (w?.kind === 'maneuver') w.exits.recovered.next = 'emergency-services';
+    expect(ok(wrong)).toBe(false);
+  });
+
+  it('rejects duplicate action ids', () => {
+    const f = fixture();
+    const m = f.graph.nodes.find((n) => n.kind === 'maneuver');
+    if (m?.kind === 'maneuver') m.actions[1].id = m.actions[0].id;
+    expect(ok(f)).toBe(false);
+  });
+
+  it('rejects a cpr node without exits or with an unknown or wrong exit', () => {
+    const none = fixture();
+    delete node(none, 'cpr').exits;
+    expect(ok(none)).toBe(false);
+    const unknown = fixture();
+    const c = unknown.graph.nodes.find((n) => n.kind === 'cpr');
+    if (c?.kind === 'cpr') c.exits.helpArrives.next = 'nowhere';
+    expect(ok(unknown)).toBe(false);
+    const wrong = fixture();
+    const w = wrong.graph.nodes.find((n) => n.kind === 'cpr');
+    if (w?.kind === 'cpr') w.exits.helpArrives.next = 'recovered';
+    expect(ok(wrong)).toBe(false);
+  });
+
+  it('rejects a cpr node without a breath phase and a bad part source ref', () => {
+    const none = fixture();
+    delete node(none, 'cpr').breathPhase;
+    expect(ok(none)).toBe(false);
+    const ref = fixture();
+    const c = ref.graph.nodes.find((n) => n.kind === 'cpr');
+    if (c?.kind === 'cpr') c.breathPhase.sourceRefs = [99];
+    expect(ok(ref)).toBe(false);
+  });
+
+  it('every loop and cpr node of the real files has both exits', () => {
+    for (const f of files) {
+      for (const n of f.graph.nodes) {
+        if (n.kind === 'maneuver') {
+          expect(Object.keys(n.exits).sort(), n.id).toEqual([
+            'recovered',
+            'unresponsive',
+          ]);
+        }
+        if (n.kind === 'cpr') {
+          expect(Object.keys(n.exits).sort(), n.id).toEqual([
+            'helpArrives',
+            'recovered',
+          ]);
+        }
       }
     }
   });
@@ -306,6 +405,8 @@ describe('schema rejects bad files', () => {
     rejects(http);
     rejects({ ...usInfant(), contentVersion: '1.0' });
     rejects({ ...usInfant(), schemaVersion: 1 });
+    // A cached file from before maneuver loops must never be parsed as v3.
+    rejects({ ...usInfant(), schemaVersion: 2 });
   });
 
   it('helpers report the problems directly', () => {
@@ -418,7 +519,8 @@ describe('Spanish content decisions', () => {
   it('uses the tú form in every Spanish node text', () => {
     for (const b of ['infant', 'child', 'older'] as const) {
       const all = es(b)
-        .graph.nodes.flatMap((n) => [n.text, n.note ?? ''])
+        .graph.nodes.flatMap((n) => spokenUnits(n))
+        .flatMap((u) => [u.text, u.note ?? ''])
         .join(' ');
       expect(all).not.toMatch(/\busted(es)?\b/i);
     }

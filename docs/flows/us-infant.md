@@ -4,7 +4,7 @@
 
 - Country: US (en)
 - Age band: infant (0 to under 12 months)
-- Content version: 0.2.1 (2026-12-31)
+- Content version: 0.3.1 (2026-12-31)
 - Review status: pending-clinician-review
 
 ```mermaid
@@ -15,22 +15,14 @@ flowchart TD
   n_cough_check{"Is the cough weak or silent, or is it hard to breathe?"}
   n_call_help["Call 911 and put it on speaker. (phone)"]
   n_call_shout["Shout for help and send someone to call 911. (no phone)"]
-  n_bb_position["Lay the baby face down along your forearm, head lower than the body."]
-  n_back_blows["Give 5 firm blows between the shoulder blades with your palm."]
-  n_back_check{"Is the object out, or is the baby breathing or crying?"}
-  n_ct_turn["Turn the baby face up on your thigh, head supported and lower."]
-  n_ct_hands["Put two thumbs on the lower breastbone, just below the nipple line."]
-  n_chest_thrusts["Give 5 sharp chest thrusts."]
-  n_chest_check{"Is the object out, or is the baby breathing or crying?"}
+  n_maneuver{{"Repeat until an exit: 5 x Give 5 firm blows between the shoulder blades with your palm. then 5 x Give 5 sharp chest thrusts."}}
   n_u_lay["Lay the baby on the back on a firm, flat surface."]
   n_u_aed["If someone else is there, send them for an AED."]
-  n_u_alone["If alone, do CPR for 1 minute, then go for help. (no phone)"]
+  n_u_alone["If alone, do CPR for 2 minutes, then go for help. (no phone)"]
   n_u_look["Look in the mouth and remove an object only if you see it."]
   n_u_airway["Tilt the baby's head to a neutral position."]
   n_u_breaths["Cover the baby's mouth and nose and give 5 one-second breaths."]
   n_u_cpr[["Push 30 times with two thumbs on the lower breastbone, fingers around the chest."]]
-  n_u_breaths2["Cover the baby's mouth and nose and give 2 one-second breaths."]
-  n_u_check{"Is the baby breathing, moving or crying?"}
   n_recovered(["Get the baby checked by a doctor, even if they seem fine."])
   n_emergency_services(["Let the emergency team take over and follow their instructions."])
   n_assess -->|"Yes, strong cough or cry"| n_cough_watch
@@ -40,32 +32,20 @@ flowchart TD
   n_cough_check -->|"Still coughing hard"| n_cough_watch
   n_cough_check -->|"No, breathing normally"| n_recovered
   n_call_help --> n_call_shout
-  n_call_shout --> n_bb_position
-  n_bb_position --> n_back_blows
-  n_back_blows --> n_back_check
-  n_back_check -->|"Yes, breathing or crying"| n_recovered
-  n_back_check -->|"No, still choking"| n_ct_turn
-  n_back_check -->|"Limp, not responding"| n_u_lay
-  n_ct_turn --> n_ct_hands
-  n_ct_hands --> n_chest_thrusts
-  n_chest_thrusts --> n_chest_check
-  n_chest_check -->|"Yes, breathing or crying"| n_recovered
-  n_chest_check -->|"No, still choking"| n_bb_position
-  n_chest_check -->|"Limp, not responding"| n_u_lay
+  n_call_shout --> n_maneuver
+  n_maneuver -->|"It came out"| n_recovered
+  n_maneuver -->|"Not responding"| n_u_lay
   n_u_lay --> n_u_aed
   n_u_aed --> n_u_alone
   n_u_alone --> n_u_look
   n_u_look --> n_u_airway
   n_u_airway --> n_u_breaths
   n_u_breaths --> n_u_cpr
-  n_u_cpr --> n_u_breaths2
-  n_u_breaths2 --> n_u_check
-  n_u_check -->|"No, keep going"| n_u_cpr
-  n_u_check -->|"Yes, breathing"| n_recovered
-  n_u_check -->|"Help is here"| n_emergency_services
+  n_u_cpr -->|"Breathing or crying"| n_recovered
+  n_u_cpr -->|"Help is here"| n_emergency_services
 ```
 
-Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = end. "(phone)" and "(no phone)" steps are shown only when the user can or cannot call; the other kind is skipped.
+Legend: rectangle = step, diamond = decision, hexagon = maneuver loop (runs until a button is tapped), double rectangle = automatic CPR (runs until a button is tapped), rounded = end. "(phone)" and "(no phone)" steps are shown only when the user can or cannot call; the other kind is skipped.
 
 ## Node sources
 
@@ -74,22 +54,14 @@ Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = 
 - `cough-check`: [1] [3] [4]
 - `call-help`: [1] [4] [5] [6]
 - `call-shout`: [1] [4] [5] [6]
-- `bb-position`: [1] [2] [4] [6]
-- `back-blows`: [1] [2] [4] [6]
-- `back-check`: [1] [4]
-- `ct-turn`: [1] [2] [4] [6]
-- `ct-hands`: [1] [2] [4] [6]
-- `chest-thrusts`: [1] [2] [4] [6]
-- `chest-check`: [1] [2] [4] [5]
+- `maneuver`: [1] [2] [4] [5] [6]
 - `u-lay`: [1] [4] [6] [7]
 - `u-aed`: [1] [4] [6] [7]
-- `u-alone`: [1] [4] [6] [7]
+- `u-alone`: [1] [7] [11]
 - `u-look`: [1] [2] [4] [6]
 - `u-airway`: [4] [7] [8] [9]
 - `u-breaths`: [4] [7] [8] [9]
-- `u-cpr`: [4] [6] [7] [9]
-- `u-breaths2`: [1] [4] [7] [9]
-- `u-check`: [4] [7] [9]
+- `u-cpr`: [1] [4] [6] [7] [9] [11]
 - `recovered`: [1] [5] [10]
 - `emergency-services`: [4]
 
@@ -105,3 +77,4 @@ Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = 
 8. [ERC Guidelines 2021: Paediatric Life Support](https://doi.org/10.1016/j.resuscitation.2021.02.015) (European Resuscitation Council, professional)
 9. [American Red Cross: Child and baby CPR](https://www.redcross.org/take-a-class/cpr/performing-cpr/child-baby-cpr) (American Red Cross, ngo)
 10. [ERC Guidelines 2025: First Aid](https://doi.org/10.1016/j.resuscitation.2025.110752) (European Resuscitation Council, professional)
+11. [Sacramento County: CPR for infants](https://sacramentoready.saccounty.gov/us/en/are-you-prepared/first-aid-and-cpr/cpr-infants.html) (Sacramento County, government)

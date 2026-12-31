@@ -1,24 +1,135 @@
 import {
   autoAnswerTarget,
+  nodeSuccessors,
   type CprNode,
+  type ManeuverNode,
   type ProtocolFile,
   type ProtocolNode,
 } from '../../data/schema';
 
-/** Counter of a CPR aid for one `cpr` node. All numbers come from the node. */
+/**
+ * Counter of a CPR aid for one `cpr` node. All numbers come from the node.
+ * The automatic cycle (`cprTick`) goes compressions, breaths, compressions
+ * again, and never stops by itself.
+ */
 export interface CprCounter {
-  /** Compressions counted, 0 to `compressions`. It stops at the top. */
+  /** Compressions counted in this cycle, 0 to `compressions`. */
   count: number;
+  phase: 'compressions' | 'breaths';
+  /** Cycle number, starting at 1. Grows without limit while nobody taps. */
+  cycle: number;
+  /**
+   * True once the lone rescuer cue became due (`node.cue`, no phone). It is
+   * set at a phase change and stays set. The cue starts nothing.
+   */
+  cueDue: boolean;
 }
 
-export const INITIAL_CPR: CprCounter = { count: 0 };
+export const INITIAL_CPR: CprCounter = {
+  count: 0,
+  phase: 'compressions',
+  cycle: 1,
+  cueDue: false,
+};
 
-/** One compression beat. Ignored once the compressions are all counted. */
+/** State of the repeated actions of a `maneuver` node. */
+export interface LoopState {
+  /** Index into `node.actions`. */
+  actionIndex: number;
+  /** `setup`: positioning of the action, `count`: counting repetitions. */
+  step: 'setup' | 'count';
+  /** Index into the action's `setup` list, while `step` is `setup`. */
+  setupIndex: number;
+  /** Repetitions counted in the action, 0 to `count`. */
+  repetition: number;
+  /** Pass number through all actions, starting at 1. Grows while nobody taps. */
+  cycle: number;
+}
+
+/** Entry state of a loop: the first action, at its setup when it has one. */
+export function loopStart(node: Pick<ManeuverNode, 'actions'>): LoopState {
+  return enter(node, 0, 1);
+}
+
+function enter(
+  node: Pick<ManeuverNode, 'actions'>,
+  actionIndex: number,
+  cycle: number,
+): LoopState {
+  const hasSetup = !!node.actions[actionIndex]?.setup?.length;
+  return {
+    actionIndex,
+    step: hasSetup ? 'setup' : 'count',
+    setupIndex: 0,
+    repetition: 0,
+    cycle,
+  };
+}
+
+/** One counting step. It stops at the action's `count`; `loopAdvance` moves on. */
+export function loopTick(
+  l: LoopState,
+  node: Pick<ManeuverNode, 'actions'>,
+): LoopState {
+  const action = node.actions[l.actionIndex];
+  if (!action || l.step !== 'count' || l.repetition >= action.count) return l;
+  return { ...l, repetition: l.repetition + 1 };
+}
+
+/**
+ * Ends the current part: the next setup step, then the counting of the
+ * action, then the next action. After the last action the loop starts over at
+ * the first action with the cycle number raised. It never ends by itself.
+ */
+export function loopAdvance(
+  l: LoopState,
+  node: Pick<ManeuverNode, 'actions'>,
+): LoopState {
+  const action = node.actions[l.actionIndex];
+  if (!action) return l;
+  if (l.step === 'setup') {
+    const nextSetup = l.setupIndex + 1;
+    return nextSetup < (action.setup?.length ?? 0)
+      ? { ...l, setupIndex: nextSetup }
+      : { ...l, step: 'count', setupIndex: 0, repetition: 0 };
+  }
+  return l.actionIndex + 1 < node.actions.length
+    ? enter(node, l.actionIndex + 1, l.cycle)
+    : enter(node, 0, l.cycle + 1);
+}
+
+/**
+ * One tick of the automatic CPR cycle. Compressions count up one per tick.
+ * The tick after the last compression starts the breath phase, the tick that
+ * ends the breath phase starts the next cycle. `elapsedMs` is the CPR time
+ * so far, used for the lone rescuer cue.
+ */
+export function cprTick(
+  c: CprCounter,
+  node: Pick<CprNode, 'compressions' | 'cue'>,
+  elapsedMs: number,
+  canCall: boolean,
+): CprCounter {
+  if (c.phase === 'breaths') {
+    return { ...c, phase: 'compressions', count: 0, cycle: c.cycle + 1 };
+  }
+  if (c.count < node.compressions) return { ...c, count: c.count + 1 };
+  const due =
+    !!node.cue && !canCall && elapsedMs >= node.cue.afterSeconds * 1000;
+  return { ...c, phase: 'breaths', cueDue: c.cueDue || due };
+}
+
+/**
+ * One compression beat. Ignored once the compressions are all counted and in
+ * the breath phase. Prefer `cprTick`, which also runs the phases.
+ */
 export function cprBeat(
   c: CprCounter,
   node: Pick<CprNode, 'compressions'>,
 ): CprCounter {
-  return c.count >= node.compressions ? c : { count: c.count + 1 };
+  return c.phase !== 'compressions' || c.count >= node.compressions
+    ? c
+    : { ...c, count: c.count + 1 };
 }
 
 /**
@@ -37,6 +148,13 @@ export interface PlayerState {
   /** Whether the user can call the emergency number. Frozen for the run. */
   canCall: boolean;
   cpr: CprCounter;
+  /** Loop of the current `maneuver` node, or null on any other node. */
+  loop: LoopState | null;
+  /**
+   * Milliseconds on the current node, added by `elapse` actions from the
+   * caller's clock. The reducer has no timers of its own.
+   */
+  elapsedMs: number;
 }
 
 /** Options of one run, fixed when the run starts. */
@@ -51,7 +169,17 @@ export type PlayerAction =
   | { type: 'next' }
   | { type: 'back' }
   | { type: 'restart' }
-  | { type: 'cprBeat' };
+  | { type: 'cprBeat' }
+  /** One automatic CPR tick (see `cprTick`). */
+  | { type: 'cprTick' }
+  /** One counting step of a maneuver loop (see `loopTick`). */
+  | { type: 'loopTick' }
+  /** The current loop part is done (see `loopAdvance`). */
+  | { type: 'loopAdvance' }
+  /** Leaves a maneuver or cpr node by one of its exit buttons. */
+  | { type: 'exit'; exit: 'recovered' | 'unresponsive' | 'helpArrives' }
+  /** Time passed on the current node. */
+  | { type: 'elapse'; ms: number };
 
 export interface Player {
   nodes: Map<string, ProtocolNode>;
@@ -93,24 +221,26 @@ export function createPlayer(file: ProtocolFile): Player {
     return current;
   };
 
-  const initial = ({ ageMonths, canCall = true }: RunOptions): PlayerState => ({
-    history: [resolve(entry, ageMonths, canCall)],
-    ageMonths,
-    canCall,
-    cpr: INITIAL_CPR,
-  });
+  // Per node state when a node is shown: a loop for a maneuver, else none.
+  const fresh = (id: string) => {
+    const n = nodes.get(id);
+    return {
+      cpr: INITIAL_CPR,
+      loop: n?.kind === 'maneuver' ? loopStart(n) : null,
+      elapsedMs: 0,
+    };
+  };
 
-  const go = (state: PlayerState, next: string): PlayerState =>
-    nodes.has(next)
-      ? {
-          ...state,
-          history: [
-            ...state.history,
-            resolve(next, state.ageMonths, state.canCall),
-          ],
-          cpr: INITIAL_CPR,
-        }
-      : state;
+  const initial = ({ ageMonths, canCall = true }: RunOptions): PlayerState => {
+    const id = resolve(entry, ageMonths, canCall);
+    return { history: [id], ageMonths, canCall, ...fresh(id) };
+  };
+
+  const go = (state: PlayerState, next: string): PlayerState => {
+    if (!nodes.has(next)) return state;
+    const id = resolve(next, state.ageMonths, state.canCall);
+    return { ...state, history: [...state.history, id], ...fresh(id) };
+  };
 
   const reduce = (state: PlayerState, action: PlayerAction): PlayerState => {
     const node = nodes.get(state.history[state.history.length - 1]);
@@ -121,13 +251,16 @@ export function createPlayer(file: ProtocolFile): Player {
           ? go(state, node.options[action.option].next)
           : state;
       case 'next':
-        return node.kind === 'step' || node.kind === 'cpr'
-          ? go(state, node.next)
-          : state;
-      case 'back':
-        return state.history.length > 1
-          ? { ...state, history: state.history.slice(0, -1), cpr: INITIAL_CPR }
-          : state;
+        return node.kind === 'step' ? go(state, node.next) : state;
+      case 'back': {
+        if (state.history.length < 2) return state;
+        const history = state.history.slice(0, -1);
+        return {
+          ...state,
+          history,
+          ...fresh(history[history.length - 1]),
+        };
+      }
       case 'restart':
         return initial({
           ageMonths: state.ageMonths,
@@ -137,14 +270,43 @@ export function createPlayer(file: ProtocolFile): Player {
         return node.kind === 'cpr'
           ? { ...state, cpr: cprBeat(state.cpr, node) }
           : state;
+      case 'cprTick':
+        return node.kind === 'cpr'
+          ? {
+              ...state,
+              cpr: cprTick(state.cpr, node, state.elapsedMs, state.canCall),
+            }
+          : state;
+      case 'loopTick':
+        return node.kind === 'maneuver' && state.loop
+          ? { ...state, loop: loopTick(state.loop, node) }
+          : state;
+      case 'loopAdvance':
+        return node.kind === 'maneuver' && state.loop
+          ? { ...state, loop: loopAdvance(state.loop, node) }
+          : state;
+      case 'exit':
+        if (node.kind === 'maneuver' && action.exit in node.exits) {
+          const e = node.exits[action.exit as keyof typeof node.exits];
+          return go(state, e.next);
+        }
+        if (node.kind === 'cpr' && action.exit in node.exits) {
+          const e = node.exits[action.exit as keyof typeof node.exits];
+          return go(state, e.next);
+        }
+        return state;
+      case 'elapse':
+        return (node.kind === 'maneuver' || node.kind === 'cpr') &&
+          action.ms > 0
+          ? { ...state, elapsedMs: state.elapsedMs + action.ms }
+          : state;
     }
   };
 
   const upcoming = (state: PlayerState): string[] => {
     const node = nodes.get(state.history[state.history.length - 1]);
     if (!node || node.kind === 'terminal') return [];
-    const targets =
-      node.kind === 'decision' ? node.options.map((o) => o.next) : [node.next];
+    const targets = nodeSuccessors(node);
     return targets
       .filter((id) => nodes.has(id))
       .map((id) => resolve(id, state.ageMonths, state.canCall));

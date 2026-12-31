@@ -31,13 +31,23 @@ The root font size is the lever. Screens are measured in `rem` by a CSS containe
 
 The instruction text uses `clamp()` and never goes below 1.125rem. The layout test fails if it drops under 1.1 times the root size.
 
+## Hands free screens
+
+The loop and CPR screens add a counter row (counter, cycle and time) and two exit buttons, half of the action area each: side by side in portrait, stacked in the right column in landscape, at least 72 px, equal size. The floating mute toggle (44 px) is out of the flow. It sits in the animation corner, and when the animation is hidden a 52 by 46 px float at the start of the text keeps it clear of the text. To fit at 160% and in short landscape screens with long Spanish text and wide fonts: one note per screen, Back loses its arrow and Back and Start over get tighter padding on narrow (under 21rem) and landscape screens, and screens under 20rem tall in landscape use slightly smaller answers and notes. In landscape the media only takes free height (`flex: 1 1 0`, at most 35dvh), and the text rows grow with their content, so text never runs under Back and Start over.
+
 ## Animation region budget
 
 Portrait: at most 30dvh and the first thing to give up space. Landscape: at most 35dvh of the left column. It is decoration, never the only carrier of information, so it is the first thing to go.
 
 ## The test
 
-`e2e/layout.spec.ts` loads each of the nine protocol files, picks the age group on the start screen (phone Yes and then No), and visits every node with a depth first walk using the real answer buttons and Back. On every node it asserts the rules above in one `page.evaluate`: scroll sizes, scroll containers, text that does not fit its own box, controls inside the viewport and topmost at their centre (`elementFromPoint`), button heights, emergency bar and tel link, and the instruction size. It also checks the start screen with a profile and the three groups, in English and Spanish. At the degraded tier it checks reachability by scrolling and that the animation is hidden at 200%.
+`e2e/layout.spec.ts` loads each of the nine protocol files, picks the age group on the start screen (phone Yes and then No), and visits every node with a depth first walk using the real answer buttons, exit buttons and Back. On every node it asserts the rules above in one `page.evaluate`: scroll sizes, scroll containers, text that does not fit its own box, controls inside the viewport and topmost at their centre (`elementFromPoint`), button heights, emergency bar and tel link, and the instruction size. It also checks the start screen with a profile and the three groups, in English and Spanish. At the degraded tier it checks reachability by scrolling and that the animation is hidden at 200%. The shared checks live in `e2e/layoutKit.ts`.
+
+`e2e/loop.spec.ts` runs the same matrix on the `maneuver` and `cpr` nodes with a fake clock (`page.clock`, voice muted): for 90 seconds of choking loop, and for 70 seconds (130 seconds without a phone) of CPR, it checks every distinct screen state (each instruction, each note, the breath phase, the lone rescuer cue). Besides the common rules it checks that the floating mute toggle is at least 44 px, does not overlap any button or link, is not covered and covers no text, and that the exit buttons are equal and at least 72 px tall. Separate tests check that the exit buttons are half of the action area (side by side, or stacked in landscape, within 1 px).
+
+### Wide font
+
+Spanish strings are longer than English ones, and CI runners (ubuntu) have wider fonts than a developer machine. Both specs therefore force `font-family: 'DejaVu Sans', Verdana, sans-serif` (`WIDE_FONT_CSS` in `e2e/layoutKit.ts`) on every run, through an injected stylesheet next to the font scale. DejaVu Sans is one of the widest common fonts and is installed on the ubuntu runners (`fonts-dejavu-core`). Where it is not installed the fallback applies and the check is weaker. To check that locally, `fc-match "DejaVu Sans"` must print DejaVu Sans, otherwise install the font or point `FONTCONFIG_FILE` at a fontconfig file that lists a directory with it. Set `WIDE_FONT=0` to keep the default font.
 
 ## Not covered
 

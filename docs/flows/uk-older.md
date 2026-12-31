@@ -4,7 +4,7 @@
 
 - Country: UK (en)
 - Age band: older (96 to under 216 months)
-- Content version: 0.3.1 (2026-12-31)
+- Content version: 0.4.0 (2026-12-31)
 - Review status: pending-clinician-review
 
 ```mermaid
@@ -15,12 +15,7 @@ flowchart TD
   n_cough_check{"Is the cough weak or silent, or is it hard to breathe?"}
   n_call_help["Call 999 and put it on speaker. (phone)"]
   n_call_shout["Shout for help and send someone to call 999. (no phone)"]
-  n_bb_position["Stand behind, lean the person forward and support the chest."]
-  n_back_blows["Give up to 5 firm blows between the shoulder blades with your palm heel."]
-  n_back_check{"Is the object out, or can the person cough, speak or breathe?"}
-  n_at_position["Stand behind, arms round the belly, fist between navel and breastbone."]
-  n_abdominal_thrusts["Give up to 5 sharp thrusts in and up, other hand over the fist."]
-  n_thrust_check{"Is the object out, or can the person cough, speak or breathe?"}
+  n_maneuver{{"Repeat until an exit: 5 x Give up to 5 firm blows between the shoulder blades with your palm heel. then 5 x Give up to 5 sharp thrusts in and up, other hand over the fist."}}
   n_u_lay["Lower the person gently to the ground, on their back."]
   n_u_aed["If someone else is there, send them for an AED."]
   n_u_look["Look in the mouth and remove an object only if you see it."]
@@ -28,8 +23,6 @@ flowchart TD
   n_u_airway5["Tilt the head back and lift the chin."]
   n_u_breaths5["Pinch the nose, cover the mouth and give 5 one-second breaths."]
   n_u_cpr[["Push 30 times in the centre of the chest, hands stacked, arms straight."]]
-  n_u_breaths["Tilt the head, lift the chin, pinch the nose, give 2 one-second breaths."]
-  n_u_check{"Is the person breathing or moving?"}
   n_recovered(["Get medical help for the person, even if they seem fine."])
   n_emergency_services(["Let the emergency team take over and follow their instructions."])
   n_assess -->|"Yes, strong cough"| n_cough_watch
@@ -39,17 +32,9 @@ flowchart TD
   n_cough_check -->|"Still coughing hard"| n_cough_watch
   n_cough_check -->|"No, breathing normally"| n_recovered
   n_call_help --> n_call_shout
-  n_call_shout --> n_bb_position
-  n_bb_position --> n_back_blows
-  n_back_blows --> n_back_check
-  n_back_check -->|"Yes, breathing or talking"| n_recovered
-  n_back_check -->|"No, still choking"| n_at_position
-  n_back_check -->|"Limp, not responding"| n_u_lay
-  n_at_position --> n_abdominal_thrusts
-  n_abdominal_thrusts --> n_thrust_check
-  n_thrust_check -->|"Yes, breathing or talking"| n_recovered
-  n_thrust_check -->|"No, still choking"| n_bb_position
-  n_thrust_check -->|"Limp, not responding"| n_u_lay
+  n_call_shout --> n_maneuver
+  n_maneuver -->|"It came out"| n_recovered
+  n_maneuver -->|"Not responding"| n_u_lay
   n_u_lay --> n_u_aed
   n_u_aed --> n_u_look
   n_u_look --> n_u_age
@@ -57,16 +42,13 @@ flowchart TD
   n_u_age -->|"No, an adult"| n_u_cpr
   n_u_airway5 --> n_u_breaths5
   n_u_breaths5 --> n_u_cpr
-  n_u_cpr --> n_u_breaths
-  n_u_breaths --> n_u_check
-  n_u_check -->|"No, keep going"| n_u_cpr
-  n_u_check -->|"Yes, breathing"| n_recovered
-  n_u_check -->|"Help is here"| n_emergency_services
+  n_u_cpr -->|"Breathing or moving"| n_recovered
+  n_u_cpr -->|"Help is here"| n_emergency_services
   classDef auto stroke-dasharray: 5 5
   class n_u_age auto
 ```
 
-Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = end. Dashed diamond = answered automatically from a stored profile age, asked when no profile is used. "(phone)" and "(no phone)" steps are shown only when the user can or cannot call; the other kind is skipped.
+Legend: rectangle = step, diamond = decision, hexagon = maneuver loop (runs until a button is tapped), double rectangle = automatic CPR (runs until a button is tapped), rounded = end. Dashed diamond = answered automatically from a stored profile age, asked when no profile is used. "(phone)" and "(no phone)" steps are shown only when the user can or cannot call; the other kind is skipped.
 
 ## Node sources
 
@@ -75,21 +57,14 @@ Legend: rectangle = step, diamond = decision, double rectangle = CPR, rounded = 
 - `cough-check`: [2] [3] [5]
 - `call-help`: [1] [2] [3] [11] [12]
 - `call-shout`: [1] [2] [3] [11] [12]
-- `bb-position`: [1] [2] [3] [4]
-- `back-blows`: [1] [2] [3] [4]
-- `back-check`: [2] [3]
-- `at-position`: [1] [2] [3] [5] [12]
-- `abdominal-thrusts`: [1] [2] [3] [5] [12]
-- `thrust-check`: [2] [3] [4] [5]
+- `maneuver`: [1] [2] [3] [4] [5] [12]
 - `u-lay`: [1] [3] [5] [6] [7] [8] [14]
 - `u-aed`: [1] [3] [5] [6] [7] [8] [14]
 - `u-look`: [2] [3] [4] [5]
 - `u-age`: [9] [10] [11] [13]
 - `u-airway5`: [10] [11] [13] [14]
 - `u-breaths5`: [10] [11] [13] [14]
-- `u-cpr`: [6] [7] [8] [9] [11] [14]
-- `u-breaths`: [3] [6] [7] [8]
-- `u-check`: [6] [7] [8]
+- `u-cpr`: [3] [6] [7] [8] [9] [11] [14]
 - `recovered`: [2] [3] [5]
 - `emergency-services`: [13]
 

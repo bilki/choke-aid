@@ -30,6 +30,355 @@ Not changed, for clinician review: the lone rescuer reminder. `u-alone` ("If alo
 
 A new test group, `retained safety content` in `src/data/content.test.ts`, now fails if a file loses: "never sweep blindly", "keep pushing without breaths", staying with a coughing person, the AED step (and "do not fetch it yourself" for UK and ES older), the CPR stop rule, the two phone steps, the lone rescuer step in infant and child files, the breastbone in US and ES infant chest thrusts, and "no abdominal thrusts on a baby" (US infant).
 
+## Hands free loops (task handsfree-loops, FEAT-003)
+
+Schema version 3 adds two node kinds. Every file is still `pending-clinician-review`. No new medical source was read and no medical number was added or changed. The loop and CPR screens run without taps and leave only by an exit button, because no source gives a time or cycle limit for back blows or thrusts ([research/time-limits.md](research/time-limits.md), questions M26 to M32 in [METHODOLOGY.md](METHODOLOGY.md)). contentVersion went up one minor number in every file.
+
+| Country | Band   | contentVersion |
+| ------- | ------ | -------------- |
+| US      | infant | 0.2.1 -> 0.3.0 |
+| US      | child  | 0.2.1 -> 0.3.0 |
+| US      | older  | 0.2.1 -> 0.3.0 |
+| UK      | infant | 0.2.1 -> 0.3.0 |
+| UK      | child  | 0.2.1 -> 0.3.0 |
+| UK      | older  | 0.3.1 -> 0.4.0 |
+| ES      | infant | 0.3.1 -> 0.4.0 |
+| ES      | child  | 0.3.1 -> 0.4.0 |
+| ES      | older  | 0.3.1 -> 0.4.0 |
+
+### What a clinician should look at
+
+1. **One loop screen instead of the choking chain.** The nodes `bb-position`, `back-blows`, `back-check`, and the thrust position, thrust and check nodes (`ct-turn`, `ct-hands`, `chest-thrusts`, `chest-check`, `at-position`, `abdominal-thrusts`, `abdominal-check`, `ct-position`, `thrust-check`) are replaced by one `maneuver` node. Its actions run in the sourced order, back blows then thrusts, 5 repetitions each, and start over until the user taps "It came out" or "Not responding". The wording of each instruction, its note and its setup (positioning) text is the old node text, unchanged. "Up to 5" stays in the UK and ES text and "5" in the US text. Sources of the removed nodes were added to the loop node.
+2. **The three way check question is gone.** The old check ("Is the object out, or can the person cough, speak or breathe?" with "Yes", "No, still choking" and "Limp, not responding") is replaced by two always visible buttons: "It came out" (to the recovered end) and "Not responding" (to `u-lay`). "No, still choking" is no longer a button: the loop simply goes on. The words "or breathing, crying or talking" are no longer in the button, only "It came out" (Ha salido). Please confirm this wording: the recovered button may need to say "or breathing" as the old question did.
+3. **Caution kept as a loop caution.** The note of the old check after the thrusts ("Remove an object only if you see it. Never sweep blindly with a finger.", Spanish "Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas.") is the `caution` of every loop node, same words, and is voiced. The UK mouth check note on the back blows ("Check the mouth after each blow.") stays as the note of the back blows action, as before (M30). It was not added to other files.
+4. **Older US and ES: the which-thrust question moved before the loop.** Before, it was asked after the back blows. It is now asked once, before the loop, because the loop starts with back blows in both cases and then repeats the chosen thrust: "No, use abdominal thrusts" goes to the node `maneuver`, "Yes, use chest thrusts" to `maneuver-chest`. The question text is unchanged. This adds one decision before the first back blow. Please confirm that asking it first is acceptable. UK older has no such question, as on `main`.
+5. **Automatic CPR.** The nodes `u-cpr`, the breath step after it (`u-breaths` in the older files, `u-breaths2` in the infant and child files) and the check question `u-check` are one `cpr` node. It runs 30 compressions, then the 2 breath text, then 30 again, without taps. The compression text, note, depth, rate (100 to 120) and 30:2 are unchanged. The breath step wording is the old one, with its note (for example "Remove an object only if you see it.", or in the older files "Remove only a visible object. Unable or unwilling to give breaths? Keep pushing.") moved to `breathCaution`, so the breath phase clip stays short. The question "Is the baby breathing, moving or crying?" is replaced by two always visible buttons, "Breathing or crying" (infant), "Breathing or moving" (child, older) and "Help is here", in Spanish "Respira o llora", "Respira o se mueve" and "Ha llegado la ayuda". "No, keep going" is gone: CPR keeps going by default. The stop rule ("Keep going until help arrives, they recover, or you cannot continue.") is the `caution` of the cpr node, same words, and is voiced.
+6. **Lone rescuer cue (infant and child files, no phone only).** The `cpr` node has a `cue` with the wording of `u-alone` ("If alone, do CPR for 1 minute, then go for help.", Spanish "Si estás solo, haz RCP durante 1 minuto antes de ir a buscar ayuda."). The player marks it due at the first phase change after `cue.afterSeconds` of CPR (60 in the UK and ES files, 120 in the US files, see "Lone rescuer time per country" below), and the screen shows it, once, with no automatic action and no stop. The older files have no cue (no source). `u-alone` stays before CPR.
+7. **Counting aids are not clinical values.** The 2 second interval between counted blows, the 5 second hold of a positioning step when the voice is off, and the 5 second breath phase are named constants in `src/modes/protocol/pacing.ts`. No source gives them (M27, M32).
+
+### Per file: complete list of changed nodes
+
+Generated from the protocol JSON on `main` (4944899) and on this branch, so it lists every node that was removed, added or changed, per country and age band. Wording is quoted as it is in the data, with `[note: ...]` for the note. Every `maneuver` and `cpr` node cites the sources of the nodes it replaced. Nodes not listed are unchanged.
+
+What each kind of change means for the reviewer:
+
+- **Removed per cycle question (`u-check`, `back-check`, `chest-check`, `abdominal-check`, `thrust-check`).** The app no longer asks a question after each set or CPR cycle. The answers "Yes" and "Limp, not responding" (choking) and "Yes, breathing" and "Help has arrived" (CPR) are the always visible exit buttons. "No, still choking" and "No, keep going" are the default: nothing is asked and the loop goes on. This is the main thing to confirm (M26 to M32).
+- **Lone rescuer cue.** `u-alone` still comes before CPR. In infant and child files, a lone rescuer without a phone also sees the same sentence once on the CPR screen after 60 seconds of CPR. It is a cue only: CPR does not stop.
+- **Setup folding.** The position steps (`bb-position`, `ct-turn`, `ct-hands`, `at-position`, `ct-position`) are now the `setup` of the action that follows, with the same words and notes. A setup step lasts as long as its voice clip, or 5 seconds without voice, and then the count starts. No caution was dropped.
+- **Caution placement.** The note of the old check after the thrusts ("Remove an object only if you see it. Never sweep blindly with a finger.") is the loop `caution`, shown when an action has no note of its own and voiced once per loop. The note of the old 2 breath step is the `breathCaution`, and the CPR stop rule is the `caution` of the `cpr` node. The screen shows one note at a time.
+- **Which-thrust change (US and ES older).** `which-thrust` moved from after the back blows to before the first back blow. Its targets are now the two `maneuver` nodes, and `call-shout` or `call-help` leads to it.
+
+#### United States (US)
+
+##### US infant (`src/data/protocols/us/infant.en.json`, 0.2.1 -> 0.3.0)
+
+Removed nodes (old wording):
+
+- `bb-position`: "Lay the baby face down along your forearm, head lower than the body." [note: Support the baby's jaw.]
+- `back-blows`: "Give 5 firm blows between the shoulder blades with your palm."
+- `back-check`: "Is the object out, or is the baby breathing or crying?"
+- `ct-turn`: "Turn the baby face up on your thigh, head supported and lower."
+- `ct-hands`: "Put two thumbs on the lower breastbone, just below the nipple line." [note: Wrap your fingers around the chest.]
+- `chest-thrusts`: "Give 5 sharp chest thrusts." [note: Do not use abdominal thrusts on a baby.]
+- `chest-check`: "Is the object out, or is the baby breathing or crying?" [note: Remove an object only if you see it. Never sweep blindly with a finger.]
+- `u-breaths2`: "Cover the baby's mouth and nose and give 2 one-second breaths." [note: Remove an object only if you see it.]
+- `u-check`: "Is the baby breathing, moving or crying?" [note: Keep going until help arrives, they recover, or you cannot continue.]
+
+New `maneuver`. Exits: "It came out" to `recovered`, "Not responding" to `u-lay`. Loop caution: "Remove an object only if you see it. Never sweep blindly with a finger."
+
+- Action `back-blows` (5 repetitions): "Give 5 firm blows between the shoulder blades with your palm."
+  - Setup: "Lay the baby face down along your forearm, head lower than the body." [note: Support the baby's jaw.]
+- Action `chest-thrusts` (5 repetitions): "Give 5 sharp chest thrusts." [note: Do not use abdominal thrusts on a baby.]
+  - Setup: "Turn the baby face up on your thigh, head supported and lower."
+  - Setup: "Put two thumbs on the lower breastbone, just below the nipple line." [note: Wrap your fingers around the chest.]
+
+Changed `u-cpr` (cpr, automatic). Compressions 30, breaths 2, rate 100 to 120. Text "Push 30 times with two thumbs on the lower breastbone, fingers around the chest." [note: Push down about 1.5 inches (4 cm), 100 to 120 a minute. Let the chest rise.]. Breath phase: "Cover the baby's mouth and nose and give 2 one-second breaths.", breath caution "Remove an object only if you see it.". Stop rule (caution): "Keep going until help arrives, they recover, or you cannot continue.". Exits: "Breathing or crying" to `recovered`, "Help is here" to `emergency-services`. Cue after 60 s (no phone only): "If alone, do CPR for 1 minute, then go for help.". Old text: "Push 30 times with two thumbs on the lower breastbone, fingers around the chest." [note: Push down about 1.5 inches (4 cm), 100 to 120 a minute. Let the chest rise.]
+
+Other changed nodes:
+
+- `call-shout`: old "Shout for help and send someone to call 911." [note: Do not delay first aid.] (next `bb-position`); new "Shout for help and send someone to call 911." [note: Do not delay first aid.] (next `maneuver`)
+
+Old entry `assess`, new entry `assess`.
+
+##### US child (`src/data/protocols/us/child.en.json`, 0.2.1 -> 0.3.0)
+
+Removed nodes (old wording):
+
+- `bb-position`: "Kneel behind the child, lean them forward and support the chest."
+- `back-blows`: "Give 5 firm blows between the shoulder blades with the heel of your hand."
+- `back-check`: "Is the object out, or can the child cough, cry or breathe?"
+- `at-position`: "Stand or kneel behind, arms round the belly, fist above the navel." [note: Keep the fist well below the breastbone.]
+- `abdominal-thrusts`: "Give 5 quick thrusts in and up, other hand over the fist." [note: Do not squeeze the rib cage.]
+- `abdominal-check`: "Is the object out, or can the child cough, cry or breathe?" [note: Remove an object only if you see it. Never sweep blindly with a finger.]
+- `u-breaths2`: "Tilt the head, lift the chin, pinch the nose, give 2 one-second breaths." [note: Remove an object only if you see it.]
+- `u-check`: "Is the child breathing, moving or crying?" [note: Keep going until help arrives, they recover, or you cannot continue.]
+
+New `maneuver`. Exits: "It came out" to `recovered`, "Not responding" to `u-lay`. Loop caution: "Remove an object only if you see it. Never sweep blindly with a finger."
+
+- Action `back-blows` (5 repetitions): "Give 5 firm blows between the shoulder blades with the heel of your hand."
+  - Setup: "Kneel behind the child, lean them forward and support the chest."
+- Action `abdominal-thrusts` (5 repetitions): "Give 5 quick thrusts in and up, other hand over the fist." [note: Do not squeeze the rib cage.]
+  - Setup: "Stand or kneel behind, arms round the belly, fist above the navel." [note: Keep the fist well below the breastbone.]
+
+Changed `u-cpr` (cpr, automatic). Compressions 30, breaths 2, rate 100 to 120. Text "Push 30 times, heel of one or two hands on the lower breastbone." [note: Push down about 2 inches (5 cm), 100 to 120 a minute. Let the chest rise.]. Breath phase: "Tilt the head, lift the chin, pinch the nose, give 2 one-second breaths.", breath caution "Remove an object only if you see it.". Stop rule (caution): "Keep going until help arrives, they recover, or you cannot continue.". Exits: "Breathing or moving" to `recovered`, "Help is here" to `emergency-services`. Cue after 60 s (no phone only): "If alone, do CPR for 1 minute, then go for help.". Old text: "Push 30 times, heel of one or two hands on the lower breastbone." [note: Push down about 2 inches (5 cm), 100 to 120 a minute. Let the chest rise.]
+
+Other changed nodes:
+
+- `call-shout`: old "Shout for help and send someone to call 911." [note: Do not delay first aid.] (next `bb-position`); new "Shout for help and send someone to call 911." [note: Do not delay first aid.] (next `maneuver`)
+
+Old entry `assess`, new entry `assess`.
+
+##### US older (`src/data/protocols/us/older.en.json`, 0.2.1 -> 0.3.0)
+
+Removed nodes (old wording):
+
+- `bb-position`: "Stand behind, lean the person forward and support the chest."
+- `back-blows`: "Give 5 firm blows between the shoulder blades with the heel of your hand."
+- `back-check`: "Is the object out, or can the person cough, speak or breathe?"
+- `at-position`: "Stand behind, arms round the belly, fist above the navel." [note: Keep the fist well below the breastbone.]
+- `abdominal-thrusts`: "Give 5 quick thrusts in and up, other hand over the fist." [note: Do not squeeze the rib cage.]
+- `ct-position`: "Stand behind, arms round the chest, fist on the breastbone, between the nipples."
+- `chest-thrusts`: "Cover the fist with your other hand and thrust straight back 5 times."
+- `thrust-check`: "Is the object out, or can the person cough, speak or breathe?" [note: Remove an object only if you see it. Never sweep blindly with a finger.]
+- `u-breaths`: "Tilt the head, lift the chin, pinch the nose, give 2 one-second breaths." [note: Remove only a visible object. Unable or unwilling to give breaths? Keep pushing.]
+- `u-check`: "Is the person breathing or moving?" [note: Keep going until help arrives, they recover, or you cannot continue.]
+
+New `maneuver`. Exits: "It came out" to `recovered`, "Not responding" to `u-lay`. Loop caution: "Remove an object only if you see it. Never sweep blindly with a finger."
+
+- Action `back-blows` (5 repetitions): "Give 5 firm blows between the shoulder blades with the heel of your hand."
+  - Setup: "Stand behind, lean the person forward and support the chest."
+- Action `abdominal-thrusts` (5 repetitions): "Give 5 quick thrusts in and up, other hand over the fist." [note: Do not squeeze the rib cage.]
+  - Setup: "Stand behind, arms round the belly, fist above the navel." [note: Keep the fist well below the breastbone.]
+
+New `maneuver-chest`. Exits: "It came out" to `recovered`, "Not responding" to `u-lay`. Loop caution: "Remove an object only if you see it. Never sweep blindly with a finger."
+
+- Action `back-blows` (5 repetitions): "Give 5 firm blows between the shoulder blades with the heel of your hand."
+  - Setup: "Stand behind, lean the person forward and support the chest."
+- Action `chest-thrusts` (5 repetitions): "Cover the fist with your other hand and thrust straight back 5 times."
+  - Setup: "Stand behind, arms round the chest, fist on the breastbone, between the nipples."
+
+Changed `u-cpr` (cpr, automatic). Compressions 30, breaths 2, rate 100 to 120. Text "Push 30 times in the centre of the chest, hands stacked, arms straight." [note: Push down 2 to 2.4 inches, 100 to 120 a minute. Let the chest rise.]. Breath phase: "Tilt the head, lift the chin, pinch the nose, give 2 one-second breaths.", breath caution "Remove only a visible object. Unable or unwilling to give breaths? Keep pushing.". Stop rule (caution): "Keep going until help arrives, they recover, or you cannot continue.". Exits: "Breathing or moving" to `recovered`, "Help is here" to `emergency-services`. No cue. Old text: "Push 30 times in the centre of the chest, hands stacked, arms straight." [note: Push down 2 to 2.4 inches, 100 to 120 a minute. Let the chest rise.]
+
+Other changed nodes:
+
+- `call-shout`: old "Shout for help and send someone to call 911." [note: Do not delay first aid.] (next `bb-position`); new "Shout for help and send someone to call 911." [note: Do not delay first aid.] (next `which-thrust`)
+- `which-thrust`: old "Late pregnancy, or can you not reach around the belly?" options "No, use abdominal thrusts" to `at-position`, "Yes, use chest thrusts" to `ct-position`; new "Late pregnancy, or can you not reach around the belly?" options "No, use abdominal thrusts" to `maneuver`, "Yes, use chest thrusts" to `maneuver-chest`
+
+Old entry `assess`, new entry `assess`.
+
+#### United Kingdom (UK)
+
+##### UK infant (`src/data/protocols/uk/infant.en.json`, 0.2.1 -> 0.3.0)
+
+Removed nodes (old wording):
+
+- `bb-position`: "Lay the baby face down along your forearm, head lower than the body." [note: Rest your arm on your thigh and support the head.]
+- `back-blows`: "Give up to 5 firm blows between the shoulder blades with your palm heel." [note: Check the mouth after each blow. Never sweep blindly with a finger.]
+- `back-check`: "Is the object out, or is the baby breathing or crying?"
+- `ct-turn`: "Turn the baby face up on your thigh, head supported and lower."
+- `ct-hands`: "Put two thumbs a finger's width below the nipple line, fingers round the chest."
+- `chest-thrusts`: "Give up to 5 sharp thrusts downward." [note: Do not squeeze the baby's belly.]
+- `chest-check`: "Is the object out, or is the baby breathing or crying?" [note: Remove an object only if you see it. Never sweep blindly with a finger.]
+- `u-breaths2`: "Cover the baby's mouth and nose and give 2 one-second breaths." [note: Remove an object only if you see it.]
+- `u-check`: "Is the baby breathing, moving or crying?" [note: Keep going until help arrives, they recover, or you cannot continue.]
+
+New `maneuver`. Exits: "It came out" to `recovered`, "Not responding" to `u-lay`. Loop caution: "Remove an object only if you see it. Never sweep blindly with a finger."
+
+- Action `back-blows` (5 repetitions): "Give up to 5 firm blows between the shoulder blades with your palm heel." [note: Check the mouth after each blow. Never sweep blindly with a finger.]
+  - Setup: "Lay the baby face down along your forearm, head lower than the body." [note: Rest your arm on your thigh and support the head.]
+- Action `chest-thrusts` (5 repetitions): "Give up to 5 sharp thrusts downward." [note: Do not squeeze the baby's belly.]
+  - Setup: "Turn the baby face up on your thigh, head supported and lower."
+  - Setup: "Put two thumbs a finger's width below the nipple line, fingers round the chest."
+
+Changed `u-cpr` (cpr, automatic). Compressions 30, breaths 2, rate 100 to 120. Text "Push 30 times with two thumbs on the lower breastbone, fingers around the chest." [note: Push down about 4 cm (a third), 100 to 120 a minute. Let the chest rise.]. Breath phase: "Cover the baby's mouth and nose and give 2 one-second breaths.", breath caution "Remove an object only if you see it.". Stop rule (caution): "Keep going until help arrives, they recover, or you cannot continue.". Exits: "Breathing or crying" to `recovered`, "Help is here" to `emergency-services`. Cue after 60 s (no phone only): "If alone, do CPR for 1 minute, then take the baby to get help.". Old text: "Push 30 times with two thumbs on the lower breastbone, fingers around the chest." [note: Push down about 4 cm (a third), 100 to 120 a minute. Let the chest rise.]
+
+Other changed nodes:
+
+- `call-shout`: old "Shout for help and send someone to call 999." [note: Do not delay first aid.] (next `bb-position`); new "Shout for help and send someone to call 999." [note: Do not delay first aid.] (next `maneuver`)
+
+Old entry `assess`, new entry `assess`.
+
+##### UK child (`src/data/protocols/uk/child.en.json`, 0.2.1 -> 0.3.0)
+
+Removed nodes (old wording):
+
+- `bb-position`: "Stand or kneel behind, lean the child forward, support the chest."
+- `back-blows`: "Give up to 5 firm blows between the shoulder blades with your palm heel." [note: Check the mouth after each blow. Never sweep blindly. Less force for a smaller child.]
+- `back-check`: "Is the object out, or can the child cough, cry or breathe?"
+- `at-position`: "Stand or kneel behind, arms round the belly, fist between navel and breastbone."
+- `abdominal-thrusts`: "Give up to 5 sharp thrusts in and up, other hand over the fist." [note: Do not squeeze the rib cage.]
+- `abdominal-check`: "Is the object out, or can the child cough, cry or breathe?" [note: Remove an object only if you see it. Never sweep blindly with a finger.]
+- `u-breaths2`: "Tilt the head, lift the chin, pinch the nose, give 2 one-second breaths." [note: Remove an object only if you see it.]
+- `u-check`: "Is the child breathing, moving or crying?" [note: Keep going until help arrives, they recover, or you cannot continue.]
+
+New `maneuver`. Exits: "It came out" to `recovered`, "Not responding" to `u-lay`. Loop caution: "Remove an object only if you see it. Never sweep blindly with a finger."
+
+- Action `back-blows` (5 repetitions): "Give up to 5 firm blows between the shoulder blades with your palm heel." [note: Check the mouth after each blow. Never sweep blindly. Less force for a smaller child.]
+  - Setup: "Stand or kneel behind, lean the child forward, support the chest."
+- Action `abdominal-thrusts` (5 repetitions): "Give up to 5 sharp thrusts in and up, other hand over the fist." [note: Do not squeeze the rib cage.]
+  - Setup: "Stand or kneel behind, arms round the belly, fist between navel and breastbone."
+
+Changed `u-cpr` (cpr, automatic). Compressions 30, breaths 2, rate 100 to 120. Text "Push 30 times, heel of one or two hands on the lower breastbone." [note: Push down about 5 cm (a third), 100 to 120 a minute. Let the chest rise.]. Breath phase: "Tilt the head, lift the chin, pinch the nose, give 2 one-second breaths.", breath caution "Remove an object only if you see it.". Stop rule (caution): "Keep going until help arrives, they recover, or you cannot continue.". Exits: "Breathing or moving" to `recovered`, "Help is here" to `emergency-services`. Cue after 60 s (no phone only): "If alone, do CPR for 1 minute, then take the child to get help.". Old text: "Push 30 times, heel of one or two hands on the lower breastbone." [note: Push down about 5 cm (a third), 100 to 120 a minute. Let the chest rise.]
+
+Other changed nodes:
+
+- `call-shout`: old "Shout for help and send someone to call 999." [note: Do not delay first aid.] (next `bb-position`); new "Shout for help and send someone to call 999." [note: Do not delay first aid.] (next `maneuver`)
+
+Old entry `assess`, new entry `assess`.
+
+##### UK older (`src/data/protocols/uk/older.en.json`, 0.3.1 -> 0.4.0)
+
+Removed nodes (old wording):
+
+- `bb-position`: "Stand behind, lean the person forward and support the chest."
+- `back-blows`: "Give up to 5 firm blows between the shoulder blades with your palm heel." [note: Check the mouth after each blow. Never sweep blindly with a finger.]
+- `back-check`: "Is the object out, or can the person cough, speak or breathe?"
+- `at-position`: "Stand behind, arms round the belly, fist between navel and breastbone."
+- `abdominal-thrusts`: "Give up to 5 sharp thrusts in and up, other hand over the fist." [note: Do not squeeze the rib cage.]
+- `thrust-check`: "Is the object out, or can the person cough, speak or breathe?" [note: Remove an object only if you see it. Never sweep blindly with a finger.]
+- `u-breaths`: "Tilt the head, lift the chin, pinch the nose, give 2 one-second breaths." [note: Remove only a visible object. Unable or unwilling to give breaths? Keep pushing.]
+- `u-check`: "Is the person breathing or moving?" [note: Keep going until help arrives, they recover, or you cannot continue.]
+
+New `maneuver`. Exits: "It came out" to `recovered`, "Not responding" to `u-lay`. Loop caution: "Remove an object only if you see it. Never sweep blindly with a finger."
+
+- Action `back-blows` (5 repetitions): "Give up to 5 firm blows between the shoulder blades with your palm heel." [note: Check the mouth after each blow. Never sweep blindly with a finger.]
+  - Setup: "Stand behind, lean the person forward and support the chest."
+- Action `abdominal-thrusts` (5 repetitions): "Give up to 5 sharp thrusts in and up, other hand over the fist." [note: Do not squeeze the rib cage.]
+  - Setup: "Stand behind, arms round the belly, fist between navel and breastbone."
+
+Changed `u-cpr` (cpr, automatic). Compressions 30, breaths 2, rate 100 to 120. Text "Push 30 times in the centre of the chest, hands stacked, arms straight." [note: Push down 5 to 6 cm, 100 to 120 a minute. Let the chest rise.]. Breath phase: "Tilt the head, lift the chin, pinch the nose, give 2 one-second breaths.", breath caution "Remove only a visible object. Unable or unwilling to give breaths? Keep pushing.". Stop rule (caution): "Keep going until help arrives, they recover, or you cannot continue.". Exits: "Breathing or moving" to `recovered`, "Help is here" to `emergency-services`. No cue. Old text: "Push 30 times in the centre of the chest, hands stacked, arms straight." [note: Push down 5 to 6 cm, 100 to 120 a minute. Let the chest rise.]
+
+Other changed nodes:
+
+- `call-shout`: old "Shout for help and send someone to call 999." [note: Do not delay first aid.] (next `bb-position`); new "Shout for help and send someone to call 999." [note: Do not delay first aid.] (next `maneuver`)
+
+Old entry `assess`, new entry `assess`.
+
+#### Spain (ES)
+
+##### ES infant (`src/data/protocols/es/infant.es.json`, 0.3.1 -> 0.4.0)
+
+Removed nodes (old wording):
+
+- `bb-position`: "Pon al bebé boca abajo sobre tu antebrazo, con la cabeza más baja." [note: Sujeta bien la cabeza del bebé.]
+- `back-blows`: "Da hasta 5 golpes secos entre los omóplatos con el talón de la mano." [note: Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas.]
+- `back-check`: "¿Ha salido el objeto, o el bebé llora, tose o respira?"
+- `ct-turn`: "Ponlo boca arriba sobre tus rodillas, con la cabeza sujeta."
+- `ct-hands`: "Rodea su pecho y pon los dos pulgares en la mitad inferior del esternón."
+- `chest-thrusts`: "Da hasta 5 compresiones en el pecho, más secas que las de la RCP."
+- `chest-check`: "¿Ha salido el objeto, o el bebé llora, tose o respira?" [note: Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas.]
+- `u-breaths2`: "Cubre su boca y nariz con la tuya y da 2 insuflaciones." [note: Saca el objeto solo si lo ves con claridad.]
+- `u-check`: "¿El bebé respira, se mueve o llora?" [note: Sigue hasta que llegue la ayuda, se recupere o no puedas continuar.]
+
+New `maneuver`. Exits: "Ha salido" to `recovered`, "No responde" to `u-lay`. Loop caution: "Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas."
+
+- Action `back-blows` (5 repetitions): "Da hasta 5 golpes secos entre los omóplatos con el talón de la mano." [note: Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas.]
+  - Setup: "Pon al bebé boca abajo sobre tu antebrazo, con la cabeza más baja." [note: Sujeta bien la cabeza del bebé.]
+- Action `chest-thrusts` (5 repetitions): "Da hasta 5 compresiones en el pecho, más secas que las de la RCP."
+  - Setup: "Ponlo boca arriba sobre tus rodillas, con la cabeza sujeta."
+  - Setup: "Rodea su pecho y pon los dos pulgares en la mitad inferior del esternón."
+
+Changed `u-cpr` (cpr, automatic). Compressions 30, breaths 2, rate 100 to 120. Text "Haz 30 compresiones con los pulgares en la mitad inferior del esternón." [note: Hunde un tercio (unos 4 cm), 100 a 120 por minuto. Deja que el pecho suba.]. Breath phase: "Cubre su boca y nariz con la tuya y da 2 insuflaciones.", breath caution "Saca el objeto solo si lo ves con claridad.". Stop rule (caution): "Sigue hasta que llegue la ayuda, se recupere o no puedas continuar.". Exits: "Respira o llora" to `recovered`, "Ha llegado la ayuda" to `emergency-services`. Cue after 60 s (no phone only): "Si estás solo, haz RCP durante 1 minuto antes de ir a buscar ayuda.". Old text: "Haz 30 compresiones con los pulgares en la mitad inferior del esternón." [note: Hunde un tercio (unos 4 cm), 100 a 120 por minuto. Deja que el pecho suba.]
+
+Other changed nodes:
+
+- `call-shout`: old "Pide ayuda a gritos y que alguien llame al 112." [note: No retrases la maniobra.] (next `bb-position`); new "Pide ayuda a gritos y que alguien llame al 112." [note: No retrases la maniobra.] (next `maneuver`)
+
+Old entry `assess`, new entry `assess`.
+
+##### ES child (`src/data/protocols/es/child.es.json`, 0.3.1 -> 0.4.0)
+
+Removed nodes (old wording):
+
+- `bb-position`: "Colócate detrás, inclina al niño hacia delante y sujeta su pecho."
+- `back-blows`: "Da hasta 5 golpes secos entre los omóplatos con el talón de la mano." [note: Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas.]
+- `back-check`: "¿Ha salido el objeto, o el niño tose, habla o respira?"
+- `at-position`: "Colócate detrás, rodea su abdomen y pon el puño entre ombligo y esternón."
+- `abdominal-thrusts`: "Da hasta 5 tirones hacia dentro y arriba, con la otra mano encima."
+- `abdominal-check`: "¿Ha salido el objeto, o el niño tose, habla o respira?" [note: Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas.]
+- `u-breaths2`: "Inclina la cabeza, levanta la barbilla, pellízcale la nariz y da 2 insuflaciones." [note: Saca el objeto solo si lo ves con claridad.]
+- `u-check`: "¿El niño respira, se mueve o tose?" [note: Sigue hasta que llegue la ayuda, se recupere o no puedas continuar.]
+
+New `maneuver`. Exits: "Ha salido" to `recovered`, "No responde" to `u-lay`. Loop caution: "Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas."
+
+- Action `back-blows` (5 repetitions): "Da hasta 5 golpes secos entre los omóplatos con el talón de la mano." [note: Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas.]
+  - Setup: "Colócate detrás, inclina al niño hacia delante y sujeta su pecho."
+- Action `abdominal-thrusts` (5 repetitions): "Da hasta 5 tirones hacia dentro y arriba, con la otra mano encima."
+  - Setup: "Colócate detrás, rodea su abdomen y pon el puño entre ombligo y esternón."
+
+Changed `u-cpr` (cpr, automatic). Compressions 30, breaths 2, rate 100 to 120. Text "Haz 30 compresiones con una o dos manos en la mitad inferior del esternón." [note: Hunde un tercio (unos 5 cm), 100 a 120 por minuto. Deja que el pecho suba.]. Breath phase: "Inclina la cabeza, levanta la barbilla, pellízcale la nariz y da 2 insuflaciones.", breath caution "Saca el objeto solo si lo ves con claridad.". Stop rule (caution): "Sigue hasta que llegue la ayuda, se recupere o no puedas continuar.". Exits: "Respira o se mueve" to `recovered`, "Ha llegado la ayuda" to `emergency-services`. Cue after 60 s (no phone only): "Si estás solo, haz RCP durante 1 minuto antes de ir a buscar ayuda.". Old text: "Haz 30 compresiones con una o dos manos en la mitad inferior del esternón." [note: Hunde un tercio (unos 5 cm), 100 a 120 por minuto. Deja que el pecho suba.]
+
+Other changed nodes:
+
+- `call-shout`: old "Pide ayuda a gritos y que alguien llame al 112." [note: No retrases la maniobra.] (next `bb-position`); new "Pide ayuda a gritos y que alguien llame al 112." [note: No retrases la maniobra.] (next `maneuver`)
+
+Old entry `assess`, new entry `assess`.
+
+##### ES older (`src/data/protocols/es/older.es.json`, 0.3.1 -> 0.4.0)
+
+Removed nodes (old wording):
+
+- `bb-position`: "Colócate detrás, inclina a la persona hacia delante y sujeta su pecho."
+- `back-blows`: "Da hasta 5 golpes secos entre los omóplatos con el talón de la mano." [note: Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas.]
+- `back-check`: "¿Ha salido el objeto, o la persona tose, habla o respira?"
+- `at-position`: "Colócate detrás, rodea su abdomen y pon el puño entre ombligo y esternón."
+- `abdominal-thrusts`: "Da hasta 5 tirones hacia dentro y arriba, con la otra mano encima."
+- `ct-position`: "Colócate detrás, rodea su pecho, puño en el tercio inferior del tórax."
+- `chest-thrusts`: "Cubre el puño con tu otra mano y comprime hacia ti, hasta 5 veces."
+- `thrust-check`: "¿Ha salido el objeto, o la persona tose, habla o respira?" [note: Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas.]
+- `u-breaths`: "Inclina la cabeza, levanta la barbilla, pellízcale la nariz y da 2 insuflaciones." [note: Saca solo un objeto visible. Si no puedes o no quieres dar insuflaciones, sigue comprimiendo.]
+- `u-check`: "¿La persona respira, se mueve o tose?" [note: Sigue hasta que llegue la ayuda, se recupere o no puedas continuar.]
+
+New `maneuver`. Exits: "Ha salido" to `recovered`, "No responde" to `u-lay`. Loop caution: "Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas."
+
+- Action `back-blows` (5 repetitions): "Da hasta 5 golpes secos entre los omóplatos con el talón de la mano." [note: Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas.]
+  - Setup: "Colócate detrás, inclina a la persona hacia delante y sujeta su pecho."
+- Action `abdominal-thrusts` (5 repetitions): "Da hasta 5 tirones hacia dentro y arriba, con la otra mano encima."
+  - Setup: "Colócate detrás, rodea su abdomen y pon el puño entre ombligo y esternón."
+
+New `maneuver-chest`. Exits: "Ha salido" to `recovered`, "No responde" to `u-lay`. Loop caution: "Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas."
+
+- Action `back-blows` (5 repetitions): "Da hasta 5 golpes secos entre los omóplatos con el talón de la mano." [note: Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas.]
+  - Setup: "Colócate detrás, inclina a la persona hacia delante y sujeta su pecho."
+- Action `chest-thrusts` (5 repetitions): "Cubre el puño con tu otra mano y comprime hacia ti, hasta 5 veces."
+  - Setup: "Colócate detrás, rodea su pecho, puño en el tercio inferior del tórax."
+
+Changed `u-cpr` (cpr, automatic). Compressions 30, breaths 2, rate 100 to 120. Text "Haz 30 compresiones en el centro del pecho, manos superpuestas, brazos rectos." [note: Hunde el pecho de 5 a 6 cm, 100 a 120 por minuto. Deja que suba.]. Breath phase: "Inclina la cabeza, levanta la barbilla, pellízcale la nariz y da 2 insuflaciones.", breath caution "Saca solo un objeto visible. Si no puedes o no quieres dar insuflaciones, sigue comprimiendo.". Stop rule (caution): "Sigue hasta que llegue la ayuda, se recupere o no puedas continuar.". Exits: "Respira o se mueve" to `recovered`, "Ha llegado la ayuda" to `emergency-services`. No cue. Old text: "Haz 30 compresiones en el centro del pecho, manos superpuestas, brazos rectos." [note: Hunde el pecho de 5 a 6 cm, 100 a 120 por minuto. Deja que suba.]
+
+Other changed nodes:
+
+- `call-shout`: old "Pide ayuda a gritos y que alguien llame al 112." [note: No retrases la maniobra.] (next `bb-position`); new "Pide ayuda a gritos y que alguien llame al 112." [note: No retrases la maniobra.] (next `which-thrust`)
+- `which-thrust`: old "¿Embarazo avanzado, obesidad o no puedes rodear su abdomen?" options "No, compresiones abdominales" to `at-position`, "Sí, compresiones en el pecho" to `ct-position`; new "¿Embarazo avanzado, obesidad o no puedes rodear su abdomen?" options "No, compresiones abdominales" to `maneuver`, "Sí, compresiones en el pecho" to `maneuver-chest`
+
+Old entry `assess`, new entry `assess`.
+
+## Lone rescuer time per country (owner decision, M26)
+
+Owner answer of 2026-12-31: the US files use the US sources, the UK and ES files keep the ERC value. The cue time was already data (`cue.afterSeconds` of the `cpr` node), not code. Only the two US files changed.
+
+| Country | Band   | contentVersion | Cue after | `u-alone` and cue text                                            | Source refs of `u-alone` and the cue                                                                                 |
+| ------- | ------ | -------------- | --------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| US      | infant | 0.3.0 -> 0.3.1 | 60 -> 120 | "If alone, do CPR for 1 minute, then go for help." -> "2 minutes" | MedlinePlus CPR infant (US-09), Sacramento CPR infants (US-04, new source entry), MedlinePlus choking infant (US-07) |
+| US      | child  | 0.3.0 -> 0.3.1 | 60 -> 120 | same change                                                       | MedlinePlus CPR child (US-10), Sacramento CPR children 1 to 8 (US-03, new source entry)                              |
+| UK, ES  | all    | unchanged      | 60        | unchanged                                                         | unchanged (ERC, RCUK, SJA, NHS, BRC, CERCP)                                                                          |
+| all     | older  | unchanged      | no cue    | unchanged                                                         | no adult source                                                                                                      |
+
+US passages used (2 minutes, "5 cycles of 30:2" at about 21 seconds a cycle is about 105 to 125 seconds):
+
+- Sacramento County, CPR infants (US-04): "If you are alone with the child, give two minutes of CPR before calling 911." and "After five cycles or about two minutes, call 911, and continue giving breaths and compressions as needed."
+- Sacramento County, CPR children 1 to 8 (US-03): "If you are alone with the child give two minutes of CPR before calling 911."
+- MedlinePlus, choking infant (US-07): "If you are alone, leave the infant to call 911 or the local emergency number, or carry the infant with you, only after you have performed 2 minutes of CPR."
+- MedlinePlus, CPR infant (US-09) and child (US-10): "After doing CPR for about 2 minutes, if no help has arrived, call 911 or the local emergency number."
+- American Red Cross, child and baby first aid (US-15): "You have performed approximately 2 minutes of CPR (5 sets of 30:2), you are alone and caring for baby, and you need to call 9-1-1".
+
+Because the cue shows at the first phase change after the time, the US cue appears after the sixth set of compressions (about 2 minutes plus up to one cycle). The voice clip of the new US text is one new clip (shared by `u-alone` and the cue of both US files). Clinician: confirm 2 minutes for the US and 1 minute for the UK and ES, and whether a visible cue is the right action (M26).
+
+## Other owner decisions on the loop screens
+
+- **CPR no longer waits long for its opening voice clip** (M36): compressions start after at most 3 seconds (`CPR_START_MAX_MS`), with soft ticks while a late clip still plays. No text changed.
+- **Back asks before leaving a loop or CPR screen** (M37): new UI text only, "Leave this step?", "Stay", "Leave" and in Spanish "¿Salir de este paso?", "Quedarme", "Salir". Not spoken. No protocol text changed.
+- **Pace constants kept** (M38): `COUNT_INTERVAL_MS`, `SETUP_HOLD_MS`, `BREATH_PHASE_MS` unchanged, still unsourced.
+
 ## Size of the change
 
 | Country | Band   | contentVersion | Nodes    | Words in text and note | Longest text (words) |

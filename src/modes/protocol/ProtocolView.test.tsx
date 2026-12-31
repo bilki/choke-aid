@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { resetVoicePlayer } from '../../audio/voice';
+import { COUNT_INTERVAL_MS, SETUP_HOLD_MS } from './pacing';
 import App from '../../App';
 import { STORAGE_KEY } from '../../storage/persist';
 import type { StoreData } from '../../storage/schema';
@@ -187,12 +188,16 @@ describe('protocol mode', () => {
     expect(document.querySelector('h2')).toBeNull();
     expect(
       screen.queryByRole('button', {
-        name: /Repeat|Mute|Play voice|Pause|Resume|Mute ticks|^Start$/,
+        name: /Repeat|Play voice|Pause|Resume|Mute ticks|^Start$/,
       }),
     ).not.toBeInTheDocument();
     expect(screen.queryByRole('note')).not.toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: /911/ })).toBeInTheDocument();
+    // The one voice control is the floating mute toggle.
+    expect(screen.getAllByRole('button', { name: 'Mute voice' })).toHaveLength(
+      1,
+    );
     // The app title stays in the DOM, visually hidden.
     expect(screen.getByRole('heading', { level: 1 })).toHaveClass('sr-only');
   });
@@ -206,21 +211,17 @@ describe('protocol mode', () => {
     await user.click(screen.getByRole('button', { name: /^No, silent/ }));
     expect(screen.getByText(/put it on speaker/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Next' }));
-    await user.click(screen.getByRole('button', { name: 'Next' }));
-    expect(screen.getByText(/5 firm blows/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Next' }));
-    await user.click(
-      screen.getByRole('button', { name: /Limp, not responding/ }),
-    );
+    expect(screen.getByText(/Lay the baby face down/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^Not responding/ }));
     expect(screen.getByText(/Lay the baby on the back/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /911/ })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Back' }));
-    expect(screen.getByText(/Is the object out/)).toBeInTheDocument();
+    expect(screen.getByText(/Lay the baby face down/)).toBeInTheDocument();
     // Start over is deliberate: a second tap confirms, Cancel keeps the step.
     await user.click(screen.getByRole('button', { name: 'Start over' }));
-    expect(screen.getByText(/Is the object out/)).toBeInTheDocument();
+    expect(screen.getByText(/Lay the baby face down/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(screen.getByText(/Is the object out/)).toBeInTheDocument();
+    expect(screen.getByText(/Lay the baby face down/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Start over' }));
     await user.click(screen.getByRole('button', { name: 'Yes, start over' }));
     expect(screen.getByText('Who needs help?')).toBeInTheDocument();
@@ -238,7 +239,9 @@ describe('protocol mode', () => {
     await user.click(screen.getByRole('button', { name: 'Start over' }));
     expect(screen.getByText('Yes, start over')).toBeInTheDocument();
     // Back, then Next: the same step again, with a new history.
+    // The step is a loop, so Back asks first.
     await user.click(screen.getByRole('button', { name: 'Back' }));
+    await user.click(screen.getByRole('button', { name: 'Leave' }));
     expect(screen.queryByText('Yes, start over')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Next' }));
     expect(screen.getByRole('heading', { level: 3 }).textContent).not.toBe(
@@ -266,38 +269,56 @@ describe('protocol mode', () => {
     expect(screen.getByText('Who needs help?')).toBeInTheDocument();
   });
 
-  it('shows the UK flow with 999 and two thumbs for a baby', async () => {
-    seed('UK', [profile('a', 'Mia', 0)]);
-    const user = await openProtocol();
-    await user.click(screen.getByRole('button', { name: /^No, silent/ }));
-    expect(screen.getByText(/put it on speaker/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Next' }));
-    await user.click(screen.getByRole('button', { name: 'Next' }));
-    expect(screen.getByText(/up to 5 firm blows/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Next' }));
-    await user.click(screen.getByRole('button', { name: /^No, still/ }));
-    await user.click(screen.getByRole('button', { name: 'Next' }));
-    expect(screen.getByText(/two thumbs/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /999/ })).toBeInTheDocument();
+  it('shows the UK flow with 999 and two thumbs for a baby, with no taps in the loop', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      seed('UK', [profile('a', 'Mia', 0)]);
+      const user = await openProtocol();
+      await user.click(screen.getByRole('button', { name: /^No, silent/ }));
+      expect(screen.getByText(/put it on speaker/)).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Next' }));
+      // Setup, then the counted back blows, then the chest thrusts setup.
+      await runFor(SETUP_HOLD_MS + 100);
+      expect(screen.getByText(/up to 5 firm blows/)).toBeInTheDocument();
+      await runFor(COUNT_INTERVAL_MS * 6 + 100);
+      await runFor(SETUP_HOLD_MS + 600);
+      expect(screen.getByText(/two thumbs/)).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /999/ })).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('shows the Spanish flow with 112 and two thumbs for a baby', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     seed('ES', [profile('a', 'Mia', 0)]);
     const user = await openProtocol();
     expect(screen.getByText(/¿El bebé tose con fuerza/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /^No, sin llanto/ }));
     expect(screen.getByText(/Llama al 112/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Siguiente' }));
-    await user.click(screen.getByRole('button', { name: 'Siguiente' }));
+    await runFor(SETUP_HOLD_MS + 100);
     expect(screen.getByText(/hasta 5 golpes secos/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Siguiente' }));
-    await user.click(screen.getByRole('button', { name: /^No, sigue/ }));
-    await user.click(screen.getByRole('button', { name: 'Siguiente' }));
+    await runFor(COUNT_INTERVAL_MS * 6 + 100);
+    await runFor(SETUP_HOLD_MS + 600);
     expect(screen.getByText(/los dos pulgares/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /112/ })).toBeInTheDocument();
     expect(document.body).not.toHaveTextContent(/PENDIENTE DE REVISIÓN/i);
   });
 });
+
+/**
+ * Lets the fake clock run in small steps, each flushed by React, because a
+ * timer planned by a render only exists after that render.
+ */
+async function runFor(ms: number) {
+  for (let t = 0; t < ms; t += 250) {
+    await act(() => vi.advanceTimersByTimeAsync(250));
+  }
+}
 
 /** A profile that is exactly `months` old this month. */
 const profileMonths = (id: string, name: string, months: number) => {
@@ -318,7 +339,8 @@ describe('child or adult question on the older flows', () => {
     {
       country: 'UK' as const,
       call: /^No, silent/,
-      limp: /Limp, not responding/,
+      limp: /^Not responding/,
+      which: null,
       next: 'Next',
       back: 'Back',
       question: /child or teenager, not yet an adult/,
@@ -328,7 +350,8 @@ describe('child or adult question on the older flows', () => {
     {
       country: 'ES' as const,
       call: /^No, sin voz/,
-      limp: /Flácida, no responde/,
+      limp: /^No responde/,
+      which: /^No, compresiones abdominales/,
       next: 'Siguiente',
       back: 'Atrás',
       question: /un niño o un adolescente, todavía no un adulto/,
@@ -343,8 +366,9 @@ describe('child or adult question on the older flows', () => {
   ) {
     await user.click(screen.getByRole('button', { name: c.call }));
     await user.click(screen.getByRole('button', { name: c.next })); // call
-    await user.click(screen.getByRole('button', { name: c.next })); // position
-    await user.click(screen.getByRole('button', { name: c.next })); // blows
+    if (c.which) {
+      await user.click(screen.getByRole('button', { name: c.which }));
+    }
     await user.click(screen.getByRole('button', { name: c.limp }));
     await user.click(screen.getByRole('button', { name: c.next })); // lay
     await user.click(screen.getByRole('button', { name: c.next })); // AED
@@ -551,13 +575,16 @@ describe('voice', () => {
     expect(fetchMock.mock.calls.some(([u]) => u !== firstSrc)).toBe(true);
   });
 
-  it('has no repeat, mute or play controls', async () => {
+  it('has no repeat or play controls, only the floating mute toggle', async () => {
     mockAudio();
     seed('US', [profile('a', 'Mia', 0)]);
     await openProtocol();
     expect(
-      screen.queryByRole('button', { name: /Repeat|Mute|Play voice/ }),
+      screen.queryByRole('button', { name: /Repeat|Play voice/ }),
     ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Mute voice' }),
+    ).toBeInTheDocument();
     expect(localStorage.getItem('choke-aid:v1:audio-muted')).toBeNull();
   });
 
@@ -568,33 +595,39 @@ describe('voice', () => {
     await user.click(screen.getByRole('button', { name: /^No, silent/ }));
     expect(screen.queryByText(/not available/i)).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Next' }));
-    await user.click(screen.getByRole('button', { name: 'Next' }));
-    expect(screen.getByText(/5 firm blows/)).toBeInTheDocument();
+    expect(screen.getByText(/Lay the baby face down/)).toBeInTheDocument();
   });
 });
 
 describe('cpr step and keyboard', () => {
   beforeEach(() => localStorage.clear());
 
-  it('shows one counter on the compressions step, with no controls of its own', async () => {
+  it('shows the counter and the cycle on the compressions step, with exit buttons only', async () => {
     seed('UK', [profileMonths('a', 'Adult', 300)]);
     const user = await openProtocol();
     await user.click(screen.getByRole('button', { name: /^No, silent/ }));
     await user.click(screen.getByRole('button', { name: 'Next' }));
-    await user.click(screen.getByRole('button', { name: 'Next' }));
-    await user.click(screen.getByRole('button', { name: 'Next' }));
-    await user.click(
-      screen.getByRole('button', { name: /Limp, not responding/ }),
-    );
+    await user.click(screen.getByRole('button', { name: /^Not responding/ }));
     for (let i = 0; i < 3; i++) {
       await user.click(screen.getByRole('button', { name: 'Next' }));
     }
     expect(screen.getByText('0 of 30')).toBeInTheDocument();
-    expect(screen.queryByText(/Beat about|Cycle/)).not.toBeInTheDocument();
+    expect(document.querySelector('.loop-meta')).toHaveTextContent(
+      'Cycle 1, 0:00',
+    );
     expect(
       screen.queryByRole('button', { name: /^(Start|Pause|Resume)$/ }),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Next' })).toBeInTheDocument();
+    // The automatic CPR has exit buttons only, no Next.
+    expect(
+      screen.queryByRole('button', { name: 'Next' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Breathing or moving' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Help is here' }),
+    ).toBeInTheDocument();
   });
 
   it('moves focus to the step text on a step change and completes by keyboard', async () => {
