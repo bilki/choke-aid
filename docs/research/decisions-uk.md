@@ -2,6 +2,8 @@
 
 Input for [CONFLICTS.md](../CONFLICTS.md) and [DIFFERENCES.md](../DIFFERENCES.md) (FEAT-004). Source ids refer to [uk.md](uk.md) and [supranational.md](supranational.md). Files affected: `src/data/protocols/uk/{infant,child,older}.en.json`.
 
+The consolidated, numbered versions are in [CONFLICTS.md](../CONFLICTS.md) (C-001 to C-023) and [DIFFERENCES.md](../DIFFERENCES.md) (D-001 and following). Where the data and this file differ, the data and those two files are right (see "Discrepancies found while consolidating" in [METHODOLOGY.md](../METHODOLOGY.md)).
+
 Rule applied (user directive, [METHODOLOGY.md](../METHODOLOGY.md)): UK sources (British Red Cross, NHS, St John Ambulance, Resuscitation Council UK 2025, British Heart Foundation) are the base. When a UK source and ERC/ILCOR/WHO disagree on a step, the supranational source wins. When UK sources disagree with each other, the newest and the RCUK 2025 text wins. The RCUK 2025 paediatric page reproduces the ERC 2025 text (UK-16), so RCUK 2025 and ERC 2025 agree and count together as the supranational position. ILCOR and WHO pages contain no step text.
 
 **Everything here is pending clinician review.** Entries marked "clinician: check" are the places where the supranational rule changes what BRC, NHS or SJA say.

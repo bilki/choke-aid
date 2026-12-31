@@ -2,6 +2,8 @@
 
 Input for [CONFLICTS.md](../CONFLICTS.md) and [DIFFERENCES.md](../DIFFERENCES.md) (FEAT-004). Source ids refer to [es.md](es.md) and [supranational.md](supranational.md). Files affected: `src/data/protocols/es/{infant,child,older}.es.json`. The text is written in Spanish (Spain), second person singular ("tú"), imperative, and uses the number 112.
 
+The consolidated, numbered versions are in [CONFLICTS.md](../CONFLICTS.md) (C-001 to C-023) and [DIFFERENCES.md](../DIFFERENCES.md) (D-001 and following). Where the data and this file differ, the data and those two files are right (see "Discrepancies found while consolidating" in [METHODOLOGY.md](../METHODOLOGY.md)).
+
 Rule applied (user directive, [METHODOLOGY.md](../METHODOLOGY.md)): Spanish sources (AEPED, Comunidad de Madrid and SUMMA 112, Canal Salut, semFYC, OCU) are read first. When a Spanish source and ERC/ILCOR/WHO disagree on a step, the supranational position wins. The CERCP document (ES-04) is the official Spanish translation of the ERC 2025 guidelines, so it counts as the supranational position written in Spanish. Where the translation extract did not give a detail (for example head position for breaths, lower half of the sternum, speaker phone for infants), the English ERC text (SUP-01, SUP-02, SUP-03) was read and is cited next to ES-04. ILCOR and WHO pages contain no step text.
 
 **Everything here is pending clinician review.** Entries marked "clinician: check" are the places where the supranational rule changes what a Spanish source says.

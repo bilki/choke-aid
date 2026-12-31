@@ -163,12 +163,14 @@ describe('protocol mode', () => {
 });
 
 describe('guide mode', () => {
-  it('shows the placeholder banner and disclaimers', async () => {
+  it('shows the pending review banner and disclaimers', async () => {
     seed('US');
     const user = userEvent.setup();
     render(<App />);
     await user.click(screen.getByRole('link', { name: /Guide/ }));
-    expect(screen.getByRole('note')).toHaveTextContent(/PLACEHOLDER CONTENT/);
+    expect(screen.getByRole('note')).toHaveTextContent(
+      /PENDING CLINICIAN REVIEW/,
+    );
     expect(screen.getByText('Disclaimers')).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: /documentation/ }),

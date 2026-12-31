@@ -3,7 +3,7 @@ import type { Language } from '../domain/countries';
 const en = {
   appTitle: 'Choke Aid',
   placeholderNote:
-    'Placeholder content. This app does not yet contain verified medical guidance. In an emergency, call your local emergency number.',
+    'Content pending clinician review. This app has not been verified by a clinician. In an emergency, call your local emergency number.',
   countryTitle: 'Where are you?',
   countryHelp: 'This sets the emergency number and the language.',
   countryUS: 'United States',
@@ -58,9 +58,10 @@ const en = {
   guideSub: 'Learn before an emergency',
   disclaimerTitle: 'Before you continue',
   disclaimerBody:
-    'This app is not a substitute for first aid training or emergency services. The content in this version is placeholder content and has not been medically verified.',
+    'This app is not a substitute for first aid training or emergency services. The content in this version is pending clinician review and has not been medically verified.',
   disclaimerContinue: 'I understand, continue',
-  placeholderBanner: 'PLACEHOLDER CONTENT, NOT VERIFIED MEDICAL GUIDANCE',
+  placeholderBanner:
+    'CONTENT PENDING CLINICIAN REVIEW. NOT VERIFIED MEDICAL GUIDANCE.',
   reviewBanner:
     'CONTENT PENDING CLINICIAN REVIEW. NOT VERIFIED MEDICAL GUIDANCE.',
   showing: 'Showing: {who}',
@@ -84,7 +85,7 @@ const en = {
   guideDisclaimer1:
     'This app is not a substitute for first aid training or emergency services.',
   guideDisclaimer2:
-    'All medical content in this version is placeholder content and has not been verified.',
+    'All medical content in this version is pending clinician review and has not been verified.',
   guideDocsLink: 'Project documentation (roadmap, methodology, sources)',
   updateAvailable: 'A new version is ready.',
   updateAction: 'Update',
@@ -100,7 +101,7 @@ export type TranslationKey = keyof typeof en;
 const es: Record<TranslationKey, string> = {
   appTitle: 'Choke Aid',
   placeholderNote:
-    'Contenido provisional. Esta app aún no contiene guías médicas verificadas. En una emergencia, llame al número de emergencias.',
+    'Contenido pendiente de revisión clínica. Esta app no ha sido verificada por un profesional sanitario. En una emergencia, llame al número de emergencias.',
   countryTitle: '¿Dónde está?',
   countryHelp: 'Esto define el número de emergencias y el idioma.',
   countryUS: 'Estados Unidos',
@@ -155,9 +156,10 @@ const es: Record<TranslationKey, string> = {
   guideSub: 'Aprenda antes de una emergencia',
   disclaimerTitle: 'Antes de continuar',
   disclaimerBody:
-    'Esta app no sustituye la formación en primeros auxilios ni a los servicios de emergencia. El contenido de esta versión es provisional y no ha sido verificado médicamente.',
+    'Esta app no sustituye la formación en primeros auxilios ni a los servicios de emergencia. El contenido de esta versión está pendiente de revisión clínica y no ha sido verificado médicamente.',
   disclaimerContinue: 'Lo entiendo, continuar',
-  placeholderBanner: 'CONTENIDO PROVISIONAL, NO ES UNA GUÍA MÉDICA VERIFICADA',
+  placeholderBanner:
+    'CONTENIDO PENDIENTE DE REVISIÓN CLÍNICA. NO ES UNA GUÍA MÉDICA VERIFICADA.',
   reviewBanner:
     'CONTENIDO PENDIENTE DE REVISIÓN CLÍNICA. NO ES UNA GUÍA MÉDICA VERIFICADA.',
   showing: 'Mostrando: {who}',
@@ -181,7 +183,7 @@ const es: Record<TranslationKey, string> = {
   guideDisclaimer1:
     'Esta app no sustituye la formación en primeros auxilios ni a los servicios de emergencia.',
   guideDisclaimer2:
-    'Todo el contenido médico de esta versión es provisional y no ha sido verificado.',
+    'Todo el contenido médico de esta versión está pendiente de revisión clínica y no ha sido verificado.',
   guideDocsLink:
     'Documentación del proyecto (hoja de ruta, metodología, fuentes)',
   updateAvailable: 'Hay una nueva versión lista.',

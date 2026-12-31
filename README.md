@@ -2,11 +2,17 @@
 
 Offline-first choking first aid guide, built as an installable PWA (React, TypeScript, Vite).
 
-> **Not medical advice. Content pending clinician review.** This app does not yet contain verified medical guidance. Do not rely on it in an emergency. Call your local emergency number.
+> **Not medical advice. Content pending clinician review.** The choking and CPR protocols below were distilled from published sources, but no clinician has reviewed them. Do not rely on them in an emergency. Call your local emergency number.
 
 ## Status
 
-Phase 1 (walking skeleton) is implemented: installable offline PWA, country and language selection, child profiles on the device with backup export and import, Guide and Protocol modes, a launch disclaimer, an always visible emergency call button in Protocol mode, a protocol data schema and a draft US choking and CPR protocol for three age bands (pending clinician review). The Guide is a stub. There is no verified medical content, no voice and no animations yet. See [docs/ROADMAP.md](docs/ROADMAP.md).
+Phase 1 (walking skeleton) is implemented: installable offline PWA, country and language selection, child profiles on the device with backup export and import, Guide and Protocol modes, a launch disclaimer and an always visible emergency call button in Protocol mode.
+
+Phase 2 (research and protocols) has written step by step choking and CPR protocols for the United States, the United Kingdom and Spain, each for three age bands (under 1 year, 1 to under 8 years, 8 years to 18 with adults). Every step cites its sources. Protocol mode shows the decision flow with large buttons.
+
+**Pending clinician review.** All protocol files carry `reviewStatus: pending-clinician-review`, and the app says so in Protocol mode. A clinician or certified first aid instructor should review them before public release. The open medical questions are listed in [docs/METHODOLOGY.md](docs/METHODOLOGY.md#unresolved-medical-questions-for-the-owner).
+
+The Guide is still a stub. There is no voice and no animation yet. See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Development
 
@@ -37,7 +43,9 @@ This repository uses the SHA-256 git object format, so the workflows require `ac
 ## Docs
 
 - [Roadmap](docs/ROADMAP.md)
-- [Methodology](docs/METHODOLOGY.md) (in progress)
-- [Sources](docs/SOURCES.md) (all to be reviewed in Phase 2)
-- [Differences log](docs/DIFFERENCES.md) and [conflict log](docs/CONFLICTS.md) (empty templates)
+- [Methodology](docs/METHODOLOGY.md): process, source hierarchy, limitations, unresolved medical questions
+- [Sources](docs/SOURCES.md): every source investigated, with access status
+- [Research notes](docs/research/README.md): per-source notes and per-country decisions
+- [Decision flow diagrams](docs/flows/README.md): Mermaid diagrams generated from the protocol JSON (`npm run docs:flows`)
+- [Conflict log](docs/CONFLICTS.md) and [differences log](docs/DIFFERENCES.md)
 - Design: [protocol selection](docs/design/protocol-selection.md), [palette and contrast](docs/design/palette.md)

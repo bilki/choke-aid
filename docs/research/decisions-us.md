@@ -2,6 +2,8 @@
 
 Input for [CONFLICTS.md](../CONFLICTS.md) and [DIFFERENCES.md](../DIFFERENCES.md) (FEAT-004). Source ids refer to [us.md](us.md) and [supranational.md](supranational.md). Files affected: `src/data/protocols/us/{infant,child,older}.en.json`.
 
+The consolidated, numbered versions are in [CONFLICTS.md](../CONFLICTS.md) (C-001 to C-023) and [DIFFERENCES.md](../DIFFERENCES.md) (D-001 and following). Where the data and this file differ, the data and those two files are right (see "Discrepancies found while consolidating" in [METHODOLOGY.md](../METHODOLOGY.md)).
+
 Rule applied (user directive, [METHODOLOGY.md](../METHODOLOGY.md)): US government and national bodies (MedlinePlus, Sacramento County, AHA, Red Cross) are the base. When a US source and ERC/ILCOR/WHO disagree on a step, the supranational source wins. When US sources disagree with each other, the newest and the AHA 2025 text wins. ILCOR and WHO pages read contain no step text (SUP-08, SUP-10), so ERC is the supranational source in practice.
 
 **Everything here is pending clinician review.** The entries marked "clinician: check" are the places where the supranational rule changes what the AHA or US pages say.
