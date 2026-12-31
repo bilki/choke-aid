@@ -101,9 +101,12 @@ export async function seed(page: Page, country: string) {
 
 /**
  * Spanish strings and CI runner fonts are wider than the font of a developer
- * machine, so every run forces DejaVu Sans (one of the widest common fonts,
- * installed on ubuntu runners) with generic fallbacks. Use WIDE_FONT=0 to keep
- * the default font.
+ * machine, so every run forces DejaVu Sans (one of the widest common fonts)
+ * with generic fallbacks. The CI workflow installs fonts-dejavu-core because
+ * the runner image does not have it; without it the stack silently falls back
+ * to whatever sans-serif the machine resolves. Use WIDE_FONT=0 to keep the
+ * default font. EXTRA_CSS appends more CSS to every page, for example
+ * EXTRA_CSS='*{letter-spacing:0.05em !important}' to simulate a wider font.
  */
 export const WIDE_FONT_CSS =
   "html,body,button,a,h1,h2,h3,p,span{font-family:'DejaVu Sans',Verdana,sans-serif !important}";
@@ -113,6 +116,8 @@ export async function setScale(page: Page, scale: number) {
     await page.addStyleTag({ content: `html{font-size:${scale}%}` });
   if (process.env.WIDE_FONT !== '0') {
     await page.addStyleTag({ content: WIDE_FONT_CSS });
+    if (process.env.EXTRA_CSS)
+      await page.addStyleTag({ content: process.env.EXTRA_CSS });
     await page.evaluate(() => document.fonts.ready);
   }
 }
