@@ -7,7 +7,8 @@
 //             name@light.png (white) and name@dark.png (black) are written too.
 // - *.html -> playwright chromium. Optional <meta name="render" content="WxH full">
 //             sets the viewport (default 1200x900) and full page capture.
-//             Add "@2x" for a device scale factor, "themes" for -light/-dark PNGs.
+//             Add "@2x" for a device scale factor, "themes" for -light/-dark PNGs
+//             ("notext" adds -notext.png, rendered with the #notext hash).
 // - Every PNG is optimised with sharp (palette, quality 90, effort 10).
 // Idempotent: output depends only on the sources. Uses existing dependencies only.
 import { readdir, readFile, writeFile, stat } from 'node:fs/promises';
@@ -28,12 +29,12 @@ async function walk(dir) {
   return out;
 }
 
-const optimise = (img) =>
-  img.png({ palette: true, quality: 90, effort: 10, compressionLevel: 9 });
+const optimise = (img, quality = 90) =>
+  img.png({ palette: true, quality, effort: 10, compressionLevel: 9 });
 
 const report = [];
-async function save(img, file) {
-  await optimise(img).toFile(file);
+async function save(img, file, quality = 90) {
+  await optimise(img, quality).toFile(file);
   report.push([relative(ROOT, file), (await stat(file)).size]);
 }
 
@@ -66,10 +67,12 @@ async function renderHtml(files) {
       const meta =
         src.match(/<meta\s+name="render"\s+content="([^"]*)"/)?.[1] ?? '';
       const size = meta.match(/(\d+)x(\d+)/);
-      // "@2x" sets the device scale factor, "themes" renders #light and #dark
+      // "@2x" sets the device scale factor, "themes" renders #light, #dark (+#notext)
       // (the page reads location.hash) to name-light.png and name-dark.png.
       const scale = Number(meta.match(/@(\d)x/)?.[1] ?? 1);
-      const themes = /themes/.test(meta) ? ['light', 'dark'] : [''];
+      const themes = /themes/.test(meta)
+        ? ['light', 'dark', ...(/notext/.test(meta) ? ['notext'] : [])]
+        : [''];
       for (const theme of themes) {
         const page = await browser.newPage({
           viewport: {
@@ -86,6 +89,7 @@ async function renderHtml(files) {
         await save(
           sharp(buf),
           file.replace(/\.html$/, theme ? `-${theme}.png` : '.png'),
+          100,
         );
       }
     }
