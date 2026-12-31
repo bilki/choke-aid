@@ -12,6 +12,7 @@
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
     "icons": "node scripts/generate-icons.mjs",
+    "docs:flows": "node scripts/generate-flows.mjs",
     "e2e": "playwright test"
   },
   "dependencies": {
