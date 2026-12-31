@@ -2,6 +2,11 @@ name: CI
 
 on:
   pull_request:
+  # Reused by deploy.yml so deploys run the same gates as pull requests.
+  workflow_call:
+
+permissions:
+  contents: read
 
 jobs:
   check:
