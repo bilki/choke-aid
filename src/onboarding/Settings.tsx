@@ -6,6 +6,7 @@ import {
   languageFor,
   type Country,
 } from '../domain/countries';
+import { voiceAttributions } from '../audio/manifest';
 import { contentVersion } from '../data/contentVersion';
 import { applyUpdate, getUpdateState, subscribeUpdate } from '../pwa/updates';
 import { translate, type TranslationKey } from '../i18n/dictionary';
@@ -51,6 +52,7 @@ export default function Settings({
   const fileRef = useRef<HTMLInputElement>(null);
   const update = useSyncExternalStore(subscribeUpdate, getUpdateState);
   const content = contentVersion();
+  const credits = voiceAttributions();
   const current = now ?? new Date();
 
   const ageText = (p: Profile) => {
@@ -214,6 +216,15 @@ export default function Settings({
         <button type="button" onClick={applyUpdate}>
           {t('updateAction')}
         </button>
+      )}
+
+      {credits.length > 0 && (
+        <>
+          <h3>{t('creditsTitle')}</h3>
+          {credits.map((c) => (
+            <p key={c}>{c}</p>
+          ))}
+        </>
       )}
 
       <button type="button" onClick={onClose}>

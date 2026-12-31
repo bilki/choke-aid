@@ -3,7 +3,7 @@
   "country": "ES",
   "language": "es",
   "ageBand": "infant",
-  "contentVersion": "0.2.0",
+  "contentVersion": "0.2.1",
   "contentDate": "2026-12-31",
   "reviewStatus": "pending-clinician-review",
   "ageCoverage": {
@@ -76,6 +76,8 @@
         "id": "assess",
         "kind": "decision",
         "text": "¿El bebé tose con fuerza o llora con fuerza?",
+        "spoken": "¿El bebé tose con fuerza o llora con fuerza?",
+        "animation": "check-response",
         "sourceRefs": [0, 5, 2],
         "options": [
           {
@@ -92,6 +94,8 @@
         "id": "cough-watch",
         "kind": "step",
         "text": "Deja que siga tosiendo. No le des golpes en la espalda ni le metas los dedos en la boca. Quédate a su lado y vigílalo.",
+        "spoken": "Deja que siga tosiendo. No le des golpes en la espalda ni le metas los dedos en la boca. Quédate a su lado y vigílalo.",
+        "animation": "cough-encourage",
         "sourceRefs": [0, 5],
         "next": "cough-check"
       },
@@ -99,6 +103,8 @@
         "id": "cough-check",
         "kind": "decision",
         "text": "¿La tos es débil o no suena, o le cuesta respirar?",
+        "spoken": "¿La tos es débil o no suena, o le cuesta respirar?",
+        "animation": "check-breathing",
         "sourceRefs": [5, 2, 0],
         "options": [
           {
@@ -119,6 +125,8 @@
         "id": "call-help",
         "kind": "step",
         "text": "Pide ayuda en voz alta. Que alguien llame al 112. Si estás solo, llama al 112 con el manos libres. No retrases la maniobra.",
+        "spoken": "Pide ayuda en voz alta. Que alguien llame al 1 1 2. Si estás solo, llama al 1 1 2 con el manos libres. No retrases la maniobra.",
+        "animation": "call-emergency",
         "sourceRefs": [2, 0, 5, 6],
         "next": "back-blows"
       },
@@ -126,6 +134,8 @@
         "id": "back-blows",
         "kind": "step",
         "text": "Pon al bebé boca abajo sobre tu antebrazo, con la cabeza sujeta y más baja que el pecho. Da hasta 5 golpes secos y firmes entre los omóplatos con el talón de tu otra mano.",
+        "spoken": "Pon al bebé boca abajo sobre tu antebrazo, con la cabeza sujeta y más baja que el pecho. Da hasta 5 golpes secos y firmes entre los omóplatos con el talón de tu otra mano. Si ves el objeto con claridad en la boca, sácalo. No metas los dedos a ciegas.",
+        "animation": "back-blows-infant",
         "sourceRefs": [0, 5, 2, 6],
         "next": "back-check",
         "note": "Si ves el objeto con claridad en la boca, sácalo. No metas los dedos a ciegas."
@@ -134,6 +144,8 @@
         "id": "back-check",
         "kind": "decision",
         "text": "¿Ha salido el objeto, o el bebé llora, tose o respira?",
+        "spoken": "¿Ha salido el objeto, o el bebé llora, tose o respira?",
+        "animation": "check-breathing",
         "sourceRefs": [2, 6, 0],
         "options": [
           {
@@ -154,6 +166,8 @@
         "id": "chest-thrusts",
         "kind": "step",
         "text": "Dale la vuelta y ponlo boca arriba sobre tus rodillas, con la cabeza sujeta. Rodea su pecho con las manos y pon los dos pulgares sobre el esternón. Da hasta 5 compresiones, más secas que las de la RCP.",
+        "spoken": "Dale la vuelta y ponlo boca arriba sobre tus rodillas, con la cabeza sujeta. Rodea su pecho con las manos y pon los dos pulgares sobre el esternón. Da hasta 5 compresiones, más secas que las de la RCP.",
+        "animation": "chest-thrusts-infant",
         "sourceRefs": [0, 5, 2, 6],
         "next": "look-mouth"
       },
@@ -161,6 +175,8 @@
         "id": "look-mouth",
         "kind": "step",
         "text": "Mira en la boca. Si ves el objeto con claridad, sácalo. No metas los dedos a ciegas.",
+        "spoken": "Mira en la boca. Si ves el objeto con claridad, sácalo. No metas los dedos a ciegas.",
+        "animation": "look-in-mouth",
         "sourceRefs": [0, 2, 5],
         "next": "chest-check"
       },
@@ -168,6 +184,8 @@
         "id": "chest-check",
         "kind": "decision",
         "text": "¿Ha salido el objeto, o el bebé llora, tose o respira?",
+        "spoken": "¿Ha salido el objeto, o el bebé llora, tose o respira?",
+        "animation": "check-breathing",
         "sourceRefs": [2, 6, 0],
         "options": [
           {
@@ -188,6 +206,8 @@
         "id": "u-lay",
         "kind": "step",
         "text": "Pon al bebé boca arriba.",
+        "spoken": "Pon al bebé boca arriba.",
+        "animation": "lay-on-back",
         "sourceRefs": [4, 0],
         "next": "u-call"
       },
@@ -195,6 +215,8 @@
         "id": "u-call",
         "kind": "step",
         "text": "Pide ayuda en voz alta. Si nadie ha llamado todavía, llama ya al 112 con el manos libres. Si hay alguien más, envíalo a buscar un DEA (desfibrilador). Si estás solo y sin teléfono, haz RCP durante 1 minuto antes de ir a buscar ayuda.",
+        "spoken": "Pide ayuda en voz alta. Si nadie ha llamado todavía, llama ya al 1 1 2 con el manos libres. Si hay alguien más, envíalo a buscar un DEA (desfibrilador). Si estás solo y sin teléfono, haz RCP durante 1 minuto antes de ir a buscar ayuda.",
+        "animation": "call-emergency",
         "sourceRefs": [2, 0, 6],
         "next": "u-look"
       },
@@ -202,6 +224,8 @@
         "id": "u-look",
         "kind": "step",
         "text": "Mira en la boca. Si ves el objeto con claridad, sácalo. No metas los dedos a ciegas.",
+        "spoken": "Mira en la boca. Si ves el objeto con claridad, sácalo. No metas los dedos a ciegas.",
+        "animation": "look-in-mouth",
         "sourceRefs": [2, 0, 5, 6],
         "next": "u-breaths"
       },
@@ -209,6 +233,8 @@
         "id": "u-breaths",
         "kind": "step",
         "text": "Mantén la cabeza en posición neutra y levanta la barbilla. Cubre con tu boca la boca y la nariz del bebé. Da 5 insuflaciones de 1 segundo cada una. El pecho debe elevarse con cada una. Si no se eleva, mira la boca, recoloca la cabeza e inténtalo de nuevo.",
+        "spoken": "Mantén la cabeza en posición neutra y levanta la barbilla. Cubre con tu boca la boca y la nariz del bebé. Da 5 insuflaciones de 1 segundo cada una. El pecho debe elevarse con cada una. Si no se eleva, mira la boca, recoloca la cabeza e inténtalo de nuevo. Si no puedes o no quieres dar insuflaciones, sigue con las compresiones sin parar.",
+        "animation": "rescue-breaths",
         "sourceRefs": [2, 6],
         "next": "u-cpr",
         "note": "Si no puedes o no quieres dar insuflaciones, sigue con las compresiones sin parar."
@@ -217,6 +243,8 @@
         "id": "u-cpr",
         "kind": "cpr",
         "text": "Haz 30 compresiones. Pon los dos pulgares juntos en la mitad inferior del esternón y rodea el pecho con las manos. Hunde el pecho al menos un tercio de su grosor (unos 4 cm), entre 100 y 120 veces por minuto. Deja que el pecho suba del todo cada vez.",
+        "spoken": "Haz 30 compresiones. Pon los dos pulgares juntos en la mitad inferior del esternón y rodea el pecho con las manos. Hunde el pecho al menos un tercio de su grosor (unos 4 centímetros), entre 100 y 120 veces por minuto. Deja que el pecho suba del todo cada vez.",
+        "animation": "cpr-compressions-infant",
         "sourceRefs": [2, 6],
         "next": "u-breaths2",
         "compressions": 30,
@@ -229,6 +257,8 @@
         "id": "u-breaths2",
         "kind": "step",
         "text": "Mira en la boca y saca el objeto solo si lo ves con claridad. Cubre con tu boca la boca y la nariz del bebé y da 2 insuflaciones de 1 segundo cada una.",
+        "spoken": "Mira en la boca y saca el objeto solo si lo ves con claridad. Cubre con tu boca la boca y la nariz del bebé y da 2 insuflaciones de 1 segundo cada una. Si no puedes o no quieres dar insuflaciones, sigue con las compresiones sin parar.",
+        "animation": "rescue-breaths",
         "sourceRefs": [2, 6, 0],
         "next": "u-check",
         "note": "Si no puedes o no quieres dar insuflaciones, sigue con las compresiones sin parar."
@@ -237,6 +267,8 @@
         "id": "u-check",
         "kind": "decision",
         "text": "¿El bebé respira, se mueve o llora?",
+        "spoken": "¿El bebé respira, se mueve o llora? Sigue hasta que llegue la ayuda, la persona se recupere o no puedas continuar.",
+        "animation": "check-breathing",
         "sourceRefs": [1, 2],
         "options": [
           {
@@ -258,6 +290,8 @@
         "id": "recovered",
         "kind": "terminal",
         "text": "Lleva al bebé a un médico, aunque parezca estar bien.",
+        "spoken": "Lleva al bebé a un médico, aunque parezca estar bien. Tras compresiones en el pecho, debe verlo un profesional sanitario.",
+        "animation": "recovered",
         "sourceRefs": [3, 2],
         "outcome": "recovered",
         "note": "Tras compresiones en el pecho, debe verlo un profesional sanitario."
@@ -266,6 +300,8 @@
         "id": "emergency-services",
         "kind": "terminal",
         "text": "Los servicios de emergencia se hacen cargo. Sigue sus instrucciones.",
+        "spoken": "Los servicios de emergencia se hacen cargo. Sigue sus instrucciones.",
+        "animation": "help-arrives",
         "sourceRefs": [2],
         "outcome": "emergency-services"
       }

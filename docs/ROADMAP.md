@@ -27,13 +27,20 @@ Still open before Phase 2 can be called finished:
 
 - **Clinician review** of the protocols, answering the open question and confirming the defaults in "Medical questions for the owner and the clinician" in [METHODOLOGY.md](METHODOLOGY.md). Until then every file stays `pending-clinician-review`.
 
-## Phase 3: Protocol UX
+## Phase 3: Protocol UX (done, content still pending clinician review)
 
-- Decision flow (for example, can the person cough or speak).
-- Bundled voice guidance (US and UK English variants, Spanish).
-- Animations, respecting reduced motion.
+- One step per screen player with decisions, Back, Start over (confirmed mid flow) and the age group recompute on date change. [design/player.md](design/player.md).
+- Bundled voice guidance with US and UK English and Spanish voices, offline from the precache. [design/voice-audio.md](design/voice-audio.md).
+- Original looping animations that respect reduced motion. [design/animations.md](design/animations.md).
+- CPR rhythm aid (metronome and counter) from the node data.
+- Dark theme, [palette and contrast](design/palette.md).
+- axe accessibility checks and an offline end to end flow for US, UK and ES in CI, plus a precache size budget (`npm run size`).
 
-## Phase 4: Guide infographic
+Spoken wording (content version 0.1.2) is derived from the displayed text and note, so the voice carries every caution. It is new presentation of medical content and needs clinician review along with the text.
+
+Still open: **clinician review** of the content, including the `spoken` strings, and a native speaker check of the Spanish and English voice clips.
+
+## Phase 4: Guide infographic (next)
 
 - Illustrated, readable guide for learning before an emergency.
 
@@ -42,3 +49,12 @@ Still open before Phase 2 can be called finished:
 - Accessibility audit.
 - QA on real devices (iOS Safari, Android Chrome, installed PWA, offline).
 - Final clinician review and sign off before public release.
+
+## Known follow-ups from Phase 1 (not addressed in Phase 3)
+
+Phase 3 fixed only the disclaimer versus the emergency bar on a direct `#/protocol` link and the age band recompute. These remain open and belong to Phase 5 or earlier:
+
+- **Silent localStorage save failure.** If saving to `localStorage` fails (full or blocked storage), the app does not tell the user and the profile is lost on reload.
+- **Deploy without e2e.** `deploy.yml` publishes on push to `main` without running the e2e checks that CI runs on pull requests.
+- **Import confirmation.** Importing a backup replaces the stored data without asking first.
+- **Install hint i18n and html lang.** The install hint is not translated, and the `lang` attribute of the page does not follow the country language.

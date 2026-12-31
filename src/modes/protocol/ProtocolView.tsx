@@ -1,18 +1,17 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { getVoicePlayer } from '../../audio/voice';
 import { isPendingReview, loadProtocol } from '../../data/loader';
-import {
-  PROTOCOL_AGE_GROUPS,
-  autoAnswerTarget,
-  type ProtocolAgeGroup,
-  type ProtocolFile,
-} from '../../data/schema';
+import { PROTOCOL_AGE_GROUPS, type ProtocolAgeGroup } from '../../data/schema';
 import type { Country } from '../../domain/countries';
+import { useNow } from '../../domain/useNow';
 import type { TranslationKey } from '../../i18n/dictionary';
 import { useT } from '../../i18n/useT';
 import { dismissUpdate } from '../../pwa/updates';
+import type { Profile } from '../../storage/schema';
 import { useStore } from '../../storage/store';
 import { ageGroupForProfile, ageMonthsForProfile } from './ageGroup';
 import EmergencyBar from './EmergencyBar';
+import Player from './Player';
 
 const GROUP_KEYS: Record<ProtocolAgeGroup, TranslationKey> = {
   infant: 'groupInfant',
@@ -20,118 +19,41 @@ const GROUP_KEYS: Record<ProtocolAgeGroup, TranslationKey> = {
   older: 'groupOlder',
 };
 
-function Flow({
-  file,
-  ageMonths,
-}: {
-  file: ProtocolFile;
-  /** Age of the active profile, or null when none (anonymous age group). */
-  ageMonths: number | null;
-}) {
-  const t = useT();
-  const nodes = useMemo(
-    () => new Map(file.graph.nodes.map((n) => [n.id, n])),
-    [file],
-  );
-  // Skips decisions that the profile's age already answers. Skipped nodes are
-  // never put in the history, so Back skips them too.
-  const resolve = (id: string): string => {
-    let current = id;
-    for (let i = 0; i < nodes.size; i++) {
-      const node = nodes.get(current);
-      const target = node ? autoAnswerTarget(node, ageMonths) : null;
-      if (target === null) break;
-      current = target;
-    }
-    return current;
-  };
-  const [history, setHistory] = useState<string[]>(() => [
-    resolve(file.graph.entry),
-  ]);
-  const nodeId = history[history.length - 1];
-  const node = nodes.get(nodeId);
-  if (!node) return null;
-
-  const go = (next: string) => setHistory((h) => [...h, resolve(next)]);
-
-  return (
-    <section aria-labelledby="protocol-step" className="protocol-step">
-      <h2 id="protocol-step" className="protocol-title">
-        {file.title}
-      </h2>
-      <p className={`step-text step-${node.kind}`}>{node.text}</p>
-      {node.note && <p className="step-note">{node.note}</p>}
-      <div className="big-buttons">
-        {node.kind === 'decision' &&
-          node.options.map((o) => (
-            <button
-              key={o.label}
-              type="button"
-              className="big-button"
-              onClick={() => go(o.next)}
-            >
-              {o.label}
-            </button>
-          ))}
-        {(node.kind === 'step' || node.kind === 'cpr') && (
-          <button
-            type="button"
-            className="big-button"
-            onClick={() => go(node.next)}
-          >
-            {t('next')}
-          </button>
-        )}
-        {history.length > 1 && (
-          <button
-            type="button"
-            className="big-button big-button-secondary"
-            onClick={() => setHistory((h) => h.slice(0, -1))}
-          >
-            {t('back')}
-          </button>
-        )}
-        {(node.kind === 'terminal' || history.length > 1) && (
-          <button
-            type="button"
-            className="big-button big-button-secondary"
-            onClick={() => setHistory([resolve(file.graph.entry)])}
-          >
-            {t('startOver')}
-          </button>
-        )}
-      </div>
-    </section>
-  );
-}
-
 export default function ProtocolView({
   country,
-  now,
+  now: fixedNow,
 }: {
   country: Country;
-  /** Injected for tests. */
+  /** Injected for tests. Without it the date follows the clock. */
   now?: Date;
 }) {
   const t = useT();
   const { data, setLastUsed } = useStore();
-  // Recomputed on every entry to protocol mode (this component mounting).
-  const [entryTime] = useState(() => now ?? new Date());
+  // Refreshed on visibilitychange, focus, pageshow and at local midnight.
+  const now = useNow(fixedNow);
   const [override, setOverride] = useState<ProtocolAgeGroup | null>(null);
+  const [midFlow, setMidFlow] = useState(false);
 
-  const profile =
+  const profile: Profile | null =
     data.profiles.find((p) => p.id === data.lastUsedProfileId) ??
     data.profiles[0] ??
     null;
-  const profileGroup = useMemo(
-    () => (profile ? ageGroupForProfile(profile, entryTime, country) : null),
-    [profile, entryTime, country],
-  );
-  const group = override ?? profileGroup;
+  const liveGroup =
+    override ?? (profile ? ageGroupForProfile(profile, now, country) : null);
   // Only a stored profile gives an age. The anonymous age group buttons do not.
   const ageMonths =
-    !override && profile ? ageMonthsForProfile(profile, entryTime) : null;
+    !override && profile ? ageMonthsForProfile(profile, now) : null;
+
+  // The group the player shows. It follows the live group (profile age, date)
+  // at the first step. Mid flow it stays put and a banner offers the switch.
+  const [shown, setShown] = useState<ProtocolAgeGroup | null>(liveGroup);
+  if (shown !== liveGroup && !midFlow) setShown(liveGroup);
+  const group = shown;
   const lookup = group ? loadProtocol(country, group) : null;
+  const pendingSwitch = shown !== liveGroup && liveGroup !== null;
+
+  const groupFor = (p: Profile): ProtocolAgeGroup | null =>
+    ageGroupForProfile(p, now, country);
 
   const who = group
     ? override || !profile
@@ -139,70 +61,91 @@ export default function ProtocolView({
       : `${profile.name || t('unnamed')}, ${t(GROUP_KEYS[group])}`
     : null;
 
+  const playerKey = `${country}-${group}-${override ? 'anon' : (profile?.id ?? 'anon')}`;
+  const onMidFlow = useCallback((m: boolean) => setMidFlow(m), []);
+  const reviewPending = lookup?.status === 'ok' && isPendingReview(lookup.file);
+
   return (
     <div
       className="protocol"
       onClickCapture={(e) => {
+        if (!(e.target as Element).closest?.('button, a')) return;
         // Pressing any protocol button or link hides a pending update toast.
-        if ((e.target as Element).closest?.('button, a')) dismissUpdate();
+        dismissUpdate();
+        // The first tap unlocks bundled voice playback (autoplay policies).
+        getVoicePlayer().unlock();
       }}
     >
       <EmergencyBar country={country} />
-      {lookup?.status === 'ok' && isPendingReview(lookup.file) && (
+      {reviewPending && (
         <p role="note" className="placeholder-banner">
           {t('reviewBanner')}
         </p>
       )}
-      {who && (
-        <p className="showing" aria-live="polite">
-          {t('showing', { who })}
-        </p>
-      )}
-      {data.profiles.length > 1 && (
+      <div className="protocol-select">
+        {who && <p className="showing">{t('showing', { who })}</p>}
+        {data.profiles.length > 1 && (
+          <div
+            className="segmented"
+            role="group"
+            aria-label={t('profilesLabel')}
+          >
+            {data.profiles.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                className="big-button"
+                aria-pressed={!override && p.id === profile?.id}
+                onClick={() => {
+                  setOverride(null);
+                  setShown(groupFor(p));
+                  setLastUsed(p.id);
+                }}
+              >
+                {p.name || t('unnamed')}
+              </button>
+            ))}
+          </div>
+        )}
         <div
-          className="big-buttons row"
+          className="segmented"
           role="group"
-          aria-label={t('profilesLabel')}
+          aria-label={t('ageGroupsLabel')}
         >
-          {data.profiles.map((p) => (
+          {PROTOCOL_AGE_GROUPS.map((g) => (
             <button
-              key={p.id}
+              key={g}
               type="button"
               className="big-button"
-              aria-pressed={!override && p.id === profile?.id}
+              aria-pressed={g === group}
               onClick={() => {
-                setOverride(null);
-                setLastUsed(p.id);
+                setOverride(g);
+                setShown(g);
               }}
             >
-              {p.name || t('unnamed')}
+              {t(GROUP_KEYS[g])}
             </button>
           ))}
         </div>
-      )}
-      <div
-        className="big-buttons row"
-        role="group"
-        aria-label={t('ageGroupsLabel')}
-      >
-        {PROTOCOL_AGE_GROUPS.map((g) => (
-          <button
-            key={g}
-            type="button"
-            className="big-button"
-            aria-pressed={g === group}
-            onClick={() => setOverride(g)}
-          >
-            {t(GROUP_KEYS[g])}
-          </button>
-        ))}
       </div>
+      {pendingSwitch && liveGroup && (
+        <button
+          type="button"
+          className="big-button age-changed"
+          onClick={() => setShown(liveGroup)}
+        >
+          {t('ageChanged', { group: t(GROUP_KEYS[liveGroup]) })}
+        </button>
+      )}
       {!group && <p className="step-text">{t('chooseGroup')}</p>}
-      {lookup?.status === 'ok' && (
-        <Flow
-          key={`${country}-${group}-${ageMonths}`}
+      {group && lookup?.status === 'ok' && (
+        <Player
+          key={playerKey}
           file={lookup.file}
+          country={country}
+          group={group}
           ageMonths={ageMonths}
+          onMidFlow={onMidFlow}
         />
       )}
       {lookup?.status === 'unavailable' && (

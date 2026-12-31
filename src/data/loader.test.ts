@@ -233,6 +233,8 @@ describe('schema rejects bad files', () => {
       id: 'orphan',
       kind: 'terminal',
       text: 'x',
+      spoken: 'x',
+      animation: 'none',
       sourceRefs: [0],
       outcome: 'recovered',
     });
@@ -246,6 +248,8 @@ describe('schema rejects bad files', () => {
         id: 'loop-a',
         kind: 'step',
         text: 'a',
+        spoken: 'a',
+        animation: 'none',
         sourceRefs: [0],
         next: 'loop-b',
       },
@@ -253,6 +257,8 @@ describe('schema rejects bad files', () => {
         id: 'loop-b',
         kind: 'step',
         text: 'b',
+        spoken: 'b',
+        animation: 'none',
         sourceRefs: [0],
         next: 'loop-a',
       },
@@ -260,6 +266,15 @@ describe('schema rejects bad files', () => {
     const n = f.graph.nodes.find((x) => x.kind === 'step');
     if (n?.kind === 'step') n.next = 'loop-a';
     rejects(f);
+  });
+
+  it('missing spoken text or unknown animation', () => {
+    const noSpoken = usInfant();
+    delete (noSpoken.graph.nodes[0] as { spoken?: string }).spoken;
+    rejects(noSpoken);
+    const badAnim = usInfant();
+    (badAnim.graph.nodes[0] as { animation: string }).animation = 'dance';
+    rejects(badAnim);
   });
 
   it('missing entry, duplicate ids, bad status, http url, bad semver', () => {
@@ -283,6 +298,8 @@ describe('schema rejects bad files', () => {
       id: 'orphan',
       kind: 'terminal',
       text: 'x',
+      spoken: 'x',
+      animation: 'none',
       sourceRefs: [0],
       outcome: 'recovered',
     });

@@ -12,33 +12,45 @@ Phase 2 (research and protocols) has written step by step choking and CPR protoc
 
 **Pending clinician review.** All protocol files carry `reviewStatus: pending-clinician-review`, and the app says so in Protocol mode. A clinician or certified first aid instructor should review them before public release. The medical questions, with the owner decisions and defaults applied, are listed in [docs/METHODOLOGY.md](docs/METHODOLOGY.md#medical-questions-for-the-owner-and-the-clinician).
 
-The Guide is still a stub. There is no voice and no animation yet. See [docs/ROADMAP.md](docs/ROADMAP.md).
+Phase 3 (protocol UX) adds a one step per screen player: large answer buttons, bundled voice guidance (US and UK English, Spanish, recorded as MP3 and played offline from the service worker cache, never device speech synthesis), original animations that respect reduced motion, a CPR rhythm aid, a dark theme, and accessibility and offline end to end checks. The UK voice needs the credit shown under Voice credits in Settings.
+
+The Guide is still a stub. See [docs/ROADMAP.md](docs/ROADMAP.md), including the known Phase 1 follow-ups that are still open.
 
 ## Development
 
 Requires Node 24 (see `.nvmrc`).
 
-| Command              | Purpose                                                             |
-| -------------------- | ------------------------------------------------------------------- |
-| `npm ci`             | Install dependencies                                                |
-| `npm run dev`        | Start the dev server                                                |
-| `npm run lint`       | ESLint                                                              |
-| `npm run format`     | Prettier                                                            |
-| `npm run typecheck`  | TypeScript check                                                    |
-| `npm test`           | Unit tests (Vitest)                                                 |
-| `npm run build`      | Type check and production build into `dist/`                        |
-| `npm run preview`    | Serve the production build at `/choke-aid/`                         |
-| `npm run e2e`        | Playwright offline check (needs `npx playwright install chromium`)  |
-| `npm run icons`      | Regenerate PNG icons from `scripts/icon.svg`                        |
-| `npm run docs:flows` | Regenerate Mermaid diagrams in `docs/flows/` from the protocol JSON |
+| Command              | Purpose                                                                   |
+| -------------------- | ------------------------------------------------------------------------- |
+| `npm ci`             | Install dependencies                                                      |
+| `npm run dev`        | Start the dev server                                                      |
+| `npm run lint`       | ESLint                                                                    |
+| `npm run format`     | Prettier                                                                  |
+| `npm run typecheck`  | TypeScript check                                                          |
+| `npm test`           | Unit tests (Vitest)                                                       |
+| `npm run build`      | Type check and production build into `dist/`                              |
+| `npm run preview`    | Serve the production build at `/choke-aid/`                               |
+| `npm run e2e`        | Playwright: axe, offline flow, layout (`npx playwright install chromium`) |
+| `npm run size`       | Precache size by type, fails over the budget (run after `build`)          |
+| `npm run audio`      | Regenerate voice clips (needs Python 3.11, see below)                     |
+| `npm run icons`      | Regenerate PNG icons from `scripts/icon.svg`                              |
+| `npm run docs:flows` | Regenerate Mermaid diagrams in `docs/flows/` from the protocol JSON       |
 
 The app is served under the base path `/choke-aid/`.
+
+### Voice audio
+
+Clips live in `public/audio` and are committed. After editing a node's `spoken` text, run `npm run audio` (requires Python 3.11, set `PYTHON` to use another interpreter; it creates a git-ignored `.audio-venv`). See [docs/design/voice-audio.md](docs/design/voice-audio.md) for voices, licenses and limits.
+
+### Size budget
+
+The service worker precaches the whole app, voice included (about 4.7 MiB, most of it voice clips that now read the full text and note). `npm run size` fails above 5800 KiB. CI runs it after the build.
 
 ## Deployment
 
 Deployed to GitHub Pages by `.github/workflows/deploy.yml` on push to `main`. In the repository settings, set Pages source to **GitHub Actions**. Pull requests run `.github/workflows/ci.yml`.
 
-This repository uses the SHA-256 git object format, so the workflows require `actions/checkout` v6 or newer. Older versions fail with "couldn't find remote ref".
+This repository uses the SHA-256 git object format, so the workflows require `actions/checkout` v6 or newer (CI uses v7). Older versions fail with "couldn't find remote ref".
 
 ## Docs
 
@@ -48,4 +60,4 @@ This repository uses the SHA-256 git object format, so the workflows require `ac
 - [Research notes](docs/research/README.md): per-source notes and per-country decisions
 - [Decision flow diagrams](docs/flows/README.md): Mermaid diagrams generated from the protocol JSON (`npm run docs:flows`)
 - [Conflict log](docs/CONFLICTS.md) and [differences log](docs/DIFFERENCES.md)
-- Design: [protocol selection](docs/design/protocol-selection.md), [palette and contrast](docs/design/palette.md)
+- Design: [protocol selection](docs/design/protocol-selection.md), [palette and contrast](docs/design/palette.md), [protocol player](docs/design/player.md), [voice audio](docs/design/voice-audio.md), [animations](docs/design/animations.md)

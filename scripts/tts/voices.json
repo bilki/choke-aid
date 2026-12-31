@@ -1,0 +1,30 @@
+{
+  "revision": "b35e8d70c72a6e090b48d2886a80bce91d8a9593",
+  "baseUrl": "https://huggingface.co/rhasspy/piper-voices/resolve",
+  "voices": {
+    "US": {
+      "id": "en_US-ljspeech-high",
+      "path": "en/en_US/ljspeech/high",
+      "license": "Public domain (LJ Speech dataset)",
+      "attribution": null,
+      "onnxSha256": "5d4f08ba6a2a48c44592eed3ce56bf85e9de3dd4e20df90541ae68a8310c029a",
+      "configSha256": "7e1f4634af596d83cca997fb7a931ba80b70f8a316a2655ee69c55365e0ace14"
+    },
+    "UK": {
+      "id": "en_GB-cori-medium",
+      "path": "en/en_GB/cori/medium",
+      "license": "CC BY 4.0",
+      "attribution": "Voice: Cori Samuel (LibriVox), via the Hi-Fi Multi-Speaker English TTS Dataset by NVIDIA Corporation, CC BY 4.0, Piper voice en_GB-cori-medium.",
+      "onnxSha256": "2e0a55e140de672aa19b182602b407607bd2e6c35fc6020c0b1516053c02e995",
+      "configSha256": "7204f5ead17759278419129290e51ebb414f09f7ac6cd0e567532592956bbbac"
+    },
+    "ES": {
+      "id": "es_ES-davefx-medium",
+      "path": "es/es_ES/davefx/medium",
+      "license": "CC0",
+      "attribution": null,
+      "onnxSha256": "d2c9224e122321aac3c33343957fff4d0f465226cb74c66b0f520ca3f8c0dd07",
+      "configSha256": "7d82d069eccca0f87963bd23c33166fe1ef6d24a6b231543931bfe692397f256"
+    }
+  }
+}

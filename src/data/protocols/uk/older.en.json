@@ -3,7 +3,7 @@
   "country": "UK",
   "language": "en",
   "ageBand": "older",
-  "contentVersion": "0.2.0",
+  "contentVersion": "0.2.1",
   "contentDate": "2026-12-31",
   "reviewStatus": "pending-clinician-review",
   "ageCoverage": {
@@ -132,6 +132,8 @@
         "id": "assess",
         "kind": "decision",
         "text": "Can the person cough, speak or breathe?",
+        "spoken": "Can the person cough, speak or breathe?",
+        "animation": "check-response",
         "sourceRefs": [0, 1, 2, 4],
         "options": [
           {
@@ -148,6 +150,8 @@
         "id": "cough-watch",
         "kind": "step",
         "text": "Tell them to keep coughing. Do not hit the back or put fingers in the mouth. Stay close and watch.",
+        "spoken": "Tell them to keep coughing. Do not hit the back or put fingers in the mouth. Stay close and watch.",
+        "animation": "cough-encourage",
         "sourceRefs": [0, 1, 2, 3],
         "next": "cough-check"
       },
@@ -155,6 +159,8 @@
         "id": "cough-check",
         "kind": "decision",
         "text": "Is the cough weak or silent, or is it hard to breathe?",
+        "spoken": "Is the cough weak or silent, or is it hard to breathe?",
+        "animation": "check-breathing",
         "sourceRefs": [1, 2, 4],
         "options": [
           {
@@ -175,6 +181,8 @@
         "id": "call-help",
         "kind": "step",
         "text": "Shout for help. Have someone call 999. If you are alone, call 999 on speaker. Do not delay first aid.",
+        "spoken": "Shout for help. Have someone call 9 9 9. If you are alone, call 9 9 9 on speaker. Do not delay first aid. The number 1 1 2 also reaches the emergency services.",
+        "animation": "call-emergency",
         "sourceRefs": [2, 11, 10, 0, 1],
         "next": "back-blows",
         "note": "The number 112 also reaches the emergency services."
@@ -183,6 +191,8 @@
         "id": "back-blows",
         "kind": "step",
         "text": "Stand behind the person and lean them forward. Support the chest with one arm. Give up to 5 firm blows between the shoulder blades with the heel of your other hand.",
+        "spoken": "Stand behind the person and lean them forward. Support the chest with one arm. Give up to 5 firm blows between the shoulder blades with the heel of your other hand. Look in the mouth after each blow. Take out an object only if you can see it. Never sweep blindly with a finger.",
+        "animation": "back-blows-child",
         "sourceRefs": [0, 1, 2, 3],
         "next": "back-check",
         "note": "Look in the mouth after each blow. Take out an object only if you can see it. Never sweep blindly with a finger."
@@ -191,6 +201,8 @@
         "id": "back-check",
         "kind": "decision",
         "text": "Is the object out, or can the person cough, speak or breathe?",
+        "spoken": "Is the object out, or can the person cough, speak or breathe?",
+        "animation": "check-breathing",
         "sourceRefs": [2, 1],
         "options": [
           {
@@ -211,6 +223,8 @@
         "id": "abdominal-thrusts",
         "kind": "step",
         "text": "Stand behind them and put your arms around the belly. Make a fist and put it between the belly button and the breastbone. Cover it with your other hand. Give up to 5 sharp thrusts inward and upward.",
+        "spoken": "Stand behind them and put your arms around the belly. Make a fist and put it between the belly button and the breastbone. Cover it with your other hand. Give up to 5 sharp thrusts inward and upward. Do not squeeze the rib cage.",
+        "animation": "abdominal-thrusts",
         "sourceRefs": [0, 1, 2, 11, 4],
         "next": "look-mouth",
         "note": "Do not squeeze the rib cage."
@@ -219,6 +233,8 @@
         "id": "look-mouth",
         "kind": "step",
         "text": "Look in the mouth. If you can see the object, take it out. Never sweep blindly with a finger.",
+        "spoken": "Look in the mouth. If you can see the object, take it out. Never sweep blindly with a finger.",
+        "animation": "look-in-mouth",
         "sourceRefs": [1, 2, 3, 4],
         "next": "thrust-check"
       },
@@ -226,6 +242,8 @@
         "id": "thrust-check",
         "kind": "decision",
         "text": "Is the object out, or can the person cough, speak or breathe?",
+        "spoken": "Is the object out, or can the person cough, speak or breathe?",
+        "animation": "check-breathing",
         "sourceRefs": [2, 1],
         "options": [
           {
@@ -246,6 +264,8 @@
         "id": "u-lay",
         "kind": "step",
         "text": "Lower the person gently to the ground, on their back.",
+        "spoken": "Lower the person gently to the ground, on their back.",
+        "animation": "lay-on-back",
         "sourceRefs": [0, 4, 5],
         "next": "u-call"
       },
@@ -253,6 +273,8 @@
         "id": "u-call",
         "kind": "step",
         "text": "Shout for help. If no one has called yet, call 999 now on speaker. If someone else can, send them for an AED. Do not leave the person to fetch one yourself.",
+        "spoken": "Shout for help. If no one has called yet, call 9 9 9 now on speaker. If someone else can, send them for an AED. Do not leave the person to fetch one yourself.",
+        "animation": "call-emergency",
         "sourceRefs": [2, 6, 7, 5, 13],
         "next": "u-look"
       },
@@ -260,6 +282,8 @@
         "id": "u-look",
         "kind": "step",
         "text": "Look in the mouth. If you can see the object, take it out. Never sweep blindly with a finger.",
+        "spoken": "Look in the mouth. If you can see the object, take it out. Never sweep blindly with a finger.",
+        "animation": "look-in-mouth",
         "sourceRefs": [1, 2, 3, 4],
         "next": "u-age"
       },
@@ -267,6 +291,8 @@
         "id": "u-age",
         "kind": "decision",
         "text": "Is this a child or teenager, not yet an adult?",
+        "spoken": "Is this a child or teenager, not yet an adult? If you are not sure, treat the person as an adult.",
+        "animation": "none",
         "sourceRefs": [10, 9, 12, 8],
         "options": [
           {
@@ -289,6 +315,8 @@
         "id": "u-breaths5",
         "kind": "step",
         "text": "Tilt the head back and lift the chin. Pinch the nose, cover the mouth with yours and give 5 breaths, about 1 second each. Each breath should make the chest rise. If it does not, check the mouth, tilt the head again and try again.",
+        "spoken": "Tilt the head back and lift the chin. Pinch the nose, cover the mouth with yours and give 5 breaths, about 1 second each. Each breath should make the chest rise. If it does not, check the mouth, tilt the head again and try again. If you cannot or will not give breaths, keep pushing without stopping.",
+        "animation": "rescue-breaths",
         "sourceRefs": [10, 12, 9, 13],
         "next": "u-cpr",
         "note": "If you cannot or will not give breaths, keep pushing without stopping."
@@ -297,6 +325,8 @@
         "id": "u-cpr",
         "kind": "cpr",
         "text": "Push 30 times. Put the heel of one hand in the centre of the chest and your other hand on top, with arms straight. Push down 5 to 6 cm, 100 to 120 times a minute. Let the chest come back up each time.",
+        "spoken": "Push 30 times. Put the heel of one hand in the centre of the chest and your other hand on top, with arms straight. Push down 5 to 6 centimetres, 100 to 120 times a minute. Let the chest come back up each time.",
+        "animation": "cpr-compressions-adult",
         "sourceRefs": [5, 6, 7, 8, 13, 10],
         "next": "u-breaths",
         "compressions": 30,
@@ -309,6 +339,8 @@
         "id": "u-breaths",
         "kind": "step",
         "text": "Look in the mouth. Take out an object only if you can see it. Tilt the head back, lift the chin, pinch the nose and give 2 breaths, about 1 second each.",
+        "spoken": "Look in the mouth. Take out an object only if you can see it. Tilt the head back, lift the chin, pinch the nose and give 2 breaths, about 1 second each. If you cannot or will not give breaths, keep pushing without stopping.",
+        "animation": "rescue-breaths",
         "sourceRefs": [5, 6, 2, 7],
         "next": "u-check",
         "note": "If you cannot or will not give breaths, keep pushing without stopping."
@@ -317,6 +349,8 @@
         "id": "u-check",
         "kind": "decision",
         "text": "Is the person breathing or moving?",
+        "spoken": "Is the person breathing or moving? Keep going until help arrives, the person recovers, or you cannot continue.",
+        "animation": "check-breathing",
         "sourceRefs": [5, 6, 7],
         "options": [
           {
@@ -338,6 +372,8 @@
         "id": "recovered",
         "kind": "terminal",
         "text": "Get medical help for the person, even if they seem fine.",
+        "spoken": "Get medical help for the person, even if they seem fine. Anyone who had abdominal thrusts should be checked by a healthcare professional.",
+        "animation": "recovered",
         "sourceRefs": [2, 1, 4],
         "outcome": "recovered",
         "note": "Anyone who had abdominal thrusts should be checked by a healthcare professional."
@@ -346,6 +382,8 @@
         "id": "emergency-services",
         "kind": "terminal",
         "text": "Emergency help takes over. Follow their instructions.",
+        "spoken": "Emergency help takes over. Follow their instructions.",
+        "animation": "help-arrives",
         "sourceRefs": [12],
         "outcome": "emergency-services"
       }
