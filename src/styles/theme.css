@@ -145,11 +145,14 @@ html {
   box-sizing: border-box;
   background: var(--protocol-emergency);
   color: var(--protocol-on-emergency);
+  font-size: 1rem;
   font-weight: 700;
 }
 
 .emergency-call {
   display: inline-flex;
+  flex: none;
+  white-space: nowrap;
   align-items: center;
   justify-content: center;
   min-height: 48px;
@@ -157,7 +160,7 @@ html {
   border-radius: 0.5rem;
   background: var(--protocol-on-emergency);
   color: var(--protocol-emergency);
-  font-size: 1.25rem;
+  font-size: 1.125rem;
   font-weight: 800;
   text-decoration: none;
 }
@@ -250,12 +253,9 @@ body.mode-protocol .app-protocol {
   gap: 0.5rem;
 }
 
+/* Portrait: a plain part of the column, so only the media shrinks. */
 .player-info {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: 0.25rem;
-  min-height: 0;
+  display: contents;
 }
 
 /* Basis 30dvh, shrinks to nothing before anything else gives way. */
@@ -284,7 +284,7 @@ body.mode-protocol .app-protocol {
 
 .player .step-text {
   margin: 0.25rem 0;
-  font-size: clamp(1.5rem, 1.1rem + 3.5vw, 2.25rem);
+  font-size: clamp(1.375rem, 0.9rem + 3vw, 2.25rem);
   line-height: 1.2;
 }
 
@@ -417,14 +417,14 @@ body.mode-protocol .app-protocol {
   display: grid;
   flex: none;
   place-items: center;
-  min-height: 4.5rem;
+  min-height: 3.75rem;
 }
 
 .cpr-pulse {
   grid-area: 1 / 1;
   box-sizing: border-box;
   width: 7rem;
-  height: 3.5rem;
+  height: 3rem;
   border: 5px solid var(--protocol-accent);
   border-radius: 999px;
 }
@@ -435,7 +435,7 @@ body.mode-protocol .app-protocol {
 
 .cpr-count {
   grid-area: 1 / 1;
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   font-weight: 800;
   line-height: 1;
   text-align: center;
@@ -465,15 +465,20 @@ body.mode-protocol .app-protocol {
     padding-bottom: 0.25rem;
   }
   .player-info {
-    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
     min-height: 0;
     overflow-y: auto;
+  }
+  .player-info .player-text {
+    flex: none;
   }
   .player-media {
     flex: 0 1 35dvh;
   }
   .player-controls {
-    align-content: center;
+    align-content: start;
     min-height: 0;
     overflow-y: auto;
   }
