@@ -4,7 +4,7 @@
 
 - Country: UK (en)
 - Age band: infant (0 to under 12 months)
-- Content version: 0.1.1 (2026-12-31)
+- Content version: 0.1.2 (2026-12-31)
 - Review status: pending-clinician-review
 
 ```mermaid

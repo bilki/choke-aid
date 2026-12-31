@@ -10,11 +10,11 @@ The diagrams show step text and branching only. Node notes (for example "Do not 
 
 | Country | Age band | Version | Review status | Diagram |
 | ------- | -------- | ------- | ------------- | ------- |
-| US | infant | 0.1.1 | pending-clinician-review | [us-infant.md](us-infant.md) |
-| US | child | 0.1.1 | pending-clinician-review | [us-child.md](us-child.md) |
-| US | older | 0.1.1 | pending-clinician-review | [us-older.md](us-older.md) |
-| UK | infant | 0.1.1 | pending-clinician-review | [uk-infant.md](uk-infant.md) |
-| UK | child | 0.1.1 | pending-clinician-review | [uk-child.md](uk-child.md) |
+| US | infant | 0.1.2 | pending-clinician-review | [us-infant.md](us-infant.md) |
+| US | child | 0.1.2 | pending-clinician-review | [us-child.md](us-child.md) |
+| US | older | 0.1.2 | pending-clinician-review | [us-older.md](us-older.md) |
+| UK | infant | 0.1.2 | pending-clinician-review | [uk-infant.md](uk-infant.md) |
+| UK | child | 0.1.2 | pending-clinician-review | [uk-child.md](uk-child.md) |
 | UK | older | 0.2.1 | pending-clinician-review | [uk-older.md](uk-older.md) |
 | ES | infant | 0.2.1 | pending-clinician-review | [es-infant.md](es-infant.md) |
 | ES | child | 0.2.1 | pending-clinician-review | [es-child.md](es-child.md) |

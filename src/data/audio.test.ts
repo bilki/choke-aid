@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { ANIMATION_IDS } from '../animation/ids';
+import { deriveSpoken } from '../../scripts/spoken.mjs';
 import voicesConfig from '../../scripts/tts/voices.json';
 import manifest from './audio-manifest.json';
 import { protocolEntries } from './loader';
@@ -66,5 +67,54 @@ describe('audio manifest', () => {
       onDisk.filter((n) => !used.has(n.replace(/\.mp3$/, ''))),
       `orphan clips ${hint}`,
     ).toEqual([]);
+  });
+});
+
+/**
+ * Binding rule: the voice must not say less than the screen. `spoken` is the
+ * displayed text plus the note, with emergency numbers digit by digit and
+ * units spelled out (scripts/spoken.mjs). Fix failures with `npm run spoken`.
+ */
+describe('spoken covers text and note', () => {
+  const NEGATIONS: Record<string, RegExp> = {
+    en: /\b(do not|don't|never|not|no|only|without|alone|if)\b/gi,
+    es: /\b(no|nunca|solo|sola|sin|ni|si)\b/giu,
+  };
+  const count = (s: string, re: RegExp) => s.match(re)?.length ?? 0;
+  const nodes = files.flatMap((f) =>
+    f.graph.nodes.map((n) => ({
+      f,
+      n,
+      where: `${f.country}/${f.ageBand}/${n.id}`,
+    })),
+  );
+
+  it('is derived from text and note', () => {
+    for (const { f, n, where } of nodes) {
+      expect(
+        n.spoken,
+        `${where} (run npm run spoken, then npm run audio)`,
+      ).toBe(deriveSpoken(n.text, n.note, f.country));
+    }
+  });
+
+  it('voices every number, caution and condition of text and note', () => {
+    for (const { f, n, where } of nodes) {
+      const shown = [n.text, n.note ?? ''].join(' ');
+      // "9 9 9" back to 999 so numbers can be compared.
+      const heard = n.spoken.replace(/\b(\d) (\d) (\d)\b/g, '$1$2$3');
+      const nums = (x: string) =>
+        (x.match(/\d+(?:\.\d+)?/g) ?? []).sort().join(',');
+      expect(nums(heard), `${where} numbers`).toBe(nums(shown));
+      const re = NEGATIONS[f.language] ?? NEGATIONS.en!;
+      expect(count(n.spoken, re), `${where} cautions`).toBeGreaterThanOrEqual(
+        count(shown, re),
+      );
+      if (n.note) {
+        expect(heard, `${where} note`).toContain(
+          n.note.trim().replace(/[.!?]$/, ''),
+        );
+      }
+    }
   });
 });

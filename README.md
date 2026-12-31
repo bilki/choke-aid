@@ -44,7 +44,7 @@ Clips live in `public/audio` and are committed. After editing a node's `spoken` 
 
 ### Size budget
 
-The service worker precaches the whole app, voice included (about 3.0 MiB). `npm run size` fails above 3600 KiB. CI runs it after the build.
+The service worker precaches the whole app, voice included (about 4.7 MiB, most of it voice clips that now read the full text and note). `npm run size` fails above 5800 KiB. CI runs it after the build.
 
 ## Deployment
 

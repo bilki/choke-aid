@@ -36,7 +36,9 @@ Still open before Phase 2 can be called finished:
 - Dark theme, [palette and contrast](design/palette.md).
 - axe accessibility checks and an offline end to end flow for US, UK and ES in CI, plus a precache size budget (`npm run size`).
 
-Still open: **clinician review** of the content and a native speaker check of the Spanish and English voice clips.
+Spoken wording (content version 0.1.2) is derived from the displayed text and note, so the voice carries every caution. It is new presentation of medical content and needs clinician review along with the text.
+
+Still open: **clinician review** of the content, including the `spoken` strings, and a native speaker check of the Spanish and English voice clips.
 
 ## Phase 4: Guide infographic (next)
 

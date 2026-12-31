@@ -474,7 +474,9 @@ describe('cpr step and keyboard', () => {
       await user.click(screen.getByRole('button', { name: 'Next' }));
     }
     expect(screen.getByText('0 of 30')).toBeInTheDocument();
-    expect(screen.getByText(/110 per minute/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Beat about 110 per minute \(range 100 to 120\)/),
+    ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
   });
 

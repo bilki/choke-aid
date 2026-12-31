@@ -48,12 +48,19 @@ describe('CprAid', () => {
         <Harness n={node()} />
       </StoreProvider>,
     );
-    expect(screen.getByText('110 per minute. Cycle 1')).toBeInTheDocument();
+    expect(
+      screen.getByText('Beat about 110 per minute (range 100 to 120). Cycle 1'),
+    ).toBeInTheDocument();
     expect(screen.getByText('0 of 5')).toBeInTheDocument();
     act(() => screen.getByRole('button', { name: 'Start' }).click());
-    expect(screen.getByText('1 of 5')).toBeInTheDocument();
+    // No compression is counted at the moment of the tap.
+    expect(screen.getByText('0 of 5')).toBeInTheDocument();
     act(() => {
       vi.advanceTimersByTime(60000 / 110 + 1);
+    });
+    expect(screen.getByText('1 of 5')).toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(60000 / 110);
     });
     expect(screen.getByText('2 of 5')).toBeInTheDocument();
     act(() => {
@@ -69,6 +76,15 @@ describe('CprAid', () => {
       screen.getByRole('button', { name: 'Breaths given, continue' }).click(),
     );
     expect(screen.getByText(/Cycle 2/)).toBeInTheDocument();
+    // Breaths done does not count a compression at once either.
+    expect(screen.getByText('0 of 5')).toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(60000 / 110 - 5);
+    });
+    expect(screen.getByText('0 of 5')).toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(10);
+    });
     expect(screen.getByText('1 of 5')).toBeInTheDocument();
   });
 
@@ -79,12 +95,26 @@ describe('CprAid', () => {
       </StoreProvider>,
     );
     act(() => screen.getByRole('button', { name: 'Start' }).click());
+    act(() => {
+      vi.advanceTimersByTime(60000 / 110 + 1);
+    });
+    expect(screen.getByText('1 of 5')).toBeInTheDocument();
     act(() => screen.getByRole('button', { name: 'Pause' }).click());
     act(() => {
       vi.advanceTimersByTime(5000);
     });
     expect(screen.getByText('1 of 5')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Resume' })).toBeInTheDocument();
+    act(() => screen.getByRole('button', { name: 'Resume' }).click());
+    // Resume gives one full interval before the next count.
+    expect(screen.getByText('1 of 5')).toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(60000 / 110 - 5);
+    });
+    expect(screen.getByText('1 of 5')).toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(10);
+    });
+    expect(screen.getByText('2 of 5')).toBeInTheDocument();
   });
 
   it('skips the breaths prompt for compression only', () => {
@@ -95,7 +125,7 @@ describe('CprAid', () => {
     );
     act(() => screen.getByRole('button', { name: 'Start' }).click());
     act(() => {
-      vi.advanceTimersByTime(60000 / 110 + 1);
+      vi.advanceTimersByTime((60000 / 110) * 2 + 5);
     });
     expect(screen.queryByText(/Give/)).not.toBeInTheDocument();
     expect(screen.getByText(/Cycle 2/)).toBeInTheDocument();

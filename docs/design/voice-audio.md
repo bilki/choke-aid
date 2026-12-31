@@ -22,7 +22,9 @@ This text is also in `src/data/audio-manifest.json` (`voices.UK.attribution`). T
 
 ## Workflow
 
-- Edit `spoken` in a protocol file, then run `npm run audio`.
+- `spoken` is derived, not hand written: it is the displayed `text` followed by the `note`, with emergency numbers read digit by digit ("9 1 1") and "cm" spelled out (`scripts/spoken.mjs`). Edit `text` or `note`, then run `npm run spoken` and `npm run audio`.
+- Binding rule: the voice must not say less than the screen. Shortening `spoken` is not allowed without a clinician decision. `src/data/audio.test.ts` fails if `spoken` differs from the derived string, or if a number, a "do not", "never", "only", "if" or Spanish equivalent, or the note is missing from it.
+- The spoken wording changed in content version 0.1.2 (notes and cautions are now voiced). It is new content for the clinician review: the reviewer should read the `spoken` strings, not only `text`.
 - The script needs Python 3.11 (set `PYTHON` to use another). It creates `.audio-venv` and installs `scripts/tts/requirements.txt`. Voice models are cached in `.audio-cache`. Both are git-ignored.
 - Clips are `public/audio/<key>.mp3`, mono, 22.05 kHz, 32 kbps. `key` is the first 16 hex chars of sha256(voice id, newline, spoken text). Identical text with the same voice shares one clip.
 - Only missing clips are synthesized and orphans are deleted, so a second run changes nothing. Synthesis is not byte-reproducible, so clips are committed.
@@ -31,7 +33,7 @@ This text is also in `src/data/audio-manifest.json` (`voices.UK.attribution`). T
 
 ## Why MP3
 
-Mono MP3 at 32 kbps plays on every target browser, including iOS Safari, which does not play Ogg Vorbis or Opus in every version. Speech stays clear at this rate and the 120 clips total about 2.4 MiB.
+Mono MP3 at 32 kbps plays on every target browser, including iOS Safari, which does not play Ogg Vorbis or Opus in every version. Speech stays clear at this rate and the 123 clips total about 4.2 MiB.
 
 ## Playback in the browser
 
@@ -43,6 +45,7 @@ See [player.md](player.md#voice) for the player. Two platform rules shape it:
 ## Caveats and limitations
 
 - The iPhone silent switch mutes web audio in some iOS versions, and a muted device or low volume gives no voice. The text is always on screen and the screen never depends on audio.
+- **Manual release check:** play a clip offline on a real iPhone (Safari) and on Android before release. The fetch-to-Blob workaround targets iOS and nothing in CI runs WebKit.
 - Playback has only been tested in headless Chromium (the offline e2e checks that every clip is in the precache, is served by the service worker and plays). It has not been tested on a real iOS or Android device.
 - Clips are synthetic speech. Pronunciation of numbers and units is steered by the `spoken` text (for example "9 1 1") and has not been reviewed by a native speaker or a clinician.
 - Synthesis is not byte-reproducible, so regenerating changes the files even when the text is the same. That is why clips are committed and only missing ones are synthesized.
@@ -61,4 +64,4 @@ See [player.md](player.md#voice) for the player. Two platform rules shape it:
 | other |    10 |   37.5 |
 | total |   135 | 3007.7 |
 
-The budget is 3600 KiB (the measured total plus about 20%), set as `BUDGET_KIB` in `scripts/precache-size.mjs`. The script exits with an error above it, and CI runs it after the build. Adding a protocol or lengthening the spoken text grows the audio part by about 20 KiB per new clip. Raise the budget deliberately, with a reason, not to get a build through.
+The budget is 5800 KiB (the measured total of 4818 KiB plus about 20%). It was 3600 KiB until `spoken` was changed to read the full text and note, which made the clips about 40% longer (audio part 4270 KiB for 123 clips), set as `BUDGET_KIB` in `scripts/precache-size.mjs`. The script exits with an error above it, and CI runs it after the build. Adding a protocol or lengthening the spoken text grows the audio part by about 20 KiB per new clip. Raise the budget deliberately, with a reason, not to get a build through.

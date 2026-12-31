@@ -6,7 +6,9 @@ import { useT } from '../../i18n/useT';
 import { cprRate, type CprCounter } from './player';
 
 /**
- * Calls `onBeat` right away and then every `periodMs` while `running`. Each
+ * Calls `onBeat` once per `periodMs` while `running`. The first beat comes one
+ * full period after `running` turns true, so Start, Resume and the return from
+ * the breaths prompt never count a compression with no lead-in. Each
  * beat is scheduled from the start time (not from the previous timeout), so
  * timer lateness does not accumulate. Beats missed while the page was frozen
  * are skipped, not replayed in a burst.
@@ -25,20 +27,24 @@ export function useBeat(
     const start = Date.now();
     let n = 0;
     let id: ReturnType<typeof setTimeout>;
-    const step = () => {
-      cb.current();
+    const schedule = () => {
       const elapsed = Date.now() - start;
       n = Math.max(n + 1, Math.ceil(elapsed / periodMs));
       id = setTimeout(step, Math.max(0, start + n * periodMs - Date.now()));
     };
-    step();
+    const step = () => {
+      cb.current();
+      schedule();
+    };
+    schedule();
     return () => clearTimeout(id);
   }, [running, periodMs]);
 }
 
 /**
  * Rhythm aid for a `cpr` node. Every number (compressions, breaths, rate)
- * comes from the node. The beat uses the midpoint of rateMin and rateMax.
+ * comes from the node. The beat uses the midpoint of rateMin and rateMax, shown
+ * as "about" with the node's range next to it.
  */
 export default function CprAid({
   node,
@@ -94,7 +100,8 @@ export default function CprAid({
         </span>
       </div>
       <p className="cpr-meta">
-        {t('cprRate', { n: rate })}. {t('cprCycle', { n: counter.cycles + 1 })}
+        {t('cprRate', { n: rate, min: node.rateMin, max: node.rateMax })}.{' '}
+        {t('cprCycle', { n: counter.cycles + 1 })}
       </p>
       {breathing ? (
         <button
