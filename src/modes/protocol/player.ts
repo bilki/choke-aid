@@ -54,7 +54,16 @@ export interface PlayerState {
   history: string[];
   /** Whole months of the active profile, or null for an anonymous age group. */
   ageMonths: number | null;
+  /** Whether the user can call the emergency number. Frozen for the run. */
+  canCall: boolean;
   cpr: CprCounter;
+}
+
+/** Options of one run, fixed when the run starts. */
+export interface RunOptions {
+  ageMonths: number | null;
+  /** Defaults to true. */
+  canCall?: boolean;
 }
 
 export type PlayerAction =
@@ -62,36 +71,48 @@ export type PlayerAction =
   | { type: 'next' }
   | { type: 'back' }
   | { type: 'restart' }
-  | { type: 'setAgeMonths'; ageMonths: number | null }
   | { type: 'cprBeat' }
   | { type: 'cprBreathsDone' };
 
 export interface Player {
   nodes: Map<string, ProtocolNode>;
-  initial(ageMonths: number | null): PlayerState;
+  initial(opts: RunOptions): PlayerState;
   reduce(state: PlayerState, action: PlayerAction): PlayerState;
 }
+
+const whenFor = (canCall: boolean) => (canCall ? 'can-call' : 'cannot-call');
 
 /** Pure state machine over a protocol graph. */
 export function createPlayer(file: ProtocolFile): Player {
   const nodes = new Map(file.graph.nodes.map((n) => [n.id, n]));
   const entry = file.graph.entry;
 
-  // Skips decisions that the profile's age already answers.
-  const resolve = (id: string, ageMonths: number | null): string => {
+  // Skips decisions that the profile's age already answers and steps whose
+  // `when` does not match the run's phone answer.
+  const resolve = (
+    id: string,
+    ageMonths: number | null,
+    canCall: boolean,
+  ): string => {
     let current = id;
     for (let i = 0; i < nodes.size; i++) {
       const node = nodes.get(current);
-      const target = node ? autoAnswerTarget(node, ageMonths) : null;
+      if (!node) break;
+      if (node.kind === 'step' && node.when && node.when !== whenFor(canCall)) {
+        current = node.next;
+        continue;
+      }
+      const target = autoAnswerTarget(node, ageMonths);
       if (target === null) break;
       current = target;
     }
     return current;
   };
 
-  const initial = (ageMonths: number | null): PlayerState => ({
-    history: [resolve(entry, ageMonths)],
+  const initial = ({ ageMonths, canCall = true }: RunOptions): PlayerState => ({
+    history: [resolve(entry, ageMonths, canCall)],
     ageMonths,
+    canCall,
     cpr: INITIAL_CPR,
   });
 
@@ -99,7 +120,10 @@ export function createPlayer(file: ProtocolFile): Player {
     nodes.has(next)
       ? {
           ...state,
-          history: [...state.history, resolve(next, state.ageMonths)],
+          history: [
+            ...state.history,
+            resolve(next, state.ageMonths, state.canCall),
+          ],
           cpr: INITIAL_CPR,
         }
       : state;
@@ -121,13 +145,10 @@ export function createPlayer(file: ProtocolFile): Player {
           ? { ...state, history: state.history.slice(0, -1), cpr: INITIAL_CPR }
           : state;
       case 'restart':
-        return initial(state.ageMonths);
-      case 'setAgeMonths':
-        if (action.ageMonths === state.ageMonths) return state;
-        // At the first step nothing was answered yet, so re-resolve it.
-        return state.history.length === 1
-          ? initial(action.ageMonths)
-          : { ...state, ageMonths: action.ageMonths };
+        return initial({
+          ageMonths: state.ageMonths,
+          canCall: state.canCall,
+        });
       case 'cprBeat':
         return node.kind === 'cpr'
           ? { ...state, cpr: cprBeat(state.cpr, node) }

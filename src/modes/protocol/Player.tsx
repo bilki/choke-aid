@@ -28,15 +28,10 @@ export default function Player({
   const player = useMemo(() => createPlayer(file), [file]);
   const [state, dispatch] = useReducer(
     player.reduce,
-    ageMonths,
+    { ageMonths },
     player.initial,
   );
   const [confirmingRestart, setConfirmingRestart] = useState(false);
-
-  // A profile that gets older may answer an age question: tell the reducer.
-  useEffect(() => {
-    dispatch({ type: 'setAgeMonths', ageMonths });
-  }, [ageMonths]);
 
   const nodeId = state.history[state.history.length - 1];
   const node = player.nodes.get(nodeId);

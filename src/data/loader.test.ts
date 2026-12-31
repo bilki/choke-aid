@@ -204,6 +204,22 @@ describe('schema rejects bad files', () => {
     expect(ProtocolFileSchema.safeParse(usInfant()).success).toBe(true);
   });
 
+  it('accepts step `when` values and rejects others or `when` on other kinds', () => {
+    const ok = usInfant();
+    const step = ok.graph.nodes.find((x) => x.kind === 'step');
+    if (step?.kind === 'step') step.when = 'cannot-call';
+    expect(ProtocolFileSchema.safeParse(ok).success).toBe(true);
+    const bad = usInfant();
+    const s2 = bad.graph.nodes.find((x) => x.kind === 'step');
+    if (s2?.kind === 'step') (s2 as { when?: string }).when = 'sometimes';
+    rejects(bad);
+    // Only steps carry `when`: zod strips it elsewhere, it is not part of the type.
+    const dec = ProtocolFileSchema.parse(usInfant()).graph.nodes.find(
+      (x) => x.kind === 'decision',
+    );
+    expect(dec && 'when' in dec).toBe(false);
+  });
+
   it('unknown next target', () => {
     const f = usInfant();
     const n = f.graph.nodes.find((x) => x.kind === 'step');
