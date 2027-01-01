@@ -49,18 +49,21 @@ const fallback = (reason: string): FrameResult => ({
 const frame = (f: FrameKey): FrameResult => ({ kind: 'frame', frame: f });
 
 /**
- * Nodes that keep the animation id but not its frame. Every entry is a gap
- * listed in docs/design/illustrations.md.
+ * Nodes whose text is about the person lying on their back (alone, look in
+ * the mouth, airway, breaths). They take the supine CPR frame of their band.
  */
-const NODE_FALLBACKS: Record<string, string> = {
-  'u-alone':
-    'Text is "if alone, do CPR for N minutes, then call" (N differs by country); the phone frame would mislead',
-  'u-look': 'No frame shows looking in the mouth without a blind sweep',
-  'u-airway': 'No frame shows the head tilt or chin lift',
-  'u-airway5': 'No frame shows the head tilt or chin lift',
-  'u-breaths': 'No frame shows rescue breaths',
-  'u-breaths5': 'No frame shows rescue breaths',
-};
+const SUPINE_NODES = new Set([
+  'u-alone',
+  'u-look',
+  'u-airway',
+  'u-airway5',
+  'u-breaths',
+  'u-breaths5',
+]);
+
+/** The supine frame for a band: a baby on a flat surface, or an adult on the floor (also used for a child). */
+const supine = (band: ProtocolAgeGroup): FrameResult =>
+  frame(band === 'infant' ? 'cpr-infant' : 'cpr-adult');
 
 /**
  * Picks the frame for a node, action, setup step or breath phase. Returns a
@@ -69,8 +72,7 @@ const NODE_FALLBACKS: Record<string, string> = {
  * the art carries no numbers, durations or emergency numbers.
  */
 export function resolveFrame(q: ArtQuery): FrameResult {
-  if (q.nodeId && NODE_FALLBACKS[q.nodeId])
-    return fallback(NODE_FALLBACKS[q.nodeId]);
+  if (q.nodeId && SUPINE_NODES.has(q.nodeId)) return supine(q.band);
   switch (q.animation) {
     case 'none':
       return fallback('Node has no art');
@@ -78,9 +80,7 @@ export function resolveFrame(q: ArtQuery): FrameResult {
     case 'check-breathing':
       return frame('check');
     case 'cough-encourage':
-      return fallback(
-        'The check frame shows a person who cannot make a sound; this node says they cough strongly and should be left alone',
-      );
+      return frame('check');
     case 'call-emergency':
       return frame('call');
     case 'back-blows-infant':
@@ -96,26 +96,19 @@ export function resolveFrame(q: ArtQuery): FrameResult {
         'Chest thrusts for late pregnancy or a belly that cannot be reached are only an optional variant in the v2 notes, not drawn',
       );
     case 'lay-on-back':
-      return q.band === 'older'
-        ? frame('lower')
-        : fallback(
-            'The lowering frame shows an adult; no frame lays a baby or child on a firm surface',
-          );
+      return q.band === 'older' ? frame('lower') : supine(q.band);
     case 'cpr-compressions-infant':
       return frame('cpr-infant');
     case 'cpr-compressions-child':
     case 'cpr-compressions-adult':
       return frame('cpr-adult');
     case 'look-in-mouth':
-      return fallback('No frame shows looking in the mouth');
     case 'rescue-breaths':
-      return fallback('No frame shows rescue breaths');
+      return supine(q.band);
     case 'recovered':
       return fallback('No frame for a recovered person');
     case 'help-arrives':
-      return fallback(
-        'The repeat frame says "keep cycling"; the node says the team takes over. The repeat frame is used in the Guide only',
-      );
+      return frame('call');
   }
 }
 

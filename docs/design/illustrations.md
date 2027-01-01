@@ -27,19 +27,22 @@ Protocol: `.player-media` is a 4:3 box with `object-fit: contain`. It shrinks fi
 
 ## Gaps (no frame shown)
 
-| Where                                                             | Why                                                                                                                                 |
-| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `u-alone` (all)                                                   | Text is "if alone, CPR for N minutes, then call" and N differs by country. The phone frame would mislead.                           |
-| `u-look`                                                          | No frame shows looking in the mouth without a blind sweep.                                                                          |
-| `u-airway`, `u-airway5`                                           | No frame shows head tilt or chin lift.                                                                                              |
-| `u-breaths`, `u-breaths5`, `rescue-breaths` (breath phase of CPR) | No frame shows rescue breaths.                                                                                                      |
-| `look-in-mouth`                                                   | As `u-look`.                                                                                                                        |
-| `chest-thrusts-adult` (US and ES older)                           | Chest thrusts for late pregnancy or a belly that cannot be reached are an optional variant in the accuracy notes and are not drawn. |
-| `lay-on-back` for infant and child                                | The lowering frame shows an adult. Older band uses it.                                                                              |
-| `recovered`                                                       | No frame.                                                                                                                           |
-| `help-arrives`                                                    | The repeat frame says "keep cycling" while the node says the team takes over.                                                       |
-| `cough-encourage`                                                 | The check frame shows a person who cannot make a sound; the node says they cough strongly and are left alone.                       |
-| `none`                                                            | Decision nodes about age or pregnancy.                                                                                              |
+| Where                                   | Why                                                                                                                                 |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `chest-thrusts-adult` (US and ES older) | Chest thrusts for late pregnancy or a belly that cannot be reached are an optional variant in the accuracy notes and are not drawn. |
+| `recovered`                             | No frame.                                                                                                                           |
+| `none`                                  | Decision nodes about age or pregnancy.                                                                                              |
+
+Steps that have no frame of their own reuse the closest one:
+
+| Where                                                                                                      | Frame                                                                                   |
+| ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `u-alone`, `u-look`, `u-airway`, `u-airway5`, `u-breaths`, `u-breaths5`, `look-in-mouth`, `rescue-breaths` | Supine CPR frame of the band: `cpr-infant` for infant, `cpr-adult` for child and older. |
+| `lay-on-back`                                                                                              | `cpr-infant` (infant), `cpr-adult` (child), `lower` (older).                            |
+| `cough-encourage`                                                                                          | `check` (a helper close to the person).                                                 |
+| `help-arrives`                                                                                             | `call`.                                                                                 |
+
+Most of these frames show a related posture, not the exact action (no frame shows a head tilt, a look in the mouth or rescue breaths), so the step text carries the detail.
 
 Other choices: child CPR reuses the adult frame (per the accuracy notes). The infant back blows setup uses the forearm frame and the action uses the back blows frame. The `repeat` frame is built but not shown anywhere yet (the Guide uses the protocol stop rule as text in a badge). The Guide signs cards (mild, severe) have no art. No frame differs by country today, because the art carries no numbers, durations or emergency numbers. The UK and ES technique differences are in [`art/illustrations/ACCURACY-NOTES.md`](../../art/illustrations/ACCURACY-NOTES.md).
 

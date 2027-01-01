@@ -105,11 +105,56 @@ describe('illustration frame mapping', () => {
     ).toEqual({ kind: 'frame', frame: 'back-blows-infant' });
   });
 
-  it('never shows a baby or child the adult lowering frame', () => {
-    for (const band of ['infant', 'child'] as const)
-      expect(
-        resolveFrame({ animation: 'lay-on-back', band, country: 'US' }).kind,
-      ).toBe('fallback');
+  it('lays a baby or child on the supine CPR frame and an adult on the lowering frame', () => {
+    const f = (band: 'infant' | 'child' | 'older') =>
+      resolveFrame({ animation: 'lay-on-back', band, country: 'US' });
+    expect(f('infant')).toEqual({ kind: 'frame', frame: 'cpr-infant' });
+    expect(f('child')).toEqual({ kind: 'frame', frame: 'cpr-adult' });
+    expect(f('older')).toEqual({ kind: 'frame', frame: 'lower' });
+  });
+
+  it('gives the supine CPR frame of the band to the alone, look, airway and breath steps', () => {
+    const ids = [
+      'u-alone',
+      'u-look',
+      'u-airway',
+      'u-airway5',
+      'u-breaths',
+      'u-breaths5',
+    ];
+    for (const band of ['infant', 'child', 'older'] as const) {
+      const want = {
+        kind: 'frame',
+        frame: band === 'infant' ? 'cpr-infant' : 'cpr-adult',
+      };
+      for (const nodeId of ids)
+        expect(
+          resolveFrame({
+            animation: 'call-emergency',
+            band,
+            country: 'US',
+            nodeId,
+          }),
+        ).toEqual(want);
+      for (const animation of ['look-in-mouth', 'rescue-breaths'] as const)
+        expect(resolveFrame({ animation, band, country: 'US' })).toEqual(want);
+    }
+  });
+
+  it('shows the call frame when help arrives', () => {
+    expect(
+      resolveFrame({ animation: 'help-arrives', band: 'older', country: 'US' }),
+    ).toEqual({ kind: 'frame', frame: 'call' });
+  });
+
+  it('leaves only none, recovered and chest-thrusts-adult without art', () => {
+    for (const animation of ANIMATION_IDS)
+      for (const band of ['infant', 'child', 'older'] as const) {
+        const r = resolveFrame({ animation, band, country: 'US' });
+        expect(r.kind === 'fallback', `${animation} ${band}`).toBe(
+          ['none', 'recovered', 'chest-thrusts-adult'].includes(animation),
+        );
+      }
   });
 
   it('ships both theme files of every frame key', () => {
@@ -153,13 +198,13 @@ describe('illustration frame mapping', () => {
     expect(dictionaries.en['frame-forearm']).not.toMatch(/blow|strik/i);
   });
 
-  it('does not show the silent choking frame for a person who is coughing', () => {
+  it('shows the check frame for a person who is coughing', () => {
     expect(
       resolveFrame({
         animation: 'cough-encourage',
         band: 'older',
         country: 'US',
-      }).kind,
-    ).toBe('fallback');
+      }),
+    ).toEqual({ kind: 'frame', frame: 'check' });
   });
 });
