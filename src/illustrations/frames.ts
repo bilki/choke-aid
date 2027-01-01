@@ -4,7 +4,7 @@ import type { AnimationId } from './ids';
 
 /**
  * Static illustration frames. The art is the text-free v2 storyboard set
- * (docs/design/drafts/v2), built into src/assets/illustrations by
+ * (art/illustrations), built into src/assets/illustrations by
  * `npm run illustrations`. Every frame is a placeholder until an illustrator
  * redraws it and a clinician reviews it (docs/design/illustrations.md).
  */

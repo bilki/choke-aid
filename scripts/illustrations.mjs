@@ -1,5 +1,5 @@
-// Builds the in-app illustration assets from the v2 figure art sources in
-// docs/design/drafts/v2 (hand-authored SVG generators, original artwork).
+// Builds the in-app illustration assets from the figure art sources in
+// art/illustrations (hand-authored SVG generators, original artwork).
 // Output: src/assets/illustrations/<key>-<light|dark>.webp, text-free, 800x600
 // (4:3), without the numbered step badge (the app shows its own step counter).
 // Deterministic: same sources and sharp version give the same files.
@@ -9,10 +9,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
-const V2 = join(
+const ART = join(
   dirname(fileURLToPath(import.meta.url)),
   '..',
-  'docs/design/drafts/v2',
+  'art/illustrations',
 );
 const OUT = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -20,10 +20,10 @@ const OUT = join(
   'src/assets/illustrations',
 );
 
-const { THEMES } = await import(join(V2, 'palette.mjs'));
-const { assemble, badge } = await import(join(V2, 'scene.mjs'));
+const { THEMES } = await import(join(ART, 'palette.mjs'));
+const { assemble, badge } = await import(join(ART, 'scene.mjs'));
 
-/** Asset key and v2 scene module. Keys are used by src/illustrations/frames.ts. */
+/** Asset key and scene module. Keys are used by src/illustrations/frames.ts. */
 export const SOURCES = [
   ['check', '01-check'],
   ['call', '02-call'],
@@ -44,7 +44,7 @@ await rm(OUT, { recursive: true, force: true });
 await mkdir(OUT, { recursive: true });
 let total = 0;
 for (const [key, scene] of SOURCES) {
-  const { build } = await import(join(V2, 'scenes', `${scene}.mjs`));
+  const { build } = await import(join(ART, 'scenes', `${scene}.mjs`));
   for (const theme of Object.values(THEMES)) {
     const s = build(theme);
     const svg = assemble(theme, s, { notext: true }).replace(

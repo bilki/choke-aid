@@ -1,4 +1,4 @@
-// Builds v2/contact-sheet.png: the 11 light v2 frames in a 4x3 grid at phone size
+// Builds contact-sheet.png: the 11 light frames in a 4x3 grid at phone size
 // (240 px wide each). Needs the frame PNGs (node build.mjs, then node render.mjs frames).
 //   node art/illustrations/contact-sheet.mjs
 import sharp from 'sharp';
@@ -35,4 +35,4 @@ await sharp({
   .composite(comps)
   .png({ palette: true, quality: 90, effort: 10 })
   .toFile(join(dirname(dir), 'contact-sheet.png'));
-console.log('v2/contact-sheet.png');
+console.log('contact-sheet.png');
