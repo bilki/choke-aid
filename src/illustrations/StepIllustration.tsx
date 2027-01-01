@@ -14,8 +14,9 @@ import { frameUrl, resolveFrame, type ArtQuery } from './frames';
  */
 export function StepIllustration({
   className = '',
+  lazy = false,
   ...query
-}: ArtQuery & { className?: string }) {
+}: ArtQuery & { className?: string; lazy?: boolean }) {
   const t = useT();
   const result = resolveFrame(query);
   if (result.kind === 'fallback') return null;
@@ -34,6 +35,7 @@ export function StepIllustration({
         width={800}
         height={600}
         decoding="async"
+        loading={lazy ? 'lazy' : undefined}
         draggable={false}
       />
     </picture>

@@ -6,14 +6,6 @@ import { STORAGE_KEY } from '../../storage/persist';
 import { StoreProvider } from '../../storage/store';
 import GuideView from './GuideView';
 
-function setMotion(reduce: boolean) {
-  window.matchMedia = ((q: string) => ({
-    matches: reduce && q.includes('reduce'),
-    addEventListener: () => {},
-    removeEventListener: () => {},
-  })) as unknown as typeof window.matchMedia;
-}
-
 function seed(country: Country, birthYear?: number) {
   const profiles =
     birthYear === undefined
@@ -54,10 +46,6 @@ const checked = () =>
 
 afterEach(() => {
   cleanup();
-  // @ts-expect-error restore jsdom default (no matchMedia)
-  delete window.matchMedia;
-  // @ts-expect-error restore jsdom default (no IntersectionObserver)
-  delete window.IntersectionObserver;
 });
 
 describe('GuideView', () => {
@@ -102,16 +90,6 @@ describe('GuideView', () => {
       screen.getByRole('heading', { name: 'No, silent or turning blue' }),
     ).toBeInTheDocument();
     expect(document.body).not.toHaveTextContent(/Repeat blows/);
-  });
-
-  it('starts hidden on the first render when it can observe', () => {
-    window.IntersectionObserver = class {
-      observe() {}
-      disconnect() {}
-      unobserve() {}
-    } as unknown as typeof IntersectionObserver;
-    const { container } = renderGuide('US');
-    expect(container.querySelector('.guide')).toHaveClass('guide-observe');
   });
 
   it('renders Spanish text, setup and the Take care heading', () => {
@@ -193,47 +171,45 @@ describe('GuideView', () => {
     );
   });
 
-  it('shows all content without IntersectionObserver', () => {
-    const { container } = renderGuide('US');
-    const root = container.querySelector('.guide')!;
-    expect(root).toHaveClass('guide-animated');
-    expect(root).not.toHaveClass('guide-observe');
-    expect(container.querySelectorAll('[data-reveal]').length).toBeGreaterThan(
-      5,
+  it('shows a numbered storyboard panel per step, frame first', () => {
+    const { container } = renderGuide('US', '/guide?band=infant');
+    const steps = [...container.querySelectorAll('.guide-step')];
+    expect(steps.length).toBeGreaterThan(3);
+    const nums = steps.map(
+      (s) => s.querySelector('.guide-step-num')?.textContent,
     );
-    expect(container.querySelector('.is-in')).toBeNull();
+    expect(nums).toEqual(steps.map((_, i) => String(i + 1)));
+    const art = container.querySelectorAll('.guide-step .guide-panel-art img');
+    expect(art.length).toBeGreaterThan(2);
+    for (const img of art) {
+      expect(img.getAttribute('alt')).toBeTruthy();
+      expect(img.getAttribute('loading')).toBe('lazy');
+    }
+    // Frame comes before the text inside a panel.
+    const card = steps[0].querySelector('.guide-step-card')!;
+    expect(card.firstElementChild).toHaveClass('guide-panel-art');
   });
 
-  it('hides reveal items only once IntersectionObserver is in use', () => {
-    const observed: Element[] = [];
-    window.IntersectionObserver = class {
-      observe(el: Element) {
-        observed.push(el);
-      }
-      disconnect() {}
-      unobserve() {}
-    } as unknown as typeof IntersectionObserver;
-    const { container } = renderGuide('US');
-    expect(container.querySelector('.guide')).toHaveClass('guide-observe');
-    expect(observed.length).toBe(
-      container.querySelectorAll('[data-reveal]').length,
+  it('leaves out the frame of a step with no accurate art, without a broken image', () => {
+    const { container } = renderGuide('US', '/guide?band=older');
+    const steps = [...container.querySelectorAll('.guide-step')];
+    const bare = steps.filter((s) => !s.querySelector('img'));
+    expect(bare.length).toBeGreaterThan(0);
+    for (const s of steps)
+      expect(s.querySelector('.guide-step-body')).not.toBeNull();
+  });
+
+  it('shows the protocol stop rule as the repeat badge', () => {
+    const { container } = renderGuide('US', '/guide?band=older');
+    expect(container.querySelector('.guide-repeat')).toHaveTextContent(
+      /Keep going until help arrives/,
     );
   });
 
-  it('is static under prefers-reduced-motion', () => {
-    setMotion(true);
-    window.IntersectionObserver = class {
-      observe() {}
-      disconnect() {}
-      unobserve() {}
-    } as unknown as typeof IntersectionObserver;
+  it('has no animation or scroll-reveal hooks', () => {
     const { container } = renderGuide('US');
-    const root = container.querySelector('.guide')!;
-    expect(root).toHaveClass('guide-static');
-    expect(root).not.toHaveClass('guide-animated');
-    expect(root).not.toHaveClass('guide-observe');
-    expect(
-      screen.getByRole('heading', { name: 'What to do' }),
-    ).toBeInTheDocument();
+    expect(container.querySelector('[data-reveal]')).toBeNull();
+    expect(container.querySelector('.guide')?.className).toBe('guide');
+    expect(container.querySelector('.guide-beat')).toBeNull();
   });
 });

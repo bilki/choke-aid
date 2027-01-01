@@ -1,69 +1,20 @@
 /*
  * Guide screen (src/modes/guide). Tokens only, rem units, light and dark come
- * from tokens.css. Only transform and opacity are animated.
- *
- * Motion rules:
- * - The natural (unanimated) state of every element is the finished, readable
- *   state. Animations only start from a different state and end at it.
- * - Scroll reveal hides things only under .guide-observe, a class React adds
- *   once IntersectionObserver is known to work and motion is allowed. Without
- *   JS, without IO, or with reduced motion, all content is visible.
- * - Looping art pauses while off screen (.is-live missing under .guide-observe)
- *   and while the tab is hidden (.guide-hidden).
- * - prefers-reduced-motion: the global rule in base.css removes every
- *   animation and transition, and React adds .guide-static.
- *
- * Animation names: guide-rise, guide-float, guide-line, ga-strike, ga-thrust,
- * ga-compress, ga-ring, ga-puff, ga-flash, ga-bob, ga-tilt, ga-ecg, ga-pulse,
- * ga-chase.
+ * from tokens.css. Static: no animation. Steps are numbered storyboard panels
+ * (frame first, then the step text).
  */
 
 .guide {
   padding-bottom: max(var(--space-4), env(safe-area-inset-bottom));
 }
 
-.guide .ga-defs {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-}
-
 /* Hero */
 .guide-hero {
-  position: relative;
-  overflow: hidden;
   margin: var(--space-2) 0 var(--space-4);
   padding: var(--space-8) var(--space-5) var(--space-6);
   border-radius: var(--radius-sheet);
   background: linear-gradient(145deg, var(--guide-hero-a), var(--guide-hero-b));
   color: var(--guide-on-hero);
-  isolation: isolate;
-}
-
-.guide-hero-blob {
-  position: absolute;
-  z-index: -1;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at 30% 30%,
-    rgb(255 255 255 / 0.22),
-    rgb(255 255 255 / 0)
-  );
-}
-
-.guide-hero-blob-a {
-  top: -4rem;
-  right: -3rem;
-  width: 14rem;
-  height: 14rem;
-}
-
-.guide-hero-blob-b {
-  bottom: -5rem;
-  left: -4rem;
-  width: 12rem;
-  height: 12rem;
 }
 
 .guide-hero-title {
@@ -111,24 +62,6 @@
   outline-color: var(--guide-on-hero);
 }
 
-.guide-hero > .guide-hero-title,
-.guide-hero > .guide-hero-intro,
-.guide-hero > .guide-hero-call {
-  animation: guide-rise 0.7s var(--ease) both;
-}
-.guide-hero > .guide-hero-intro {
-  animation-delay: 0.1s;
-}
-.guide-hero > .guide-hero-call {
-  animation-delay: 0.2s;
-}
-.guide-hero-blob-a {
-  animation: guide-float 9s ease-in-out infinite;
-}
-.guide-hero-blob-b {
-  animation: guide-float 11s ease-in-out infinite reverse;
-}
-
 /* Notice */
 .guide-notice {
   margin: 0 0 var(--space-4);
@@ -160,9 +93,6 @@
   font-size: var(--text-subheadline);
   font-weight: 600;
   line-height: 1.2;
-  transition:
-    background-color 0.2s var(--ease),
-    transform 0.2s var(--ease);
 }
 
 .guide-band[aria-checked='true'] {
@@ -309,20 +239,7 @@
   color: var(--tint);
 }
 
-.ga {
-  display: block;
-  width: 6.5rem;
-  height: 6.5rem;
-  margin: 0 0 var(--space-2);
-  overflow: visible;
-}
-
-.ga * {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-/* Steps: numbered timeline with a line that draws itself */
+/* Steps: storyboard panels */
 .guide-phase-title {
   margin: 0 0 var(--space-3);
   color: var(--label-secondary);
@@ -337,6 +254,9 @@
 }
 
 .guide-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+  gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -344,36 +264,30 @@
 
 .guide-step {
   position: relative;
-  padding: 0 0 var(--space-4) 3.5rem;
+  display: flex;
+  min-width: 0;
 }
 
-.guide-step:last-child {
-  padding-bottom: 0;
-}
-
-.guide-step::before {
-  content: '';
-  position: absolute;
-  top: 2.5rem;
-  bottom: 0;
-  left: 1.125rem;
-  width: 0.25rem;
-  border-radius: 0.125rem;
-  background: linear-gradient(var(--tint), var(--separator));
-  transform-origin: top;
-}
-.guide-step:last-child::before {
-  display: none;
+.guide-step-card {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-3) var(--space-3) var(--space-4);
 }
 
 .guide-step-num {
   position: absolute;
-  top: 0;
-  left: 0;
+  z-index: 1;
+  top: var(--space-2);
+  left: var(--space-2);
   display: grid;
   place-items: center;
   width: 2.5rem;
   height: 2.5rem;
+  border: 2px solid var(--surface);
   border-radius: 50%;
   background: var(--tint-fill);
   color: var(--on-tint-fill);
@@ -383,20 +297,28 @@
   line-height: 1;
 }
 
-.guide-step-card {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--space-3);
+/* 4:3 frame, object-fit contain, on a plate that works in both themes */
+.guide-panel-art {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  background: var(--bg-grouped);
+  aspect-ratio: 4 / 3;
 }
 
-.guide-step-card .ga {
-  flex: none;
-  margin: 0;
+.guide-panel-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* A step with no frame: the number sits in the flow instead of over the art */
+.guide-step-card:not(:has(.guide-panel-art)) {
+  padding-top: calc(var(--space-2) + 2.5rem + var(--space-1));
 }
 
 .guide-step-body {
-  flex: 1 1 12rem;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -415,76 +337,28 @@
   gap: var(--space-4);
 }
 
-.guide-beat {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-4);
-  padding: var(--space-5) var(--space-4);
-  border-radius: var(--radius-card);
-  background: var(--surface);
-}
-
-.guide-beat-dial {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 9rem;
-  height: 9rem;
-}
-
-.guide-beat-ring,
-.guide-beat-core {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-}
-
-.guide-beat-ring {
-  border: 0.3125rem solid var(--tint);
-  animation: ga-ring var(--beat, 0.55s) ease-out infinite;
-}
-
-.guide-beat-core {
-  inset: 1.25rem;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(
-    145deg,
-    var(--guide-accent-a),
-    var(--guide-accent-b)
-  );
-  color: #fff;
-  font-size: 3rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  text-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
-  animation: ga-pulse var(--beat, 0.55s) ease-in-out infinite;
-}
-
-.guide-beat-dots {
+.guide-repeat {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.375rem;
-  max-width: 22rem;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--tint-soft);
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
-.guide-dot {
-  width: 0.625rem;
-  height: 0.625rem;
+.guide-repeat-badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
   border-radius: 50%;
-  background: var(--tint);
-  opacity: 0.55;
-  animation: ga-chase var(--cycle, 16s) linear infinite;
-}
-
-.guide-dot-breath {
-  width: 1.125rem;
-  height: 1.125rem;
-  border: 0.1875rem solid var(--label);
-  background: transparent;
-  opacity: 1;
-  animation: none;
+  background: var(--tint-fill);
+  color: var(--on-tint-fill);
+  font-size: 1.75rem;
+  line-height: 1;
 }
 
 .guide-numerals {
@@ -536,7 +410,7 @@
   overflow-wrap: anywhere;
 }
 
-.ga-dont {
+.guide-dont-mark {
   flex: none;
   width: 2.25rem;
   height: 2.25rem;
@@ -608,193 +482,4 @@
   color: var(--label-secondary);
   font-size: var(--text-footnote);
   text-align: center;
-}
-
-/* Scroll reveal (only when IntersectionObserver works and motion is allowed) */
-.guide [data-reveal] {
-  transition:
-    opacity 0.6s var(--ease),
-    transform 0.6s var(--ease);
-  transition-delay: calc(var(--i, 0) * 90ms);
-}
-
-.guide-observe [data-reveal]:not(.is-in) {
-  opacity: 0;
-  transform: translateY(1.5rem);
-}
-
-.guide-observe .guide-step::before {
-  transition: transform 0.9s var(--ease);
-  transition-delay: calc(var(--i, 0) * 90ms + 250ms);
-}
-.guide-observe .guide-step:not(.is-in)::before {
-  transform: scaleY(0);
-}
-
-/* Looping art: pause off screen and while the tab is hidden */
-.guide-observe [data-reveal]:not(.is-live) .ga *,
-.guide-observe [data-reveal]:not(.is-live) .guide-beat-ring,
-.guide-observe [data-reveal]:not(.is-live) .guide-beat-core,
-.guide-observe [data-reveal]:not(.is-live) .guide-dot,
-.guide-hidden *,
-.guide-hidden *::before {
-  animation-play-state: paused !important;
-}
-
-/* Art motion: each loop starts away from the drawn pose and returns to it */
-.ga-strike {
-  animation: ga-strike 1.2s ease-in-out infinite;
-}
-.ga-thrust {
-  animation: ga-thrust 1.4s ease-in-out infinite;
-}
-.ga-compress {
-  animation: ga-compress 0.6s ease-in-out infinite;
-}
-.ga-ring {
-  animation: ga-ring 1.2s ease-out infinite;
-}
-.ga-beat {
-  animation: ga-ring 0.6s ease-out infinite;
-}
-.ga-puff {
-  animation: ga-puff 1.4s ease-out infinite;
-}
-.ga-flash {
-  animation: ga-flash 1s ease-in-out infinite;
-}
-.ga-bob {
-  animation: ga-bob 1.6s ease-in-out infinite;
-}
-.ga-tilt {
-  animation: ga-tilt 2s ease-in-out infinite;
-}
-.ga-ecg {
-  animation: ga-flash 1.1s ease-in-out infinite;
-}
-
-@keyframes guide-rise {
-  from {
-    opacity: 0;
-    transform: translateY(1.25rem);
-  }
-}
-
-@keyframes guide-float {
-  50% {
-    transform: translate(1rem, 0.75rem) scale(1.06);
-  }
-}
-
-@keyframes ga-strike {
-  0%,
-  70%,
-  100% {
-    transform: translate(0, 0);
-  }
-  35% {
-    transform: translate(8px, -10px) rotate(-8deg);
-  }
-}
-
-@keyframes ga-thrust {
-  0%,
-  100% {
-    transform: translate(0, 0);
-  }
-  40% {
-    transform: translate(0, 7px);
-  }
-  60% {
-    transform: translate(0, -5px);
-  }
-}
-
-@keyframes ga-compress {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
-}
-
-@keyframes ga-ring {
-  from {
-    opacity: 0.9;
-    transform: scale(0.75);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.5);
-  }
-}
-
-@keyframes ga-puff {
-  from {
-    opacity: 1;
-    transform: translate(0, 0);
-  }
-  to {
-    opacity: 0;
-    transform: translate(10px, -8px) scale(1.4);
-  }
-}
-
-@keyframes ga-flash {
-  50% {
-    opacity: 0.45;
-  }
-}
-
-@keyframes ga-bob {
-  50% {
-    transform: translateY(-4px);
-  }
-}
-
-@keyframes ga-tilt {
-  0%,
-  100% {
-    transform: rotate(0);
-  }
-  50% {
-    transform: rotate(-12deg);
-  }
-}
-
-@keyframes ga-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  15% {
-    transform: scale(1.1);
-  }
-}
-
-@keyframes ga-chase {
-  0%,
-  6%,
-  100% {
-    opacity: 0.55;
-    transform: scale(1);
-  }
-  1%,
-  4% {
-    opacity: 1;
-    transform: scale(1.8);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .guide [data-reveal],
-  .guide-observe [data-reveal]:not(.is-in) {
-    opacity: 1;
-    transform: none;
-  }
-  .guide-observe .guide-step:not(.is-in)::before {
-    transform: none;
-  }
 }

@@ -19,23 +19,15 @@ async function openGuide(page: Page, band: string, country = 'US') {
   await page.reload();
   await expect(page.locator('.guide')).toBeVisible();
   await expect(page.locator('.guide-hero-title')).toBeVisible();
-}
-
-/** Scrolls to the bottom in steps so every reveal fires. */
-async function revealAll(page: Page) {
   await page.evaluate(async () => {
+    // Lazy frames load as they come into view; scroll through once.
     const step = window.innerHeight / 2;
-    const max = document.documentElement.scrollHeight;
-    for (let y = 0; y <= max; y += step) {
+    for (let y = 0; y <= document.documentElement.scrollHeight; y += step) {
       window.scrollTo(0, y);
-      document.querySelectorAll('.guide *').forEach((e) => {
-        if (e.scrollTop) e.scrollTop = e.scrollHeight;
-      });
-      await new Promise((r) => setTimeout(r, 30));
+      await new Promise((r) => setTimeout(r, 20));
     }
     window.scrollTo(0, 0);
   });
-  await page.waitForTimeout(900);
 }
 
 async function audit(page: Page, label: string) {
@@ -88,14 +80,12 @@ for (const scheme of ['light', 'dark'] as const) {
     for (const band of BANDS) {
       test(`band ${band}`, async ({ page }) => {
         await openGuide(page, band);
-        await revealAll(page);
         await audit(page, `guide ${band} ${scheme}`);
       });
     }
     for (const country of ['UK', 'ES'] as const) {
       test(`country ${country}`, async ({ page }) => {
         await openGuide(page, 'older', country);
-        await revealAll(page);
         await audit(page, `guide ${country} ${scheme}`);
       });
     }
@@ -143,7 +133,6 @@ for (const vp of VIEWPORTS) {
       ] as const) {
         await openGuide(page, band, country);
         await setScale(page, scale);
-        await revealAll(page);
         problems.push(
           ...(await overflow(page)).map((p) => `${band}/${country}: ${p}`),
         );
@@ -174,77 +163,35 @@ test('guide loads offline after the first visit', async ({ page, context }) => {
   );
 });
 
-const animations = (page: Page) =>
-  page.evaluate(() =>
-    document
-      .getAnimations()
-      .filter((a) => a.playState === 'running')
-      .map((a) => (a as CSSAnimation).animationName)
-      .filter(Boolean),
-  );
-
-test('animations run with no motion preference', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await openGuide(page, 'infant');
-  await page.waitForTimeout(500);
-  const names = new Set<string>();
-  // Looping art plays while it is on screen, so sample down the page.
-  for (const y of [0, 600, 1400, 2200, 3000, 3800]) {
-    await page.evaluate((top) => window.scrollTo(0, top), y);
-    await page.waitForTimeout(250);
-    (await animations(page)).forEach((n) => names.add(n));
-  }
-  expect(names.has('guide-rise') || names.has('guide-float')).toBe(true);
-  const loops = [...names].filter((n) => n.startsWith('ga-'));
-  expect(loops.length, `looping art: ${[...names].join(',')}`).toBeGreaterThan(
-    2,
-  );
-});
-
-test('animations are off and content is readable under reduced motion', async ({
+test('steps are numbered storyboard panels with loaded frames', async ({
   page,
 }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await openGuide(page, 'older');
-  await page.waitForTimeout(300);
-  for (const y of [0, 800, 1800, 2800]) {
-    await page.evaluate((top) => window.scrollTo(0, top), y);
-    await page.waitForTimeout(150);
-    expect(await animations(page)).toEqual([]);
+  await openGuide(page, 'infant');
+  const panels = page.locator('.guide-step');
+  expect(await panels.count()).toBeGreaterThan(3);
+  const art = page.locator('.guide-step .guide-panel-art img');
+  expect(await art.count()).toBeGreaterThan(2);
+  for (const img of await art.all()) {
+    await img.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => img.evaluate((e: HTMLImageElement) => e.naturalWidth))
+      .toBeGreaterThan(0);
+    const box = await img.boundingBox();
+    expect(box!.width / box!.height).toBeCloseTo(4 / 3, 1);
   }
-  const state = await page.evaluate(() => {
-    const el = (s: string) => document.querySelector(s) as HTMLElement | null;
-    const hero = el('.guide-hero-title');
-    const names = [...document.querySelectorAll('.guide *')]
-      .map((e) => getComputedStyle(e).animationName)
-      .filter((n) => n !== 'none');
-    const hidden = [...document.querySelectorAll('[data-reveal]')].filter(
-      (e) => Number(getComputedStyle(e).opacity) < 1,
-    ).length;
-    return {
-      hero: hero ? getComputedStyle(hero).opacity : null,
-      names,
-      hidden,
-    };
-  });
-  expect(state.hero).toBe('1');
-  expect(state.hidden).toBe(0);
-  expect(state.names.length).toBe(0);
-  await expect(page.locator('.guide-step').last()).toBeVisible();
+  // Frame first, then text, in reading order.
+  const first = panels.first();
+  const imgTop = (await first.locator('img').boundingBox())!.y;
+  const textTop = (await first.locator('.guide-step-body').boundingBox())!.y;
+  expect(imgTop).toBeLessThan(textTop);
 });
 
-test('content is visible without IntersectionObserver', async ({ page }) => {
+test('nothing on the guide moves', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.addInitScript(() => {
-    // @ts-expect-error removing the API for the test
-    delete window.IntersectionObserver;
-  });
   await openGuide(page, 'infant');
-  const hidden = await page.evaluate(
+  const running = await page.evaluate(
     () =>
-      [...document.querySelectorAll('[data-reveal]')].filter(
-        (e) => Number(getComputedStyle(e).opacity) < 0.99,
-      ).length,
+      document.getAnimations().filter((a) => a.playState === 'running').length,
   );
-  expect(hidden).toBe(0);
+  expect(running).toBe(0);
 });
