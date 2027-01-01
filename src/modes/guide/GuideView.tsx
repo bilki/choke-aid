@@ -1,4 +1,10 @@
-import { useEffect, useMemo, useRef, type KeyboardEvent } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  type CSSProperties,
+  type KeyboardEvent,
+} from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { PROTOCOL_AGE_GROUPS, type ProtocolAgeGroup } from '../../data/schema';
 import { emergencyNumberFor, type Country } from '../../domain/countries';
@@ -17,6 +23,8 @@ import {
   type GuideStep,
   type GuideStepKind,
 } from './guideData';
+import { useInView } from './useInView';
+import { useReducedMotion } from './useReducedMotion';
 import '../../styles/guide.css';
 
 export { DOCS_URL };
@@ -106,9 +114,10 @@ function DontMark() {
   );
 }
 
-const prefersReducedMotion = () =>
-  typeof window !== 'undefined' &&
-  !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+/** Position in a stagger: a CSS variable the reveal delay reads. */
+function stagger(i: number): CSSProperties {
+  return { '--i': i } as CSSProperties;
+}
 
 function AgeBandControl({
   band,
@@ -165,12 +174,20 @@ function Signs({ guide }: { guide: GuideData }) {
     <>
       <p className="guide-lead">{signs.question}</p>
       <div className="guide-signs">
-        <article className="guide-card guide-card-mild">
+        <article
+          className="guide-card guide-card-mild"
+          data-reveal
+          style={stagger(0)}
+        >
           <h4>{signs.mild.answer}</h4>
           <p>{signs.mild.text}</p>
           {signs.mild.note && <p className="guide-note">{signs.mild.note}</p>}
         </article>
-        <article className="guide-card guide-card-severe">
+        <article
+          className="guide-card guide-card-severe"
+          data-reveal
+          style={stagger(1)}
+        >
           <h4>{signs.severe.answer}</h4>
           <p>
             {signs.severe.worsening}{' '}
@@ -185,17 +202,19 @@ function Signs({ guide }: { guide: GuideData }) {
 function StepItem({
   step,
   number,
+  index,
   band,
   country,
 }: {
   step: GuideStep;
   number: number;
+  index: number;
   band: ProtocolAgeGroup;
   country: Country;
 }) {
   const t = useT();
   return (
-    <li className="guide-step">
+    <li className="guide-step" data-reveal style={stagger(index)}>
       <span className="guide-step-num" aria-hidden="true">
         {number}
       </span>
@@ -273,6 +292,7 @@ function Act({ guide }: { guide: GuideData }) {
                   key={s.id}
                   step={s}
                   number={start + i}
+                  index={i}
                   band={guide.band}
                   country={guide.country}
                 />
@@ -288,9 +308,33 @@ function Act({ guide }: { guide: GuideData }) {
 function Rhythm({ guide }: { guide: GuideData }) {
   const t = useT();
   const r = guide.rhythm;
+  const mid = (r.rateMin + r.rateMax) / 2;
+  const beat = 60 / mid;
+  const style = {
+    '--beat': `${beat.toFixed(3)}s`,
+    '--cycle': `${(beat * r.compressions).toFixed(3)}s`,
+  } as CSSProperties;
   return (
-    <div className="guide-rhythm">
-      <ul className="guide-numerals">
+    <div className="guide-rhythm" style={style}>
+      <div className="guide-beat" data-reveal aria-hidden="true">
+        <div className="guide-beat-dial">
+          <span className="guide-beat-ring" />
+          <span className="guide-beat-core">{r.compressions}</span>
+        </div>
+        <div className="guide-beat-dots">
+          {Array.from({ length: r.compressions }, (_, i) => (
+            <span
+              key={i}
+              className="guide-dot"
+              style={{ animationDelay: `${(i * beat).toFixed(3)}s` }}
+            />
+          ))}
+          {Array.from({ length: r.breaths }, (_, i) => (
+            <span key={`b${i}`} className="guide-dot guide-dot-breath" />
+          ))}
+        </div>
+      </div>
+      <ul className="guide-numerals" data-reveal style={stagger(1)}>
         <li>
           <span className="guide-numeral" aria-hidden="true">
             {r.compressions}
@@ -312,7 +356,7 @@ function Rhythm({ guide }: { guide: GuideData }) {
           </span>
         </li>
       </ul>
-      <div className="guide-card">
+      <div className="guide-card" data-reveal style={stagger(2)}>
         <p>{r.cprText}</p>
         {r.cprNote && <p className="guide-note">{r.cprNote}</p>}
         <p className="guide-answer">
@@ -322,7 +366,7 @@ function Rhythm({ guide }: { guide: GuideData }) {
         {r.breathCaution && <p className="guide-note">{r.breathCaution}</p>}
       </div>
       {r.caution && (
-        <p className="guide-repeat">
+        <p className="guide-repeat" data-reveal>
           <span className="guide-repeat-badge" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="28" height="28" focusable="false">
               <path
@@ -349,7 +393,9 @@ export interface GuideViewProps {
 export default function GuideView({ country }: GuideViewProps) {
   const t = useT();
   const { data } = useStore();
+  const reduced = useReducedMotion();
   const [params, setParams] = useSearchParams();
+  const rootRef = useRef<HTMLDivElement>(null);
 
   const profileBand = useMemo(() => {
     const p = data.profiles.find((x) => x.id === data.lastUsedProfileId);
@@ -365,9 +411,11 @@ export default function GuideView({ country }: GuideViewProps) {
   const sectionParam = params.get('section');
   const section = isSection(sectionParam) ? sectionParam : null;
 
+  const observing = useInView(rootRef, !reduced, guide);
+
   const scrollTo = (s: GuideSection) => {
     document.getElementById(`guide-${s}`)?.scrollIntoView?.({
-      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      behavior: reduced ? 'auto' : 'smooth',
       block: 'start',
     });
   };
@@ -375,6 +423,7 @@ export default function GuideView({ country }: GuideViewProps) {
   useEffect(() => {
     if (section) scrollTo(section);
     // Only when the deep link changes, not when the band does.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [section]);
 
   const setBand = (b: ProtocolAgeGroup) => {
@@ -390,9 +439,25 @@ export default function GuideView({ country }: GuideViewProps) {
   };
 
   const number = emergencyNumberFor(country);
+  const classes = [
+    'guide',
+    reduced ? 'guide-static' : 'guide-animated',
+    observing ? 'guide-observe' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   return (
-    <div className="guide" data-band={band}>
+    <div className={classes} ref={rootRef} data-band={band}>
       <header className="guide-hero">
+        <span
+          className="guide-hero-blob guide-hero-blob-a"
+          aria-hidden="true"
+        />
+        <span
+          className="guide-hero-blob guide-hero-blob-b"
+          aria-hidden="true"
+        />
         <h2 className="guide-hero-title">{t('guideTitle')}</h2>
         <p className="guide-hero-intro">{t('guideIntro')}</p>
         <a className="guide-hero-call" href={`tel:${number}`}>
@@ -488,8 +553,13 @@ export default function GuideView({ country }: GuideViewProps) {
                 {t('guideSectionDont')}
               </h3>
               <ul className="guide-donts">
-                {guide.donts.map((d) => (
-                  <li key={d.id} className="guide-dont">
+                {guide.donts.map((d, i) => (
+                  <li
+                    key={d.id}
+                    className="guide-dont"
+                    data-reveal
+                    style={stagger(i)}
+                  >
                     <DontMark />
                     <span>
                       {d.context && <strong>{d.context} </strong>}
@@ -513,10 +583,12 @@ export default function GuideView({ country }: GuideViewProps) {
               {t('guideSectionCountry')}
             </h3>
             <ul className="guide-notes">
-              {guide.countryNotes.map((n) => (
+              {guide.countryNotes.map((n, i) => (
                 <li
                   key={n.id}
                   className={`guide-country-note guide-country-${n.id}`}
+                  data-reveal
+                  style={stagger(i)}
                 >
                   {n.id === 'emergencyNumber' ? (
                     <>
@@ -568,7 +640,7 @@ export default function GuideView({ country }: GuideViewProps) {
         </>
       )}
 
-      <section className="guide-cta">
+      <section className="guide-cta" data-reveal>
         <Link
           className="btn btn-primary btn-block guide-cta-btn"
           to="/protocol"

@@ -33,7 +33,7 @@ The JSON has no list of choking signs, so "Spot the signs" uses only the assess 
 - Informative art has a text alternative or sits next to its text; decorative art is `aria-hidden`. Colour is never the only carrier.
 - Visible focus, touch targets of at least 44px, rem units and safe-area insets.
 - No horizontal overflow at 360x640, 390x844, 412x915, 640x360 and 844x390, at 100, 130 and 160 percent root font size with a wide font. The check found two real overflows (grid columns with a fixed `minmax` minimum of 15rem and 8rem, and the 100-120 numeral). Both are fixed with `min(..., 100%)` and wrapping. The jump chip row scrolls sideways on purpose.
-- No animation: e2e asserts no running animation and that frames load at 4:3.
+- Motion: e2e asserts the Guide animates by default, nothing runs under reduced motion, and frames load at 4:3.
 
 ## i18n
 
@@ -45,11 +45,11 @@ No network calls. The route chunk and its CSS are precached; e2e loads `#/guide`
 
 ## Performance
 
-Lazy chunk about 24 KiB JS and 11.6 KiB CSS. Frames are lazy loaded and precached. There is no scroll reveal and no IntersectionObserver.
+Lazy chunk about 24 KiB JS and 11.6 KiB CSS. Frames are lazy loaded and precached. Scroll reveal uses one `IntersectionObserver` (`useInView.ts`); without it, or with reduced motion, all content is visible.
 
 ## Motion
 
-None. Steps are static numbered storyboard panels (frame, then text), see [illustrations.md](illustrations.md). The repeat badge shows the protocol stop rule (`caution`) verbatim.
+The storyboard frames are static. Decoration moves: hero rise and float, a staggered scroll reveal (`data-reveal` plus `.guide-observe`, added only when `IntersectionObserver` works and motion is allowed), and a looping beat dial and dot chase in the rhythm section that pause off screen and while the tab is hidden. Only transform and opacity animate. Under `prefers-reduced-motion` the global rule in `base.css` removes all animation and the Guide adds `.guide-static`. Protocol mode has no animation (`noAnimation.test.ts`). Steps are numbered storyboard panels (frame, then text), see [illustrations.md](illustrations.md). The repeat badge shows the protocol stop rule (`caution`) verbatim.
 
 ## Screenshots
 

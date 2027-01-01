@@ -186,12 +186,19 @@ test('steps are numbered storyboard panels with loaded frames', async ({
   expect(imgTop).toBeLessThan(textTop);
 });
 
-test('nothing on the guide moves', async ({ page }) => {
+test('the guide animates, and is still under reduced motion', async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await openGuide(page, 'infant');
-  const running = await page.evaluate(
-    () =>
-      document.getAnimations().filter((a) => a.playState === 'running').length,
-  );
-  expect(running).toBe(0);
+  const running = () =>
+    page.evaluate(
+      () =>
+        document.getAnimations().filter((a) => a.playState === 'running')
+          .length,
+    );
+  expect(await running()).toBeGreaterThan(0);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openGuide(page, 'infant');
+  expect(await running()).toBe(0);
 });

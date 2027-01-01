@@ -206,10 +206,32 @@ describe('GuideView', () => {
     );
   });
 
-  it('has no animation or scroll-reveal hooks', () => {
+  it('is animated and revealable by default, static when motion is reduced', () => {
     const { container } = renderGuide('US');
-    expect(container.querySelector('[data-reveal]')).toBeNull();
-    expect(container.querySelector('.guide')?.className).toBe('guide');
-    expect(container.querySelector('.guide-beat')).toBeNull();
+    expect(container.querySelector('.guide')).toHaveClass('guide-animated');
+    expect(container.querySelectorAll('[data-reveal]').length).toBeGreaterThan(
+      0,
+    );
+    expect(container.querySelector('.guide-beat')).not.toBeNull();
+    // Content is not hidden without IntersectionObserver.
+    expect(container.querySelector('.guide')).not.toHaveClass('guide-observe');
+  });
+
+  it('has no animation class when the user prefers reduced motion', () => {
+    const mm = vi.fn().mockReturnValue({
+      matches: true,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    });
+    vi.stubGlobal('matchMedia', mm);
+    try {
+      const { container } = renderGuide('US');
+      expect(container.querySelector('.guide')).toHaveClass('guide-static');
+      expect(container.querySelector('.guide')).not.toHaveClass(
+        'guide-observe',
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

@@ -2,7 +2,7 @@
 
 > **Placeholders.** The art is a draft (storyboard frames). It waits for an illustrator to redraw it and for a clinician to review every pose. Nothing here is verified medical guidance.
 
-The Protocol and Guide show static, text-free storyboard frames. There is no animation anywhere in them. The frames replace the former looping SVG scenes (`src/animation`, `GuideArt`), which are deleted.
+The Protocol and Guide show static, text-free storyboard frames. The frames themselves never move. Protocol mode has no animation; the Guide has decorative CSS motion around the frames (see [guide.md](guide.md)). The frames replace the former looping SVG scenes (`src/animation`, `GuideArt`), which are deleted.
 
 ## Sources and assets
 
@@ -45,7 +45,7 @@ Other choices: child CPR reuses the adult frame (per the accuracy notes). The in
 
 ## Removed
 
-`src/animation/*`, `GuideArt.tsx`, `useInView.ts`, the cpr pulse ring, hero float, stepper line, staggered reveal, looping manoeuvre art, beat pulse and the animation e2e assertions. `docs/design/animations.md` is replaced by this file. The global `prefers-reduced-motion` rule in `base.css` stays because button and sheet transitions and the `sheet-up` keyframe remain. `src/styles/noAnimation.test.ts` fails if a looping animation or any other keyframe appears.
+`src/animation/*`, `GuideArt.tsx`, the cpr pulse ring, the stepper line, looping manoeuvre art and the Protocol animation e2e assertions. The Guide hero float, staggered reveal and beat pulse were restored as CSS only, with `useInView.ts`. `docs/design/animations.md` is replaced by this file. The global `prefers-reduced-motion` rule in `base.css` stays because button and sheet transitions and the `sheet-up` keyframe remain. `src/styles/noAnimation.test.ts` fails if a looping animation or any keyframe other than `sheet-up` appears outside `guide.css`.
 
 ## Regenerate
 
