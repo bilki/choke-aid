@@ -28,23 +28,28 @@ export function solveHand(
   target,
   abs,
   contact,
-  { size = 1, flipY = false, poseOf = (near) => mayaPose({ near }) } = {},
+  {
+    size = 1,
+    flipY = false,
+    poseOf = (near) => mayaPose({ near }),
+    S = SA,
+    arm = 'near',
+    view = 'side',
+    ch = MAYA,
+  } = {},
 ) {
-  const kd = makeKit(makeCtx(theme, 'dry'), SA);
+  const kd = makeKit(makeCtx(theme, 'dry'), S);
   let wrist = target;
   let rel = 0;
   for (let i = 0; i < 8; i++) {
-    const J = figure(kd, MAYA, poseOf(armOf(wrist, rel)), { view: 'side' });
+    const J = figure(kd, ch, poseOf(armOf(wrist, rel)), { view });
     const fa = Math.atan2(
-      wrist[1] - J.elbow_near[1],
-      wrist[0] - J.elbow_near[0],
+      wrist[1] - J[`elbow_${arm}`][1],
+      wrist[0] - J[`elbow_${arm}`][0],
     );
     rel = abs - (fa * 180) / Math.PI;
     const a = rad(abs);
-    const c = [
-      contact[0] * SA * size,
-      contact[1] * (flipY ? -1 : 1) * SA * size,
-    ];
+    const c = [contact[0] * S * size, contact[1] * (flipY ? -1 : 1) * S * size];
     const off = [
       c[0] * Math.cos(a) - c[1] * Math.sin(a),
       c[0] * Math.sin(a) + c[1] * Math.cos(a),

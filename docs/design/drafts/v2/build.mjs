@@ -16,6 +16,11 @@ export const FRAMES = [
   ['04-backblows', './scenes/04-backblows.mjs'],
   ['05-thrusts', './scenes/05-thrusts.mjs'],
   ['06-cpr', './scenes/06-cpr.mjs'],
+  ['07-childback', './scenes/07-childback.mjs'],
+  ['08-abdominal', './scenes/08-abdominal.mjs'],
+  ['09-cpr-adult', './scenes/09-cpr-adult.mjs'],
+  ['10-lower', './scenes/10-lower.mjs'],
+  ['11-repeat', './scenes/11-repeat.mjs'],
 ];
 
 await mkdir(OUT, { recursive: true });
@@ -37,7 +42,7 @@ for (const [name, file] of FRAMES) {
       join(OUT, `${name}${sfx}-notext.svg`),
       assemble(theme, s, { notext: true }),
     );
-    if (s.caption.es && /^0[345]/.test(name))
+    if (s.caption.es && /^0[3-5]|^0[789]/.test(name))
       await writeFile(
         join(OUT, `${name}${sfx}-es.svg`),
         assemble(theme, s, { lang: 'es' }),
