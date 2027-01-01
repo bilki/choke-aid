@@ -87,9 +87,6 @@
   /* Motion */
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --press-time: 120ms;
-
-  /* Step animations (src/animation) read this one. */
-  --anim-accent: var(--tint);
 }
 
 @media (prefers-color-scheme: dark) {

@@ -11,6 +11,7 @@
     "format": "prettier --write .",
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
+    "illustrations": "node scripts/illustrations.mjs",
     "icons": "node scripts/generate-icons.mjs",
     "docs:flows": "node scripts/generate-flows.mjs",
     "audio": "node scripts/audio.mjs",

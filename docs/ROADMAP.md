@@ -31,7 +31,7 @@ Still open before Phase 2 can be called finished:
 
 - One step per screen player with decisions, Back, Start over (confirmed mid flow) and the age group recompute on date change. [design/player.md](design/player.md).
 - Bundled voice guidance with US and UK English and Spanish voices, offline from the precache. [design/voice-audio.md](design/voice-audio.md).
-- Original looping animations that respect reduced motion. [design/animations.md](design/animations.md).
+- Static storyboard frames, placeholders pending an illustrator and clinician review (replaced the animations). [design/illustrations.md](design/illustrations.md).
 - CPR rhythm aid (metronome and counter) from the node data.
 - Dark theme, [palette and contrast](design/palette.md).
 - axe accessibility checks and an offline end to end flow for US, UK and ES in CI, plus a precache size budget (`npm run size`).
@@ -67,8 +67,8 @@ Not checked, needs real phones: wake lock on iOS (including the installed app) a
 ## Phase 4: Guide infographic (done, delivered and not verified)
 
 - Illustrated, readable guide for learning before an emergency: age band selector, signs, steps, rhythm, what not to do, country notes, sources. Content derives from the protocol JSON ([design/guide.md](design/guide.md)).
-- Lazy route, in the offline precache, light and dark, CSS only animations that respect reduced motion.
-- Unit tests tie every string to the protocol data. e2e: axe in light and dark, overflow at five viewports and three font scales, offline load, animation state.
+- Lazy route, in the offline precache, light and dark, static storyboard panels, no animation.
+- Unit tests tie every string to the protocol data. e2e: axe in light and dark, overflow at five viewports and three font scales, offline load, frames loaded.
 - Not verified: real devices, screen readers, clinician review of the wording and drawings.
 
 ## Phase 5: Polish

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ANIMATION_IDS } from '../animation/ids';
+import { ANIMATION_IDS } from '../illustrations/ids';
 import { COUNTRIES } from '../domain/countries';
 
 /** Age groups that protocol files exist for. Adults share the 'older' group. */

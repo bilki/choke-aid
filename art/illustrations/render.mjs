@@ -1,0 +1,66 @@
+// Renders every *.svg under this folder to a PNG next to it.
+//
+//   node art/illustrations/render.mjs [filter]
+//
+// - *.svg  -> sharp (librsvg) at the size declared by the svg width/height/viewBox.
+//             If the root element carries data-bg="light dark", extra files
+//             name@light.png (white) and name@dark.png (black) are written too.
+// - Every PNG is optimised with sharp (palette, quality 90, effort 10).
+// Idempotent: output depends only on the sources. Uses existing dependencies only.
+import { readdir, readFile, stat } from 'node:fs/promises';
+import { dirname, join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
+
+const ROOT = dirname(fileURLToPath(import.meta.url));
+const filter = process.argv[2] ?? '';
+
+async function walk(dir) {
+  const out = [];
+  for (const e of await readdir(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) out.push(...(await walk(p)));
+    else out.push(p);
+  }
+  return out;
+}
+
+const optimise = (img, quality = 90) =>
+  img.png({ palette: true, quality, effort: 10, compressionLevel: 9 });
+
+const report = [];
+async function save(img, file, quality = 90) {
+  await optimise(img, quality).toFile(file);
+  report.push([relative(ROOT, file), (await stat(file)).size]);
+}
+
+async function renderSvg(file) {
+  const src = await readFile(file, 'utf8');
+  const root = src.match(/<svg[^>]*>/)?.[0] ?? '';
+  const vb = root.match(/viewBox="[\d.\s-]*?([\d.]+)\s+([\d.]+)"/);
+  const w = Number(root.match(/\swidth="([\d.]+)"/)?.[1] ?? vb?.[1] ?? 800);
+  const h = Number(root.match(/\sheight="([\d.]+)"/)?.[1] ?? vb?.[2] ?? 600);
+  const base = file.replace(/\.svg$/, '');
+  const mk = () =>
+    sharp(Buffer.from(src), {
+      density: (96 * w) / Number(vb?.[1] ?? w),
+    }).resize(w, h);
+  await save(mk(), `${base}.png`);
+  const bg = root.match(/data-bg="([^"]*)"/)?.[1] ?? '';
+  if (/light/.test(bg))
+    await save(mk().flatten({ background: '#ffffff' }), `${base}@light.png`);
+  if (/dark/.test(bg))
+    await save(mk().flatten({ background: '#000000' }), `${base}@dark.png`);
+}
+
+const all = (await walk(ROOT)).filter((f) => f.includes(filter)).sort();
+for (const f of all.filter((f) => f.endsWith('.svg'))) await renderSvg(f);
+
+let total = 0;
+for (const [f, s] of report) {
+  total += s;
+  console.log(`${f.padEnd(48)} ${(s / 1024).toFixed(1).padStart(7)} KB`);
+}
+console.log(
+  `${report.length} files, ${(total / 1024 / 1024).toFixed(2)} MB total`,
+);

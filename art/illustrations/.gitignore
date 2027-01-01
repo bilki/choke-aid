@@ -1,0 +1,4 @@
+# SVG and PNG outputs are regenerated: node art/illustrations/build.mjs, kit-sheet.mjs, render.mjs
+frames/
+kit-*.svg
+kit-*.png

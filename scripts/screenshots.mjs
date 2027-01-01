@@ -1,5 +1,7 @@
 // Takes UI screenshots (390x844, light and dark) of the main screens.
-// Usage: node scripts/screenshots.mjs <outDir> [baseUrl]
+// Usage: node scripts/screenshots.mjs <outDir> [baseUrl] [--illustrations]
+// --illustrations takes only the Protocol and Guide shots that show the static
+// illustrated frames (docs/design/illustrations.md).
 // Run `npm run build` and `npx playwright install chromium` first. Without a
 // baseUrl it serves dist/ itself with the Vite preview server.
 import { mkdir } from 'node:fs/promises';
@@ -7,10 +9,13 @@ import path from 'node:path';
 import { chromium } from '@playwright/test';
 import { preview } from 'vite';
 
-const out = process.argv[2] ?? 'docs/design/screenshots';
+const args = process.argv.slice(2);
+const only = args.includes('--illustrations');
+const pos = args.filter((a) => !a.startsWith('--'));
+const out = pos[0] ?? 'docs/design/screenshots';
 let server = null;
-if (!process.argv[3]) server = await preview({ preview: { port: 4179 } });
-const base = process.argv[3] ?? 'http://localhost:4179/choke-aid/';
+if (!pos[1]) server = await preview({ preview: { port: 4179 } });
+const base = pos[1] ?? 'http://localhost:4179/choke-aid/';
 await mkdir(out, { recursive: true });
 
 const d = new Date();
@@ -33,6 +38,18 @@ const data = JSON.stringify({
 const browser = await chromium.launch();
 
 async function shoot(page, scheme, name) {
+  // Wait for the frames on screen (decoding is async and lazy ones load late).
+  await page
+    .waitForFunction(() =>
+      [...globalThis.document.images]
+        .filter((i) => {
+          const r = i.getBoundingClientRect();
+          return r.bottom > 0 && r.top < globalThis.innerHeight;
+        })
+        .every((i) => i.complete && i.naturalWidth > 0),
+    )
+    .catch(() => {});
+  await page.waitForTimeout(150);
   await page.screenshot({
     path: path.join(out, `${name}-${scheme}.png`),
     animations: 'disabled',
@@ -61,32 +78,35 @@ for (const scheme of ['light', 'dark']) {
     return page;
   };
 
-  // Disclaimer on a fresh start.
-  let page = await open(true, false);
-  await page.goto(base);
-  await page.waitForSelector('.modal');
-  await shoot(page, scheme, 'disclaimer');
-  await page.close();
+  let page;
+  if (!only) {
+    // Disclaimer on a fresh start.
+    page = await open(true, false);
+    await page.goto(base);
+    await page.waitForSelector('.modal');
+    await shoot(page, scheme, 'disclaimer');
+    await page.close();
 
-  // Onboarding, country then child.
-  page = await open(false, true);
-  await page.goto(base);
-  await page.getByRole('heading', { level: 2 }).first().waitFor();
-  await shoot(page, scheme, 'onboarding-country');
-  await page.locator('button').first().click();
-  await page.locator('form').waitFor();
-  await shoot(page, scheme, 'onboarding-child');
-  await page.close();
+    // Onboarding, country then child.
+    page = await open(false, true);
+    await page.goto(base);
+    await page.getByRole('heading', { level: 2 }).first().waitFor();
+    await shoot(page, scheme, 'onboarding-country');
+    await page.locator('button').first().click();
+    await page.locator('form').waitFor();
+    await shoot(page, scheme, 'onboarding-child');
+    await page.close();
 
-  // Home and Settings.
-  page = await open(true, true);
-  await page.goto(base);
-  await page.getByRole('heading', { level: 2 }).first().waitFor();
-  await shoot(page, scheme, 'home');
-  await page.goto(`${base}#/settings`);
-  await page.getByRole('heading', { level: 2 }).first().waitFor();
-  await shoot(page, scheme, 'settings');
-  await page.close();
+    // Home and Settings.
+    page = await open(true, true);
+    await page.goto(base);
+    await page.getByRole('heading', { level: 2 }).first().waitFor();
+    await shoot(page, scheme, 'home');
+    await page.goto(`${base}#/settings`);
+    await page.getByRole('heading', { level: 2 }).first().waitFor();
+    await shoot(page, scheme, 'settings');
+    await page.close();
+  }
 
   // Protocol: start, a step, the maneuver loop, CPR.
   page = await open(true, true);
@@ -110,7 +130,9 @@ for (const scheme of ['light', 'dark']) {
   await page.goto(`${base}#/guide?band=infant`);
   await page.waitForSelector('.guide-hero');
   await shoot(page, scheme, 'guide-top');
-  for (const section of ['recognise', 'act', 'rhythm', 'dont']) {
+  for (const section of only
+    ? ['act', 'rhythm']
+    : ['recognise', 'act', 'rhythm', 'dont']) {
     await page.goto(`${base}#/guide?band=infant&section=${section}`);
     await page.waitForSelector(`#guide-${section}`);
     await page.waitForTimeout(400);

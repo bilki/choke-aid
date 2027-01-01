@@ -23,15 +23,10 @@ const node: CprNode = {
   },
 };
 
-const renderAid = (counter = INITIAL_CPR, elapsedMs = 0, running = true) =>
+const renderAid = (counter = INITIAL_CPR, elapsedMs = 0) =>
   render(
     <StoreProvider>
-      <CprAid
-        node={node}
-        counter={counter}
-        elapsedMs={elapsedMs}
-        running={running}
-      />
+      <CprAid node={node} counter={counter} elapsedMs={elapsedMs} />
     </StoreProvider>,
   );
 
@@ -45,44 +40,20 @@ describe('CprAid', () => {
     expect(document.querySelector('.loop-meta')).toHaveTextContent(
       'Cycle 3, 1:20',
     );
-    expect(container.querySelector('.cpr-pulse-on')).not.toBeNull();
+    expect(container.querySelector('.cpr-pulse')).toBeNull();
     expect(container.querySelector('[aria-live]')).toHaveAttribute(
       'aria-live',
       'off',
     );
   });
 
-  it('shows the number of breaths in the breath phase, with a steady ring', () => {
+  it('shows the number of breaths in the breath phase, and no ring', () => {
     const { container } = renderAid({
       ...INITIAL_CPR,
       count: 30,
       phase: 'breaths',
     });
     expect(screen.getByText('2 breaths')).toBeInTheDocument();
-    expect(container.querySelector('.cpr-pulse-on')).toBeNull();
-    expect(container.querySelector('.cpr-pulse-hold')).not.toBeNull();
-  });
-
-  it('does not pulse before the compressions run', () => {
-    const { container } = renderAid(INITIAL_CPR, 0, false);
-    expect(screen.getByText('0 of 30')).toBeInTheDocument();
-    expect(container.querySelector('.cpr-pulse-on')).toBeNull();
-  });
-
-  it('draws no pulse with reduced motion and the counter stays', () => {
-    const original = window.matchMedia;
-    window.matchMedia = ((q: string) => ({
-      matches: q.includes('reduce'),
-      media: q,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-    })) as unknown as typeof window.matchMedia;
-    try {
-      const { container } = renderAid({ ...INITIAL_CPR, count: 3 });
-      expect(container.querySelector('.cpr-pulse')).toBeNull();
-      expect(screen.getByText('3 of 30')).toBeInTheDocument();
-    } finally {
-      window.matchMedia = original;
-    }
+    expect(container.querySelector('.cpr-pulse')).toBeNull();
   });
 });

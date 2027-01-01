@@ -6,7 +6,6 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
-import { useReducedMotion } from '../../animation/useReducedMotion';
 import { clipUrl } from '../../audio/manifest';
 import { getTicker } from '../../audio/ticker';
 import { useVoiceSequence, useVoiceStatus } from '../../audio/useVoice';
@@ -56,20 +55,16 @@ export function formatClock(ms: number): string {
  */
 export function LoopAid({
   count,
-  ring,
   meta,
   className = '',
 }: {
   className?: string;
   count: ReactNode;
-  /** The pulse ring, drawn behind the count. Omit for none. */
-  ring?: ReactNode;
   meta: ReactNode;
 }) {
   return (
     <div className={`loop-aid ${className}`.trim()} aria-live="off">
       <div className="loop-count-wrap">
-        {ring}
         <span className="loop-count">{count}</span>
       </div>
       <span className="loop-meta">{meta}</span>
@@ -105,7 +100,6 @@ export default function ManeuverScreen({
   secondary: ReactNode;
 }) {
   const t = useT();
-  const reduced = useReducedMotion();
   const loop = state.loop;
   const action = loop ? node.actions[loop.actionIndex] : undefined;
   const status = useVoiceStatus();
@@ -231,7 +225,13 @@ export default function ManeuverScreen({
   return (
     <Frame
       kind="maneuver"
-      animation={shown.animation}
+      art={{
+        animation: shown.animation,
+        band: group,
+        country,
+        nodeId: node.id,
+        role: setup ? 'setup' : 'action',
+      }}
       text={shown.text}
       notes={notes}
       headingRef={headingRef}
@@ -239,15 +239,6 @@ export default function ManeuverScreen({
       exits
       aid={
         <LoopAid
-          ring={
-            !reduced && !setupPart && loop.repetition > 0 ? (
-              <span
-                key={loop.repetition}
-                className="cpr-pulse cpr-pulse-once"
-                aria-hidden="true"
-              />
-            ) : null
-          }
           count={t('cprCount', { n: loop.repetition, total: action.count })}
           meta={<LoopMeta cycle={loop.cycle} ms={state.elapsedMs} />}
         />
