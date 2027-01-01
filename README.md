@@ -24,22 +24,23 @@ Phase 4 (Guide) is delivered and not verified on real devices: an illustrated st
 
 Requires Node 24 (see `.nvmrc`).
 
-| Command              | Purpose                                                                   |
-| -------------------- | ------------------------------------------------------------------------- |
-| `npm ci`             | Install dependencies                                                      |
-| `npm run dev`        | Start the dev server                                                      |
-| `npm run lint`       | ESLint                                                                    |
-| `npm run format`     | Prettier                                                                  |
-| `npm run typecheck`  | TypeScript check                                                          |
-| `npm test`           | Unit tests (Vitest)                                                       |
-| `npm run build`      | Type check and production build into `dist/`                              |
-| `npm run preview`    | Serve the production build at `/choke-aid/`                               |
-| `npm run e2e`        | Playwright: axe, offline flow, layout (`npx playwright install chromium`) |
-| `npm run size`       | Precache size by type, fails over the budget (run after `build`)          |
-| `npm run spoken`     | Rebuild the `spoken` strings from `text` and `note`                       |
-| `npm run audio`      | Regenerate voice clips (needs Python 3.11, see below)                     |
-| `npm run icons`      | Regenerate PNG icons and iOS launch images from `scripts/icon.svg`        |
-| `npm run docs:flows` | Regenerate Mermaid diagrams in `docs/flows/` from the protocol JSON       |
+| Command                 | Purpose                                                                   |
+| ----------------------- | ------------------------------------------------------------------------- |
+| `npm ci`                | Install dependencies                                                      |
+| `npm run dev`           | Start the dev server                                                      |
+| `npm run lint`          | ESLint                                                                    |
+| `npm run format`        | Prettier                                                                  |
+| `npm run typecheck`     | TypeScript check                                                          |
+| `npm test`              | Unit tests (Vitest)                                                       |
+| `npm run build`         | Type check and production build into `dist/`                              |
+| `npm run preview`       | Serve the production build at `/choke-aid/`                               |
+| `npm run e2e`           | Playwright: axe, offline flow, layout (`npx playwright install chromium`) |
+| `npm run size`          | Precache size by type, fails over the budget (run after `build`)          |
+| `npm run spoken`        | Rebuild the `spoken` strings from `text` and `note`                       |
+| `npm run audio`         | Regenerate voice clips (needs Python 3.11, see below)                     |
+| `npm run icons`         | Regenerate PNG icons and iOS launch images from `scripts/icon.svg`        |
+| `npm run illustrations` | Rebuild `src/assets/illustrations` from `art/illustrations`               |
+| `npm run docs:flows`    | Regenerate Mermaid diagrams in `docs/flows/` from the protocol JSON       |
 
 The app is served under the base path `/choke-aid/`.
 

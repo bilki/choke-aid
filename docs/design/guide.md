@@ -55,18 +55,10 @@ None. Steps are static numbered storyboard panels (frame, then text), see [illus
 
 See [illustrations.md](illustrations.md#screenshots).
 
-|           | Light                                                 | Dark                                                |
-| --------- | ----------------------------------------------------- | --------------------------------------------------- |
-| Top       | ![top light](screenshots/guide-top-light.png)         | ![top dark](screenshots/guide-top-dark.png)         |
-| Signs     | ![signs light](screenshots/guide-recognise-light.png) | ![signs dark](screenshots/guide-recognise-dark.png) |
-| Steps     | ![steps light](screenshots/guide-act-light.png)       | ![steps dark](screenshots/guide-act-dark.png)       |
-| Rhythm    | ![rhythm light](screenshots/guide-rhythm-light.png)   | ![rhythm dark](screenshots/guide-rhythm-dark.png)   |
-| Take care | ![take care light](screenshots/guide-dont-light.png)  | ![take care dark](screenshots/guide-dont-dark.png)  |
-
 ## Trade-offs
 
 - The Guide repeats Protocol wording, so it can be long, but it cannot drift from the Protocol.
-- Looping art costs some battery while on screen. It pauses off screen and under reduced motion.
+- Static frames add about 24 KiB each to the precache, see [illustrations.md](illustrations.md).
 - A shared `en` dictionary means no US versus UK spelling in Guide labels.
 
 ## Not verified

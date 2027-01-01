@@ -1,8 +1,8 @@
-# v2 figure art: accuracy notes
+# Illustration frames: accuracy notes
 
-Source of truth for every v2 frame. Each frame follows the app protocol data in `src/data/protocols/{us,uk,es}/{infant,child,older}.{en,es}.json` (US is the default) and the research in `docs/research/`. Node ids are as they appear in the JSON graph. Maneuver nodes hold `actions[]` with `id`, `setup[]` and `text`; these are written `maneuver > back-blows` below. All quotes are verbatim from the files.
+Source of truth for every frame. Each frame follows the app protocol data in `src/data/protocols/{us,uk,es}/{infant,child,older}.{en,es}.json` (US is the default) and the research in `docs/research/`. Node ids are as they appear in the JSON graph. Maneuver nodes hold `actions[]` with `id`, `setup[]` and `text`; these are written `maneuver > back-blows` below. All quotes are verbatim from the files.
 
-Captions are short poster versions of the node text. Where a caption is a shortened quote, the full node text is listed under "Follows".
+Captions are short versions of the node text. Where a caption is a shortened quote, the full node text is listed under "Follows".
 
 ## Frames
 
