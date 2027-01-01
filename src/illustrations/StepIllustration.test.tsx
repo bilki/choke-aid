@@ -48,10 +48,8 @@ describe('StepIllustration', () => {
 
   it.each([
     ['none', 'step'],
-    ['cough-encourage', 'step'],
-    ['rescue-breaths', 'step'],
+    ['chest-thrusts-adult', 'step'],
     ['recovered', 'step'],
-    ['help-arrives', 'step'],
   ] as const)('renders nothing for the fallback %s', (animation, role) => {
     const { container } = renderArt(
       <StepIllustration
@@ -65,15 +63,18 @@ describe('StepIllustration', () => {
     expect(container.textContent).toBe('');
   });
 
-  it('renders nothing for a node with a documented gap', () => {
+  it('shows the supine frame for a node that reuses it', () => {
     const { container } = renderArt(
       <StepIllustration
         animation="call-emergency"
         nodeId="u-alone"
-        band="older"
+        band="infant"
         country="US"
       />,
     );
-    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('picture')).toHaveAttribute(
+      'data-frame',
+      'cpr-infant',
+    );
   });
 });

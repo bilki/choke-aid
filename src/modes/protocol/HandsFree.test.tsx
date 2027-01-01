@@ -9,10 +9,10 @@ import { COUNT_INTERVAL_MS, CPR_START_MAX_MS, SETUP_HOLD_MS } from './pacing';
 
 const now = new Date();
 
-function seedInfantUS() {
+function seedInfant(country: 'US' | 'UK' = 'US') {
   const data: StoreData = {
     version: 1,
-    country: 'US',
+    country,
     profiles: [
       {
         id: 'a',
@@ -36,6 +36,9 @@ async function runFor(ms: number) {
 
 const tick = vi.spyOn(Ticker.prototype, 'tick');
 let play: ReturnType<typeof vi.spyOn>;
+
+/** The cycle line of the loop. */
+const meta = () => document.querySelector('.loop-meta')?.textContent ?? '';
 
 /** Starts a US infant run and reaches the choking loop. */
 async function openLoop() {
@@ -62,7 +65,7 @@ async function openCpr() {
 beforeEach(() => {
   localStorage.clear();
   resetVoicePlayer();
-  seedInfantUS();
+  seedInfant();
   vi.useFakeTimers({ shouldAdvanceTime: true });
   tick.mockClear();
   play = vi.spyOn(HTMLMediaElement.prototype, 'play');
@@ -125,12 +128,63 @@ describe('maneuver loop screen', () => {
     expect(screen.getByText(/checked by a doctor/)).toBeInTheDocument();
   });
 
-  it('shows the caution of the loop with the action that has no note', async () => {
+  it('shows the caution once, on the first action, not on later actions or cycles', async () => {
     await openLoop();
+    expect(screen.queryByText(/Never sweep blindly/)).not.toBeInTheDocument();
     await runFor(SETUP_HOLD_MS);
     expect(screen.getByText(/Never sweep blindly/)).toBeInTheDocument();
+    await expectCautionOnce();
+  });
+
+  it('shows the caution once per loop in the UK, beside the note of the action', async () => {
+    localStorage.clear();
+    seedInfant('UK');
+    await openLoop();
+    expect(screen.queryByText(/Never sweep blindly/)).not.toBeInTheDocument();
+    await runFor(SETUP_HOLD_MS);
+    expect(screen.getByText(/Never sweep blindly/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Check the mouth after each blow/),
+    ).toBeInTheDocument();
+    await expectCautionOnce();
+  });
+
+  it('every maneuver caution can show in all nine protocols (first action, not setup)', () => {
+    const files = import.meta.glob('../../data/protocols/*/*.json', {
+      eager: true,
+    }) as Record<
+      string,
+      { default: { graph: { nodes: Array<Record<string, unknown>> } } }
+    >;
+    expect(Object.keys(files)).toHaveLength(9);
+    for (const [path, mod] of Object.entries(files)) {
+      const withCaution = mod.default.graph.nodes.filter(
+        (n) => n.kind === 'maneuver' && n.caution,
+      );
+      expect(withCaution.length, path).toBeGreaterThan(0);
+      for (const n of withCaution)
+        expect((n.actions as unknown[]).length, path).toBeGreaterThan(0);
+    }
   });
 });
+
+/** Walks the loop into cycle 3: the caution, already shown once, never comes back. */
+async function expectCautionOnce() {
+  let shows = 1;
+  let shown = true;
+  const parts = new Set<string>();
+  for (let i = 0; i < 400 && !/Cycle 3,/.test(meta()); i++) {
+    await runFor(250);
+    const now = !!screen.queryByText(/Never sweep blindly/);
+    if (now && !shown) shows++;
+    shown = now;
+    parts.add(screen.getByRole('heading', { level: 3 }).textContent ?? '');
+  }
+  expect(meta()).toMatch(/Cycle 3,/);
+  expect(parts.size).toBeGreaterThanOrEqual(3);
+  expect(shown).toBe(false);
+  expect(shows).toBe(1);
+}
 
 describe('automatic CPR screen', () => {
   it('counts compressions with a tick each, then the breaths, then compressions again, with no taps', async () => {

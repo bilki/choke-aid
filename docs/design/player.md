@@ -31,7 +31,7 @@ Clips are loaded with `fetch()` into a Blob and played from an object URL. The s
 
 - A setup step ends when its voice clip ends, or after `SETUP_HOLD_MS` when the voice is muted or the clip is missing.
 - Then one soft tick (`tick({ soft: true })`, lower and quieter) and one count every `COUNT_INTERVAL_MS`. The count waits while a clip plays, so the voice and the ticks do not overlap. After the last count the next action starts.
-- One note per screen, so it never scrolls: the part's own note, or else the loop `caution`. The caution is voiced once per loop, the first time it shows.
+- The screen shows the part's own note (if any) and, once per loop, the loop `caution`: on the first action screen (not setup), after the note, and voiced after the action clip. Later actions and cycles show only their own note. At most two short lines. It stays in the data (`caution`). The blind-sweep advice is no longer repeated in action notes; it stays in the `u-look` step note.
 - A clip that never ends is stopped after `VOICE_WAIT_MAX_MS` (20 s, longer than any real clip), so the loop cannot stall.
 - **Back asks first.** On a loop or CPR screen Back opens `BackConfirm` in the Back row: "Leave this step?" with Stay (default focus, primary) and Leave. The screen keeps running underneath (timers, ticks, counters, exits, mute). Stay or Escape closes it and gives the focus back to Back. Only Leave dispatches `back`. The question belongs to the history it was opened on, like the restart question, so it closes on any move. It replaces Back and Start over while open, so the row keeps its height. `role="alertdialog"`, named by the question. Other steps keep one tap Back.
 

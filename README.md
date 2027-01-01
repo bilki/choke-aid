@@ -18,7 +18,7 @@ Hands free loops: the choking maneuvers and CPR run on one screen each with no t
 
 UI redesign: one HIG-inspired visual language for iOS and Android (design tokens, system font, grouped lists, sheet, button hierarchy, dark surfaces), see [docs/design/ui-redesign.md](docs/design/ui-redesign.md).
 
-Phase 4 (Guide) is delivered and not verified on real devices: an illustrated storyboard built from the protocol files (age band selector, signs, steps, rhythm, what not to do, country notes, sources, deep links), static frames, no animation, light and dark, works offline. The same notice (not medical advice, pending clinician review) is shown on it. See [docs/design/guide.md](docs/design/guide.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
+Phase 4 (Guide) is delivered and not verified on real devices: an illustrated storyboard built from the protocol files (age band selector, signs, steps, rhythm, what not to do, country notes, sources, deep links), static frames with light CSS motion that reduced motion turns off, light and dark, works offline. The same notice (not medical advice, pending clinician review) is shown on it. See [docs/design/guide.md](docs/design/guide.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Development
 
