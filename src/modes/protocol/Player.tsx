@@ -13,7 +13,7 @@ import ManeuverScreen from './ManeuverScreen';
 import MuteToggle from './MuteToggle';
 import { createPlayer } from './player';
 
-/** One protocol step per screen: animation, text, rhythm aid, actions. */
+/** One protocol step per screen: illustration, text, rhythm aid, actions. */
 export default function Player({
   file,
   country,
@@ -188,7 +188,13 @@ export default function Player({
   return (
     <Frame
       kind={node.kind}
-      animation={node.animation}
+      art={{
+        animation: node.animation,
+        band: group,
+        country,
+        nodeId: node.id,
+        role: 'step',
+      }}
       text={node.text}
       notes={node.note ? [node.note] : []}
       headingRef={headingRef}

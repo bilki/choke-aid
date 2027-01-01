@@ -5,7 +5,7 @@ import {
   load,
   problems,
   reachable,
-  animationShown,
+  illustrationShown,
   seed,
   setScale,
   shown,
@@ -57,9 +57,9 @@ for (const f of FILES) {
                 for (const e of document.querySelectorAll('.protocol *'))
                   if (e.scrollTop) e.scrollTop = 0;
               });
-              // At the largest scales the animation gives way to the text.
-              if (scale >= 200 && (await animationShown(page)))
-                list.push('animation still shown at 200%');
+              // At the largest scales the illustration gives way to the text.
+              if (scale >= 200 && (await illustrationShown(page)))
+                list.push('illustration still shown at 200%');
             }
             for (const p of list) failures.push(`${label}: ${p}`);
           };

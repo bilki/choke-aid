@@ -2,7 +2,7 @@ import { useT } from '../../i18n/useT';
 
 /**
  * Floating voice mute. Muting stops the voice only: the tick is never muted.
- * Placed by CSS in the animation zone corner, out of the flow, so it never
+ * Placed by CSS in the illustration zone corner, out of the flow, so it never
  * shifts the layout. The icon shape (waves or a cross) shows the state, not
  * only the colour.
  */

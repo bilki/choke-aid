@@ -1,14 +1,15 @@
 import type { ReactNode, RefObject } from 'react';
-import { StepAnimation } from '../../animation/StepAnimation';
+import { artFor, type ArtQuery } from '../../illustrations/frames';
+import { StepIllustration } from '../../illustrations/StepIllustration';
 
 /**
- * The one screen layout of every protocol step: animation (shrinks first),
+ * The one screen layout of every protocol step: illustration (shrinks first),
  * text and notes, an optional counter, the answer buttons, then the small
- * Back / Start over row. The mute toggle floats in the animation corner.
+ * Back / Start over row. The mute toggle floats in the illustration corner.
  */
 export default function Frame({
   kind,
-  animation,
+  art,
   text,
   notes,
   headingRef,
@@ -19,7 +20,7 @@ export default function Frame({
   secondary,
 }: {
   kind: string;
-  animation: string;
+  art: ArtQuery;
   text: string;
   notes: string[];
   headingRef: RefObject<HTMLHeadingElement | null>;
@@ -30,14 +31,19 @@ export default function Frame({
   exits?: boolean;
   secondary: ReactNode;
 }) {
+  const hasArt = artFor(art) !== null;
   return (
-    <div className={`player${exits ? ' player-hands-free' : ''}`}>
+    <div
+      className={`player${exits ? ' player-hands-free' : ''}${hasArt ? '' : ' player-no-media'}`}
+    >
       <div className="player-info">
-        {/* Floats in the animation corner, out of the flow. */}
+        {/* Floats in the illustration corner, out of the flow. */}
         {toggle}
-        <div className="player-media">
-          <StepAnimation id={animation} />
-        </div>
+        {hasArt && (
+          <div className="player-media">
+            <StepIllustration {...art} />
+          </div>
+        )}
         <div className="player-text">
           {/* Changes with the action or phase, never with a count. */}
           <div aria-live="polite" aria-atomic="true">

@@ -7,7 +7,7 @@ import type { Page } from '@playwright/test';
  * font sizes. The STRICT tier must fit with no document scroll, no inner scroll
  * region and every button fully visible. The DEGRADED tier (landscape at 160%
  * and everything at 200%) may scroll inside the player but must keep the
- * emergency bar visible, hide the animation, clip no text and keep every
+ * emergency bar visible, hide the illustration, clip no text and keep every
  * control reachable.
  */
 
@@ -271,9 +271,9 @@ export async function reachable(page: Page): Promise<string[]> {
   });
 }
 
-export const animationShown = (page: Page) =>
+export const illustrationShown = (page: Page) =>
   page.evaluate(() => {
-    const a = document.querySelector('.player-media .step-animation');
+    const a = document.querySelector('.player-media .step-illustration');
     if (!a) return false;
     const r = a.getBoundingClientRect();
     return getComputedStyle(a).display !== 'none' && r.height > 0;

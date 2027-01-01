@@ -184,20 +184,19 @@ export default function CprScreen({
   return (
     <Frame
       kind="cpr"
-      animation={breathing ? node.breathPhase.animation : node.animation}
+      art={{
+        animation: breathing ? node.breathPhase.animation : node.animation,
+        band: group,
+        country,
+        nodeId: node.id,
+        role: 'action',
+      }}
       text={breathing ? node.breathPhase.text : node.text}
       notes={notes}
       headingRef={headingRef}
       toggle={toggle}
       exits
-      aid={
-        <CprAid
-          node={node}
-          counter={c}
-          elapsedMs={state.elapsedMs}
-          running={ready}
-        />
-      }
+      aid={<CprAid node={node} counter={c} elapsedMs={state.elapsedMs} />}
       actions={
         <ExitButtons
           recovered={{
