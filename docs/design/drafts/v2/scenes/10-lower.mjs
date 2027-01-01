@@ -129,7 +129,7 @@ export function build(theme) {
       f: add(chest, [-18, -2]),
     },
     caption: {
-      en: 'Not responding? Lower them gently onto their back.',
+      en: 'Not responding? Lay them on their back on a firm, flat surface.',
       es: '¿No responde? Túmbala con cuidado en el suelo, boca arriba.',
     },
     groundY: G - 6,

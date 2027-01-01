@@ -98,7 +98,7 @@ export function build(theme) {
     inset: { cx: 650, cy: 160, r: 120, custom },
     caption: {
       en: 'Face up. Two thumbs on the lower breastbone.',
-      es: 'Boca arriba. Dos pulgares en el esternón inferior.',
+      es: 'Boca arriba. Dos pulgares en la mitad inferior del esternón.',
     },
     groundY: 900,
   };

@@ -112,7 +112,7 @@ Protocol step screen with a v2 frame and the real step text under it:
 ![Protocol step v2 in light mode.](mockups/protocol-step-v2-light.png)
 ![Protocol step v2 in dark mode.](mockups/protocol-step-v2-dark.png)
 
-The poster step texts come from the US protocol JSON. Step 3 of the child column merges the unresponsive and CPR nodes into one sentence, and the poster reuses the placeholders listed under "Placeholder strings".
+The poster step texts come from the US protocol JSON. The v2 poster's second column now splits the unresponsive and CPR nodes into steps 3 and 4. Step 4 gives the child and adult CPR wording side by side and shows the adult frame, so no child one hand picture exists. The poster reuses the placeholders listed under "Placeholder strings".
 
 ### v2 accuracy notes
 
@@ -120,10 +120,12 @@ The poster step texts come from the US protocol JSON. Step 3 of the child column
 - Infant chest thrusts (frames 5 and 6) follow the app, which resolves to two thumbs encircling the chest (ERC style). They are not the two fingers technique, and AHA 2025 prefers the heel of one hand for choking infants (`docs/research/decisions-us.md`). A clinician should confirm the choice.
 - No "Wrong" variants (crossed-out mistakes) were drawn. Sourced mistakes are listed in the notes if a later pass wants them.
 - The child one hand CPR variant is not drawn. Frame 9 shows an adult casualty.
-- Frames 3 to 5 are cropped at the knees, so shoes only show in frame 1 and 10. Frame 2 caption says 911 in the text layer only.
+- Frames 3 to 5 are cropped at the knees, so shoes only show in frame 1 and 10. Frame 2 captioned EN PNGs print "Call 911" (US text). The figure itself shows no number, so for UK or ES use the `-notext` file and supply the number from app text.
 
 ### v2 limitations
 
+- Spanish captions are only rendered for frames 3 to 5 and 7 to 9, to keep the committed PNG size down. Scenes 1, 2, 6, 10 and 11 hold ES captions but `build.mjs` does not emit `-es` files for them. Frame 3 ES says "cabeza" (head) because the ES node says so where the US text says jaw.
+- The frame 10 EN caption uses the US `u-lay` wording. The ES caption keeps the ES node wording ("con cuidado").
 - Still hand made vector code, not professional illustration. Bodies are stiff tubes without waist or bust, three quarter view only narrows the torso, sleeves and trouser hems are simple.
 - Hands under about 25 px tall clog with outline, so hand position is only reliable in the magnifier close-ups. Frame 8 fist is only readable in its close-up.
 - Infant anatomy is the weakest part: the baby head is large with cartoonish eyes, the forearm in frame 3 is hidden under the baby and the baby arm bunches at the jaw hand. Jaw hold and two thumb close-ups are schematic.
