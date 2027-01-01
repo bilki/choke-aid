@@ -4,10 +4,18 @@
 import { figure } from '../figure.mjs';
 import { add, mul, dir } from '../geom.mjs';
 import { SKIN } from '../palette.mjs';
-import { topChest } from '../holds.mjs';
-import { forceArrow, ghost } from '../scene.mjs';
+import { topChest, sideThumbs } from '../holds.mjs';
+import { forceArrow } from '../scene.mjs';
 import { solveHand } from './hold.mjs';
-import { newScene, chair, mayaPose, MAYA, BEBE, SB } from './common.mjs';
+import {
+  newScene,
+  chair,
+  mayaPose,
+  depthGauge,
+  MAYA,
+  BEBE,
+  SB,
+} from './common.mjs';
 import { babySupine } from './baby.mjs';
 import { makeKit } from '../draw.mjs';
 
@@ -57,11 +65,10 @@ export function build(theme) {
   );
   figure(kA, MAYA, pose, { view: 'side' });
   flush();
-  // ghost: the hand one step up (start of the push)
-  const up = add(mul(nUp, 34), [14, 0]);
-  const gp = mayaPose({ near: arm(add(wrist, up), rel) });
-  figure(kA, MAYA, gp, { view: 'side', only: ['near'] });
-  const gh = ghost(ctx.flush());
+  // the thumbs on top of the hand, so they read in the main scene
+  sideThumbs(kA, { tip: chest, u: su, up: nUp, skin: MAYA.skin, size: 1 });
+  flush();
+  const gh = depthGauge(theme, 700, 330, BEBE.top);
   const arrow = forceArrow(
     [
       add(chest, add(mul(nUp, 118), [48, 0])),

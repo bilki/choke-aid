@@ -3,6 +3,7 @@
 import { makeCtx, makeKit, solid, thin, blob, floorShadow } from '../draw.mjs';
 import { CHARS } from '../palette.mjs';
 import { mix } from '../geom.mjs';
+import { RED } from '../scene.mjs';
 
 export const MAYA = CHARS.maya;
 export const BEBE = CHARS.bebe;
@@ -90,3 +91,19 @@ export function mayaPose(arms = {}, extra = {}) {
 }
 
 export { solid, thin, blob, makeKit };
+
+// Depth cue: side profile of a chest with the top third pressed down by a red
+// arrow. No numbers. (gx, gy) is the top left corner of the chest block.
+export function depthGauge(theme, gx, gy, fill, w = 78, h = 66) {
+  const edge = theme.name === 'dark' ? '#ffffff' : '#1f2a44';
+  const t = h / 3;
+  const cx = gx + w / 2;
+  return (
+    `<g><rect x="${gx}" y="${gy}" width="${w}" height="${h}" rx="14" fill="${fill}" stroke="${edge}" stroke-width="3"/>` +
+    `<rect x="${gx + 3}" y="${gy + 3}" width="${w - 6}" height="${t - 3}" rx="9" fill="${RED}" fill-opacity="0.32"/>` +
+    `<path d="M ${gx - 6} ${gy + t} L ${gx + w + 6} ${gy + t}" stroke="${RED}" stroke-width="3.2" stroke-dasharray="7 5"/>` +
+    `<path d="M ${cx} ${gy - 34} L ${cx} ${gy + 8}" stroke="#fff" stroke-width="13" stroke-linecap="round"/>` +
+    `<path d="M ${cx} ${gy - 34} L ${cx} ${gy + 8}" stroke="${RED}" stroke-width="7" stroke-linecap="round"/>` +
+    `<path d="M ${cx - 12} ${gy + 2} L ${cx} ${gy + 20} L ${cx + 12} ${gy + 2} Z" fill="${RED}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></g>`
+  );
+}

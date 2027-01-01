@@ -1,7 +1,6 @@
 // Frame 2: call emergency services on speaker while the hold continues.
 import { forearmHold } from './hold.mjs';
 import { xf, rad } from '../geom.mjs';
-import { THEMES } from '../palette.mjs';
 
 const path = (pts) =>
   'M' +
@@ -81,21 +80,19 @@ export function waves(theme, cx, cy, s = 1) {
 }
 
 export function build(theme) {
+  // the phone stands upright in the free hand, in front of her chest, speaker on
+  const px = 414;
+  const py = 258;
   const h = forearmHold(theme, {
     near: () => ({
-      wrist: [384, 292],
-      bend: [-0.4, 1],
-      hand: { pose: 'flat', rel: 38 },
+      wrist: [px - 4, py + 50],
+      bend: 'back',
+      hand: { pose: 'fist', rel: -20 },
     }),
+    midExtra: (hh) => hh.ctx.body.push(phone(theme, px, py - 6, -82, 1.7)),
   });
   h.run();
-  const px = 424;
-  const py = 268;
-  const main =
-    h.layers.join('') +
-    phone(theme, px, py, -6, 1.25) +
-    waves(theme, px + 62, py - 16, 1);
-  void THEMES;
+  const main = h.layers.join('') + waves(theme, px + 34, py - 52, 0.85);
   return {
     defs: h.ctx.defsSvg(),
     main,

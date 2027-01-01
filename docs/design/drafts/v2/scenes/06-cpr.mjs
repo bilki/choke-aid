@@ -4,10 +4,18 @@
 import { figure, standHip } from '../figure.mjs';
 import { add, mul, dir, mix } from '../geom.mjs';
 import { topChest } from '../holds.mjs';
-import { forceArrow, RED } from '../scene.mjs';
+import { forceArrow } from '../scene.mjs';
 import { solveHand } from './hold.mjs';
 import { THUMB_TIP } from './05-thrusts.mjs';
-import { newScene, mayaPose, MAYA, BEBE, SB, SA } from './common.mjs';
+import {
+  newScene,
+  mayaPose,
+  depthGauge,
+  MAYA,
+  BEBE,
+  SB,
+  SA,
+} from './common.mjs';
 import { babySupine } from './baby.mjs';
 import { makeKit, solid, thin, floorShadow } from '../draw.mjs';
 
@@ -103,17 +111,7 @@ export function build(theme) {
     head: 1.9,
     theme,
   });
-  // depth gauge: side profile of the chest, the top third pressed down
-  const gx = 700;
-  const gy = 300;
-  const edge = theme.name === 'dark' ? '#ffffff' : '#1f2a44';
-  const gauge =
-    `<g><rect x="${gx}" y="${gy}" width="78" height="66" rx="14" fill="${BEBE.top}" stroke="${edge}" stroke-width="3"/>` +
-    `<rect x="${gx + 3}" y="${gy + 3}" width="72" height="20" rx="9" fill="${RED}" fill-opacity="0.32"/>` +
-    `<path d="M ${gx - 6} ${gy + 22} L ${gx + 84} ${gy + 22}" stroke="${RED}" stroke-width="3.2" stroke-dasharray="7 5"/>` +
-    `<path d="M ${gx + 39} ${gy - 34} L ${gx + 39} ${gy + 8}" stroke="#fff" stroke-width="13" stroke-linecap="round"/>` +
-    `<path d="M ${gx + 39} ${gy - 34} L ${gx + 39} ${gy + 8}" stroke="${RED}" stroke-width="7" stroke-linecap="round"/>` +
-    `<path d="M ${gx + 27} ${gy + 2} L ${gx + 39} ${gy + 20} L ${gx + 51} ${gy + 2} Z" fill="${RED}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></g>`;
+  const gauge = depthGauge(theme, 700, 300, BEBE.top);
   const kI = makeKit(ctx, 150);
   topChest(kI, {
     x: 0,

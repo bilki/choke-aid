@@ -1,3 +1,4 @@
 # SVG sources are regenerated: node docs/design/drafts/v2/build.mjs and kit-sheet.mjs
 frames/*.svg
 kit-*.svg
+_zoom.mjs

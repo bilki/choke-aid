@@ -2,7 +2,8 @@
 // thigh, head lower than the chest, jaw held between thumb and fingers.
 import { forearmHold } from './hold.mjs';
 import { forceArrow } from '../scene.mjs';
-import { MAYA } from './common.mjs';
+import { MAYA, BEBE } from './common.mjs';
+import { jawInset } from './inset-jaw.mjs';
 
 export function build(theme) {
   const h = forearmHold(theme, {
@@ -30,7 +31,9 @@ export function build(theme) {
       ],
       { w: 11, head: 2.0, theme },
     );
+  const custom = jawInset(h.ctx, theme);
   void MAYA;
+  void BEBE;
   void lvl;
   return {
     defs: h.ctx.defsSvg(),
@@ -38,7 +41,7 @@ export function build(theme) {
     over: guide,
     number: 3,
     ring: jaw,
-    inset: { cx: 650, cy: 160, r: 118, z: 1.7, f: [hc[0] - 4, hc[1] + 26] },
+    inset: { cx: 650, cy: 160, r: 118, custom },
     caption: {
       en: 'Face down, head lower. Support the jaw.',
       es: 'Boca abajo, cabeza más baja. Sujeta la cabeza.',

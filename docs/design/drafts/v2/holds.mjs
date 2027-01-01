@@ -236,3 +236,35 @@ export function topChest(k, { x, y, size = 1, top, trim, skin, theme }) {
   );
   return thumbsEncircle(k, { x, y: y + 0.16 * Sc, size, half: 0.58, skin });
 }
+
+// Two thumbs lying side by side on a chest, seen from the side. `tip` is the
+// thumb tip on the skin, `u` the unit direction the thumbs point in (toward the
+// baby's head) and `up` the unit normal away from the chest. The far thumb is
+// drawn first, slightly darker and offset, the near thumb on top with its nail.
+export function sideThumbs(k, { tip, u, up, skin, size = 1 }) {
+  const Sc = k.S * size;
+  const thumb = (t, lift, base, tone) => {
+    const a = add(add(tip, mul(up, lift)), mul(u, -0.5 * Sc));
+    const b = add(tip, mul(up, lift * 0.35));
+    const samples = roundPoly(
+      [add(a, mul(t, 1)), add(b, mul(t, 1))],
+      1,
+      Math.max(1, 0.05 * Sc),
+    );
+    const rb = ribbon(samples, [
+      [0, 0.085 * Sc],
+      [1, 0.068 * Sc],
+    ]);
+    solid(k, [{ poly: rb.poly, rb }], base, { shade: 0.9 });
+    const n = rb.c.length - 1;
+    const c = sub(rb.c[n], mul(rb.tg[n], rb.rl[n] * 0.7));
+    blob(
+      k,
+      ellipse(c, rb.rl[n] * 0.7, rb.rl[n] * 0.55, 14, angOf([0, 0], u)),
+      mix(tone, '#ffffff', 0.55),
+    );
+  };
+  const off = add(mul(up, 0.1 * Sc), mul(u, -0.08 * Sc));
+  thumb(off, 0.2 * Sc, mix(skin.base, '#2a1a3d', 0.18), skin.base);
+  thumb([0, 0], 0.22 * Sc, skin.base, skin.base);
+}

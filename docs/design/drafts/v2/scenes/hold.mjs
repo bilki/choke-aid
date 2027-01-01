@@ -58,7 +58,7 @@ export const solveHeel = (theme, armOf, target, abs, size = 1) =>
   solveHand(theme, armOf, target, abs, HEEL_CONTACT, { size });
 
 // Stage the hold. `near(h)` returns the free arm spec once the baby is placed.
-export function forearmHold(theme, { near, babyTweak = {} }) {
+export function forearmHold(theme, { near, babyTweak = {}, midExtra = null }) {
   const { ctx, kA, kB } = newScene(theme);
   const layers = [];
   const flush = () => layers.push(ctx.flush());
@@ -77,6 +77,7 @@ export function forearmHold(theme, { near, babyTweak = {} }) {
         figure(kA, MAYA, pose, { view: 'side', only: ['far'] });
         figure(kB, BEBE, baby, { view: 'side' });
         jawHold(kB, { T: bh.T, skin: SKIN.medium });
+        if (midExtra) midExtra(h);
         flush();
       },
     },
