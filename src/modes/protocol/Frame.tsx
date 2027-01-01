@@ -1,5 +1,5 @@
 import type { ReactNode, RefObject } from 'react';
-import { resolveFrame, type ArtQuery } from '../../illustrations/frames';
+import { artFor, type ArtQuery } from '../../illustrations/frames';
 import { StepIllustration } from '../../illustrations/StepIllustration';
 
 /**
@@ -31,7 +31,7 @@ export default function Frame({
   exits?: boolean;
   secondary: ReactNode;
 }) {
-  const hasArt = resolveFrame(art).kind === 'frame';
+  const hasArt = artFor(art) !== null;
   return (
     <div
       className={`player${exits ? ' player-hands-free' : ''}${hasArt ? '' : ' player-no-media'}`}

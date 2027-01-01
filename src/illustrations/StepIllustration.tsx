@@ -1,6 +1,6 @@
 import { useT } from '../i18n/useT';
 import type { TranslationKey } from '../i18n/dictionary';
-import { frameUrl, resolveFrame, type ArtQuery } from './frames';
+import { artFor, type ArtQuery } from './frames';
 
 /**
  * Static storyboard frame of a protocol step. Renders nothing when there is no
@@ -8,7 +8,7 @@ import { frameUrl, resolveFrame, type ArtQuery } from './frames';
  * image or an empty box.
  *
  * Accessibility: the frame is content, not decoration. The step text says what
- * to do, the alt text says what the drawing shows (hand position, body
+ * to do, the alt text, keyed by frame, says what the drawing shows (hand position, body
  * position), which the text does not always spell out. The art has no text in
  * it. The dark file is chosen by the browser through prefers-color-scheme.
  */
@@ -18,20 +18,17 @@ export function StepIllustration({
   ...query
 }: ArtQuery & { className?: string; lazy?: boolean }) {
   const t = useT();
-  const result = resolveFrame(query);
-  if (result.kind === 'fallback') return null;
-  const light = frameUrl(result.frame, 'light');
-  if (!light) return null;
-  const dark = frameUrl(result.frame, 'dark') ?? light;
+  const art = artFor(query);
+  if (!art) return null;
   return (
     <picture
       className={`step-illustration ${className}`.trim()}
-      data-frame={result.frame}
+      data-frame={art.frame}
     >
-      <source srcSet={dark} media="(prefers-color-scheme: dark)" />
+      <source srcSet={art.dark} media="(prefers-color-scheme: dark)" />
       <img
-        src={light}
-        alt={t(`anim-${query.animation}` as TranslationKey)}
+        src={art.light}
+        alt={t(`frame-${art.frame}` as TranslationKey)}
         width={800}
         height={600}
         decoding="async"

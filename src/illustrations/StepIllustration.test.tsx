@@ -20,7 +20,7 @@ describe('StepIllustration', () => {
     expect(pic).toHaveAttribute('data-frame', 'abdominal-thrusts');
     const img = pic.querySelector('img')!;
     expect(img.getAttribute('src')).toMatch(/abdominal-thrusts-light.*\.webp$/);
-    expect(img.alt).toBe(dictionaries.en['anim-abdominal-thrusts']);
+    expect(img.alt).toBe(dictionaries.en['frame-abdominal-thrusts']);
     expect(img.alt.length).toBeGreaterThan(20);
     expect(pic.querySelector('source')).toHaveAttribute(
       'media',
@@ -48,6 +48,7 @@ describe('StepIllustration', () => {
 
   it.each([
     ['none', 'step'],
+    ['cough-encourage', 'step'],
     ['rescue-breaths', 'step'],
     ['recovered', 'step'],
     ['help-arrives', 'step'],

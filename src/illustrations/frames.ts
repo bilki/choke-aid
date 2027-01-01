@@ -76,8 +76,11 @@ export function resolveFrame(q: ArtQuery): FrameResult {
       return fallback('Node has no art');
     case 'check-response':
     case 'check-breathing':
-    case 'cough-encourage':
       return frame('check');
+    case 'cough-encourage':
+      return fallback(
+        'The check frame shows a person who cannot make a sound; this node says they cough strongly and should be left alone',
+      );
     case 'call-emergency':
       return frame('call');
     case 'back-blows-infant':
@@ -125,4 +128,27 @@ const urls = import.meta.glob('../assets/illustrations/*.webp', {
 /** URL of a frame asset, or undefined when the file is missing from the bundle. */
 export function frameUrl(key: FrameKey, theme: Theme): string | undefined {
   return urls[`../assets/illustrations/${key}-${theme}.webp`];
+}
+
+export interface Art {
+  frame: FrameKey;
+  light: string;
+  dark: string;
+}
+
+/**
+ * The frame to show for a query, or null when there is a fallback or the
+ * file is missing from the bundle. The one check shared by the renderer and
+ * the layout that decides whether to reserve a media box.
+ */
+export function artFor(q: ArtQuery): Art | null {
+  const result = resolveFrame(q);
+  if (result.kind === 'fallback') return null;
+  const light = frameUrl(result.frame, 'light');
+  if (!light) return null;
+  return {
+    frame: result.frame,
+    light,
+    dark: frameUrl(result.frame, 'dark') ?? light,
+  };
 }

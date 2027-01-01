@@ -1,3 +1,4 @@
+import { dictionaries } from '../i18n/dictionary';
 import { protocolEntries } from '../data/loader';
 import type { ProtocolFile } from '../data/schema';
 import type { AnimationId } from './ids';
@@ -130,5 +131,35 @@ describe('illustration frame mapping', () => {
       if (r.kind === 'frame') used.add(r.frame);
     }
     for (const key of FRAME_KEYS) expect(used.has(key), key).toBe(true);
+  });
+
+  it('has an EN and ES alt text for every frame, and no stale animation alt keys', () => {
+    for (const lang of ['en', 'es'] as const) {
+      const dict = dictionaries[lang] as Record<string, string>;
+      for (const key of FRAME_KEYS)
+        expect(dict[`frame-${key}`]?.length, `${lang} ${key}`).toBeGreaterThan(
+          40,
+        );
+      expect(Object.keys(dict).filter((k) => k.startsWith('anim-'))).toEqual(
+        [],
+      );
+    }
+  });
+
+  it('describes a distinct drawing per frame and never says one hand for the two-hand frame', () => {
+    const alts = FRAME_KEYS.map((k) => dictionaries.en[`frame-${k}`]);
+    expect(new Set(alts).size).toBe(FRAME_KEYS.length);
+    expect(dictionaries.en['frame-cpr-adult']).not.toMatch(/one hand/i);
+    expect(dictionaries.en['frame-forearm']).not.toMatch(/blow|strik/i);
+  });
+
+  it('does not show the silent choking frame for a person who is coughing', () => {
+    expect(
+      resolveFrame({
+        animation: 'cough-encourage',
+        band: 'older',
+        country: 'US',
+      }).kind,
+    ).toBe('fallback');
   });
 });
