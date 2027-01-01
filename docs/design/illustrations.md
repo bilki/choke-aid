@@ -9,7 +9,7 @@ The Protocol and Guide show static, text-free storyboard frames. There is no ani
 - Drafts: `docs/design/drafts/v2` (scene code in `scenes/*`, accuracy notes in `ACCURACY-NOTES.md`). They are original work of this repository. No third party art is used.
 - `npm run illustrations` (`scripts/illustrations.mjs`, sharp) renders the text-free variants, light and dark, to `src/assets/illustrations/<frame>-<light|dark>.webp`. 800x600 (4:3), quality 78, about 24 KiB each, 22 files, 528 KiB. The output is deterministic. The in-art step badge is removed because the app shows its own step counter. Magnifier close-ups, red arrows and dashed motion ghosts stay in the art.
 - Format: WebP. SVG was measured at 190 to 305 KiB per frame and rejected. `vite.config.ts` precaches `*.webp`.
-- Size: precache 3456.6 KiB before, 3963.4 KiB after (+506.8 KiB), budget 4700 KiB.
+- Size: precache (service worker, as `npm run build` reports) 3437.8 KiB before, 3944.5 KiB after (+506.8 KiB). `npm run size` measures the whole `dist` (3456.6 KiB before, 3963.4 KiB after) against the 4700 KiB budget.
 
 ## Code
 
@@ -19,7 +19,7 @@ The Protocol and Guide show static, text-free storyboard frames. There is no ani
 
 ## Accessibility decision
 
-Frames are content, not decoration. The step text says what to do. The alt text (dictionary keys `anim-<id>`, EN and ES) says what the drawing shows, such as hand position or head lower than body, which the text does not always state. The art has no text. Colour is never the only carrier (arrows and close-ups are shapes). The plate behind the frame is `--bg-grouped`, so the art sits well in both themes.
+Frames are content, not decoration. The step text says what to do. The alt text is keyed by frame (dictionary keys `frame-<key>`, EN and ES), not by animation id, so it describes the drawing that is shown, such as hand position or head lower than body, which the text does not always state. One animation id that maps to two frames (`back-blows-infant`: forearm setup and blow) gets two descriptions. Child CPR reuses the adult frame, so its alt describes an adult and two stacked hands; the child text ("one or two hands") is in the step text. `frames.test.ts` checks every frame has EN and ES alt text. The art has no text. Colour is never the only carrier (arrows and close-ups are shapes). The plate behind the frame is `--bg-grouped`, so the art sits well in both themes.
 
 ## Layout
 
@@ -38,6 +38,7 @@ Protocol: `.player-media` is a 4:3 box with `object-fit: contain`. It shrinks fi
 | `lay-on-back` for infant and child                                | The lowering frame shows an adult. Older band uses it.                                                                        |
 | `recovered`                                                       | No frame.                                                                                                                     |
 | `help-arrives`                                                    | The repeat frame says "keep cycling" while the node says the team takes over.                                                 |
+| `cough-encourage`                                                 | The check frame shows a person who cannot make a sound; the node says they cough strongly and are left alone.                 |
 | `none`                                                            | Decision nodes about age or pregnancy.                                                                                        |
 
 Other choices: child CPR reuses the adult frame (per the accuracy notes). The infant back blows setup uses the forearm frame and the action uses the back blows frame. The `repeat` frame is built but not shown anywhere yet (the Guide uses the protocol stop rule as text in a badge). The Guide signs cards (mild, severe) have no art. No frame differs by country today, because the art carries no numbers, durations or emergency numbers. The UK and ES technique differences are in `drafts/v2/ACCURACY-NOTES.md`.
