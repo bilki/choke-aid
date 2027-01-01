@@ -202,7 +202,7 @@
 /* Layout ------------------------------------------------------------- */
 
 /* The protocol route is a fixed column as tall as the screen. Only the
-   animation shrinks first. If text and buttons still do not fit (huge OS font
+   illustration shrinks first. If text and buttons still do not fit (huge OS font
    scale) the player region scrolls inside itself, the document never does. */
 body.mode-protocol .app-protocol {
   display: flex;
@@ -260,16 +260,38 @@ body.mode-protocol .app-protocol {
   container-type: size;
 }
 
-.player-media .step-animation {
+/* The frame is 4:3: it fills the region and is never cropped or stretched.
+   The plate shows only as letterbox bars, in both colour schemes. */
+.player-media {
+  border-radius: var(--radius-control);
+  background: var(--bg-grouped);
+}
+
+.player-media .step-illustration,
+.player-media .step-illustration img {
+  display: block;
   width: 100%;
   height: 100%;
-  max-width: none;
+}
+
+.player-media .step-illustration img {
+  object-fit: contain;
 }
 
 @container (max-height: 4.5rem) {
-  .player-media .step-animation {
+  .player-media .step-illustration {
     display: none;
   }
+}
+
+/* No accurate art for this step: no media region, so no gap. The text makes
+   room for the mute toggle, which floats in the top corner. */
+.player-no-media .player-text::before {
+  float: right;
+  /* The toggle is 44px whatever the font scale. */
+  width: 52px;
+  height: 46px;
+  content: '';
 }
 
 .player-text {
@@ -455,7 +477,7 @@ body.mode-protocol .app-protocol {
   min-height: 48px;
 }
 
-/* Loop aid: the counter, in one pulse, and the cycle line under it ------ */
+/* Loop aid: the counter and the cycle line under it. Nothing moves. ------ */
 
 .loop-aid {
   display: grid;
@@ -490,32 +512,11 @@ body.mode-protocol .app-protocol {
   line-height: 1.2;
 }
 
-.cpr-pulse {
-  box-sizing: border-box;
-  align-self: stretch;
-  justify-self: stretch;
-  border: 5px solid var(--tint);
-  border-radius: 999px;
-}
-
-.cpr-pulse-on {
-  animation: cpr-pulse var(--beat, 545ms) ease-out infinite;
-}
-
-.cpr-pulse-once {
-  animation: cpr-pulse 450ms ease-out 1 both;
-}
-
-/* Breath phase: a steady ring, not a beat, and a word instead of a count. */
-.cpr-pulse-hold {
-  opacity: 0.8;
-}
-
 .loop-breaths .loop-count {
   font-size: 1.125rem;
 }
 
-/* Floating voice mute: out of the flow, in the animation zone corner. ----- */
+/* Floating voice mute: out of the flow, in the illustration zone corner. ----- */
 
 /* The toggle's containing block is the player (portrait). */
 .player {
@@ -583,17 +584,6 @@ body.mode-protocol .app-protocol {
   overflow-wrap: break-word;
 }
 
-@keyframes cpr-pulse {
-  from {
-    transform: scale(1.2);
-    opacity: 1;
-  }
-  to {
-    transform: scale(1);
-    opacity: 0.6;
-  }
-}
-
 /* Roomy tier: a tall portrait screen (390x844 at 100% is 52rem) gets more
    air. A 640px phone at 130% is 31rem and never lands here. */
 @container proto (min-height: 44rem) and (orientation: portrait) {
@@ -639,12 +629,12 @@ body.mode-protocol .app-protocol {
   }
 }
 
-/* Portrait: little height left, so the animation goes. */
+/* Portrait: little height left, so the illustration goes. */
 @container proto (max-height: 30rem) and (orientation: portrait) {
   .player-media {
     display: none;
   }
-  /* No animation: the first lines of text make room for the toggle. */
+  /* No illustration: the first lines of text make room for the toggle. */
   .player-text::before {
     float: right;
     /* The toggle is 44px whatever the font scale. */
@@ -709,9 +699,6 @@ body.mode-protocol .app-protocol {
     min-width: 6.5rem;
     padding: 0 0.75rem;
   }
-  .cpr-pulse {
-    border-width: 4px;
-  }
   .start-heading {
     position: absolute;
     width: 1px;
@@ -733,7 +720,7 @@ body.mode-protocol .app-protocol {
   }
 }
 
-/* Landscape phones: animation and text on the left, the answers in their own
+/* Landscape phones: illustration and text on the left, the answers in their own
    column on the right. Back and Start over sit under the text, so the right
    column only ever holds the rhythm aid and the big buttons. */
 @media (orientation: landscape) and (max-height: 520px) {
@@ -974,7 +961,7 @@ body.mode-protocol .app-protocol {
   }
 }
 
-/* Landscape at large text: the animation gives way to the text. */
+/* Landscape at large text: the illustration gives way to the text. */
 @container proto (max-height: 14.5rem) and (orientation: landscape) {
   .player-media {
     display: none;
