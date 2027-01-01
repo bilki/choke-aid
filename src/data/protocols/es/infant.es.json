@@ -160,10 +160,9 @@
               }
             ],
             "text": "Da hasta 5 golpes secos entre los omóplatos con el talón de la mano.",
-            "spoken": "Da hasta 5 golpes secos entre los omóplatos con el talón de la mano. Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas.",
+            "spoken": "Da hasta 5 golpes secos entre los omóplatos con el talón de la mano.",
             "animation": "back-blows-infant",
             "count": 5,
-            "note": "Saca el objeto solo si lo ves con claridad. No metas los dedos a ciegas.",
             "sourceRefs": [0, 2, 5, 6]
           },
           {

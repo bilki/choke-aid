@@ -37,6 +37,9 @@ async function runFor(ms: number) {
 const tick = vi.spyOn(Ticker.prototype, 'tick');
 let play: ReturnType<typeof vi.spyOn>;
 
+/** The cycle line of the loop. */
+const meta = () => document.querySelector('.loop-meta')?.textContent ?? '';
+
 /** Starts a US infant run and reaches the choking loop. */
 async function openLoop() {
   const user = userEvent.setup();
@@ -125,10 +128,26 @@ describe('maneuver loop screen', () => {
     expect(screen.getByText(/checked by a doctor/)).toBeInTheDocument();
   });
 
-  it('shows the caution of the loop with the action that has no note', async () => {
+  it('shows the caution once, on the first action, not on later actions or cycles', async () => {
     await openLoop();
+    expect(screen.queryByText(/Never sweep blindly/)).not.toBeInTheDocument();
     await runFor(SETUP_HOLD_MS);
     expect(screen.getByText(/Never sweep blindly/)).toBeInTheDocument();
+    // Walk the loop into the third cycle: the caution never comes back.
+    let shows = 1;
+    let shown = true;
+    const parts = new Set<string>();
+    for (let i = 0; i < 400 && !/Cycle 3,/.test(meta()); i++) {
+      await runFor(250);
+      const now = !!screen.queryByText(/Never sweep blindly/);
+      if (now && !shown) shows++;
+      shown = now;
+      parts.add(screen.getByRole('heading', { level: 3 }).textContent ?? '');
+    }
+    expect(meta()).toMatch(/Cycle 3,/);
+    expect(parts.size).toBeGreaterThanOrEqual(3);
+    expect(shown).toBe(false);
+    expect(shows).toBe(1);
   });
 });
 

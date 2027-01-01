@@ -215,10 +215,10 @@
               }
             ],
             "text": "Give up to 5 firm blows between the shoulder blades with your palm heel.",
-            "spoken": "Give up to 5 firm blows between the shoulder blades with your palm heel. Check the mouth after each blow. Never sweep blindly with a finger.",
+            "spoken": "Give up to 5 firm blows between the shoulder blades with your palm heel. Check the mouth after each blow.",
             "animation": "back-blows-child",
             "count": 5,
-            "note": "Check the mouth after each blow. Never sweep blindly with a finger.",
+            "note": "Check the mouth after each blow.",
             "sourceRefs": [0, 1, 2, 3]
           },
           {

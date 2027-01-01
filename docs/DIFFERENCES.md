@@ -102,7 +102,7 @@ What is the same in all three countries: the sequence (cough or cry check, watch
 
 ### D-016 Mouth checks and force notes in back blow steps
 
-- What differs: UK back blow nodes carry the note "Look in the mouth after each blow" (SJA), and the UK child file adds "Use less force for a smaller child". ES back blow nodes carry the note "Si ves el objeto con claridad en la boca, sácalo" without saying after each blow. The US back blow nodes have no mouth note. All files have a separate "look in the mouth" step after the thrusts.
+- What differs: UK back blow nodes carry the note "Look in the mouth after each blow" (SJA), and the UK child file adds "Use less force for a smaller child". ES back blow actions have no note (the blind sweep caution of the loop is shown once per loop). The US back blow nodes have no mouth note. All files have a separate "look in the mouth" step after the thrusts.
 - How the app handles it: each country follows its sources.
 - Files: `back-blows` in all nine files, `uk/child.en.json`.
 
