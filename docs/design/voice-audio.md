@@ -2,7 +2,7 @@
 
 > **Content pending clinician review.** Nothing here is verified medical guidance.
 
-Every protocol node has a `spoken` string and an `animation` id. The app plays a bundled MP3 for `spoken`. It never uses device speech synthesis.
+Every protocol node has a `spoken` string and an `animation` (art) id. The app plays a bundled MP3 for `spoken`. It never uses device speech synthesis.
 
 ## Voices
 

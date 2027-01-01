@@ -30,19 +30,16 @@ The old `theme.css` and `index.css` are gone. Colours and contrast: [palette.md]
 
 390x844, light and dark, from `node scripts/screenshots.mjs <dir>` (after `npm run build`). Before is the previous main branch.
 
-| Screen         | Before                                              | After                                              |
-| -------------- | --------------------------------------------------- | -------------------------------------------------- |
-| Home           | ![](screenshots/before/home-light.png)              | ![](screenshots/after/home-light.png)              |
-| Home (dark)    | ![](screenshots/before/home-dark.png)               | ![](screenshots/after/home-dark.png)               |
-| Onboarding     | ![](screenshots/before/onboarding-child-light.png)  | ![](screenshots/after/onboarding-child-light.png)  |
-| Settings       | ![](screenshots/before/settings-light.png)          | ![](screenshots/after/settings-light.png)          |
-| Disclaimer     | ![](screenshots/before/disclaimer-light.png)        | ![](screenshots/after/disclaimer-dark.png)         |
-| Protocol start | ![](screenshots/before/protocol-start-light.png)    | ![](screenshots/after/protocol-start-light.png)    |
-| Protocol step  | ![](screenshots/before/protocol-step-light.png)     | ![](screenshots/after/protocol-step-light.png)     |
-| Maneuver loop  | ![](screenshots/before/protocol-maneuver-light.png) | ![](screenshots/after/protocol-maneuver-light.png) |
-| CPR (dark)     | ![](screenshots/before/protocol-cpr-dark.png)       | ![](screenshots/after/protocol-cpr-dark.png)       |
+| Screen         | Before                                             | After                                             |
+| -------------- | -------------------------------------------------- | ------------------------------------------------- |
+| Home           | ![](screenshots/before/home-light.png)             | ![](screenshots/after/home-light.png)             |
+| Home (dark)    | ![](screenshots/before/home-dark.png)              | ![](screenshots/after/home-dark.png)              |
+| Onboarding     | ![](screenshots/before/onboarding-child-light.png) | ![](screenshots/after/onboarding-child-light.png) |
+| Settings       | ![](screenshots/before/settings-light.png)         | ![](screenshots/after/settings-light.png)         |
+| Disclaimer     | ![](screenshots/before/disclaimer-light.png)       | ![](screenshots/after/disclaimer-dark.png)        |
+| Protocol start | ![](screenshots/before/protocol-start-light.png)   | ![](screenshots/after/protocol-start-light.png)   |
 
-All 36 files are in `screenshots/before` and `screenshots/after`.
+Protocol step, maneuver and CPR shots are in [illustrations.md](illustrations.md#screenshots) (the older ones showed the removed animations).
 
 ## Not verified
 

@@ -1,6 +1,6 @@
 # Guide
 
-The Guide is the "learn before it happens" screen. It is an illustrated, animated infographic that restates the Protocol content. Status: delivered and not verified on real devices or by a clinician. The screen shows the notice "not medical advice, pending clinician review".
+The Guide is the "learn before it happens" screen. It is an illustrated storyboard that restates the Protocol content. Status: delivered and not verified on real devices or by a clinician. The screen shows the notice "not medical advice, pending clinician review".
 
 ## Decisions
 
@@ -33,7 +33,7 @@ The JSON has no list of choking signs, so "Spot the signs" uses only the assess 
 - Informative art has a text alternative or sits next to its text; decorative art is `aria-hidden`. Colour is never the only carrier.
 - Visible focus, touch targets of at least 44px, rem units and safe-area insets.
 - No horizontal overflow at 360x640, 390x844, 412x915, 640x360 and 844x390, at 100, 130 and 160 percent root font size with a wide font. The check found two real overflows (grid columns with a fixed `minmax` minimum of 15rem and 8rem, and the 100-120 numeral). Both are fixed with `min(..., 100%)` and wrapping. The jump chip row scrolls sideways on purpose.
-- Reduced motion: no running animations, every item visible (e2e samples `getAnimations()` and computed styles).
+- No animation: e2e asserts no running animation and that frames load at 4:3.
 
 ## i18n
 
@@ -45,15 +45,15 @@ No network calls. The route chunk and its CSS are precached; e2e loads `#/guide`
 
 ## Performance
 
-Lazy chunk about 24 KiB JS and 11.6 KiB CSS. Animations use transform and opacity only and pause off screen and on a hidden tab. Reveal needs IntersectionObserver; without it, or with reduced motion, everything is shown at once (tested).
+Lazy chunk about 24 KiB JS and 11.6 KiB CSS. Frames are lazy loaded and precached. There is no scroll reveal and no IntersectionObserver.
 
-## Animations
+## Motion
 
-Listed with their motion in [animations.md](animations.md#guide-animations).
+None. Steps are static numbered storyboard panels (frame, then text), see [illustrations.md](illustrations.md). The repeat badge shows the protocol stop rule (`caution`) verbatim.
 
 ## Screenshots
 
-390x844, reduced motion (static end state), infant band, US. Regenerate with `npm run build && node scripts/screenshots.mjs docs/design/screenshots`.
+See [illustrations.md](illustrations.md#screenshots).
 
 |           | Light                                                 | Dark                                                |
 | --------- | ----------------------------------------------------- | --------------------------------------------------- |

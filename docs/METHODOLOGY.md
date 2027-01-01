@@ -102,7 +102,7 @@ Still required before any file's `reviewStatus` changes from `pending-clinician-
 - **Date accessed.** Every "accessed" date and every `contentDate` is 2026-12-31, taken from the sandbox clock (`date` returned Thu Dec 31 2026 UTC). The date is consistent with page dates read during the research (for example the Comunidad de Madrid press release of 2026-12-29 and Canal Salut updated 2026-11-13), but it could not be checked against an independent clock. A reviewer should confirm or replace the dates at sign off.
 - **Pages without a date.** Several sources (Sacramento County, AEPED, semFYC, the American Red Cross pages) show no publication or review date.
 - **Source age.** The Sacramento County choking page and KidsHealth pre-date the 2025 guidelines and teach abdominal thrusts only for children. The NHS and British Red Cross infant pages still teach two fingers. These were overridden where newer or supranational text exists (see [CONFLICTS.md](CONFLICTS.md)).
-- **Only three countries, three bands, English and Spanish.** Adults share the oldest band. No guide mode content, voice or animations (later phases).
+- **Only three countries, three bands, English and Spanish.** Adults share the oldest band. No guide mode content, voice or illustrations (later phases).
 - **Not covered:** suction anti-choking devices (no source recommends them), drowning, opioid or naloxone, AED operating steps, recovery position, choking prevention advice (belongs to Guide mode).
 - **Measurement units.** US files use inches with centimetres. Inch figures for the older band (2.4 inches) are conversions of a centimetre figure in the source.
 

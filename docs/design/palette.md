@@ -60,7 +60,7 @@ Primary is filled (tint), the default is a tinted fill (tint at 12%), plain is t
 
 ## Motion
 
-A `prefers-reduced-motion: reduce` rule in `src/styles/base.css` disables animations and transitions globally. The CPR pulse circle is not rendered at all with reduced motion: the counter number stays and the tick sound still works. Press states are a 120ms background or scale change.
+A `prefers-reduced-motion: reduce` rule in `src/styles/base.css` disables transitions and the sheet slide-in globally. The CPR screen has no pulse: the counter number changes and the tick sound is the beat. Press states are a 120ms background or scale change.
 
 ## Checks
 
