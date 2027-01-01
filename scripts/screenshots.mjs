@@ -41,10 +41,10 @@ async function shoot(page, scheme, name) {
   // Wait for the frames on screen (decoding is async and lazy ones load late).
   await page
     .waitForFunction(() =>
-      [...document.images]
+      [...globalThis.document.images]
         .filter((i) => {
           const r = i.getBoundingClientRect();
-          return r.bottom > 0 && r.top < innerHeight;
+          return r.bottom > 0 && r.top < globalThis.innerHeight;
         })
         .every((i) => i.complete && i.naturalWidth > 0),
     )
