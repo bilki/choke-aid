@@ -9,6 +9,8 @@ import { hand, thumbsEncircle, HAND_POSES } from './hand.mjs';
 import { head } from './head.mjs';
 import { figure, standHip, DIMS, HEAD_RATIO, mirrorPose } from './figure.mjs';
 import { floorShadow } from './draw.mjs';
+import { heelSide, jawHold, topChest } from './holds.mjs';
+import { xf } from './geom.mjs';
 
 const OUT = dirname(fileURLToPath(import.meta.url));
 
@@ -67,6 +69,46 @@ export function sheetHands(theme) {
   const w = cols * cw;
   const h = 2 * ch + 40;
   return svgWrap(w, h, theme, ctx.flush() + txt, ctx);
+}
+
+// Kit extensions added for the infant frames: side heel of hand, jaw hold, top
+// view of two thumbs encircling.
+export function sheetHolds(theme) {
+  const ctx = makeCtx(theme, 'o');
+  const k = makeKit(ctx, 150);
+  let txt = '';
+  heelSide(k, { x: 60, y: 120, angle: 20, size: 1.4, skin: SKIN.medium });
+  txt += label(theme, 150, 305, 'heel of hand, side view');
+  const kb = makeKit(ctx, 110);
+  const hx = 480;
+  const hy = 150;
+  head(kb, {
+    x: hx,
+    y: hy,
+    angle: 96,
+    facing: 1,
+    yaw: 40,
+    expr: 'worried',
+    ch: CHARS.bebe,
+    kind: 'infant',
+  });
+  jawHold(kb, {
+    T: xf({ x: hx, y: hy, angle: 96, scale: 110 }),
+    skin: SKIN.medium,
+  });
+  txt += label(theme, 470, 305, 'jaw hold, side view');
+  const kt = makeKit(ctx, 120);
+  topChest(kt, {
+    x: 790,
+    y: 150,
+    size: 0.8,
+    top: CHARS.bebe.top,
+    trim: CHARS.bebe.topTrim,
+    skin: CHARS.bebe.skin,
+    theme,
+  });
+  txt += label(theme, 790, 305, 'two thumbs encircling, top view');
+  return svgWrap(920, 330, theme, ctx.flush() + txt, ctx);
 }
 
 export function sheetHeads(theme) {
@@ -382,6 +424,7 @@ export async function build() {
   for (const t of Object.values(THEMES)) {
     await writeFile(join(OUT, `kit-hands-${t.name}.svg`), sheetHands(t));
     await writeFile(join(OUT, `kit-heads-${t.name}.svg`), sheetHeads(t));
+    await writeFile(join(OUT, `kit-holds-${t.name}.svg`), sheetHolds(t));
     await writeFile(join(OUT, `kit-figures-${t.name}.svg`), sheetFigures(t));
   }
 }

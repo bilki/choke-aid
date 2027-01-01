@@ -18,6 +18,7 @@ import {
 } from './geom.mjs';
 import { solid, thin, blob } from './draw.mjs';
 import { SKIN } from './palette.mjs';
+import { heelSide } from './holds.mjs';
 
 export const HAND_POSES = [
   'open',
@@ -71,6 +72,8 @@ export function hand(
     join = [],
   } = {},
 ) {
+  if (pose === 'heelside')
+    return heelSide(k, { x, y, angle, size, flipY, skin, join });
   if (pose === 'interlaced')
     return interlaced(k, { x, y, angle, size, flipY, skin, join });
   const Sc = k.S * size;

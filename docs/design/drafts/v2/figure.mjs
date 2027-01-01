@@ -253,7 +253,7 @@ export function mirrorPose(pose, cx) {
   return out;
 }
 
-export function figure(k, ch, pose, { view = 'side' } = {}) {
+export function figure(k, ch, pose, { view = 'side', only = null } = {}) {
   const S = k.S;
   const D = DIMS[ch.kind];
   const facing = pose.facing ?? 1;
@@ -364,13 +364,18 @@ export function figure(k, ch, pose, { view = 'side' } = {}) {
 
   const drawArmSkin = (a) => {
     const h = a.spec.hand ?? {};
+    if (h.pose === 'none') {
+      // the scene draws its own hand (for example the jaw hold)
+      solid(k, [{ poly: a.rb.poly, rb: a.rb }], sk.base, { shade: 1 });
+      return;
+    }
     const fa = angOf(a.E, a.W);
     hand(k, {
       pose: h.pose ?? 'flat',
       x: a.W[0],
       y: a.W[1],
       angle: fa + (h.rel ?? 0),
-      size: D.hand,
+      size: h.size ?? D.hand,
       flipY: h.flipY ?? false,
       skin: sk,
       join: [{ poly: a.rb.poly, rb: a.rb }],
@@ -493,6 +498,14 @@ export function figure(k, ch, pose, { view = 'side' } = {}) {
 
   // ----- draw order
   const arms = { near: armOf('near'), far: armOf('far') };
+  if (only) {
+    // Arm-only render (used for dashed "ghost" poses of the motion start).
+    for (const name of only) {
+      drawArmSkin(arms[name]);
+      drawSleeve(arms[name]);
+    }
+    return J;
+  }
   const legs = { near: legOf('near'), far: legOf('far') };
   const behindArm = (a, name) => a.spec.behind ?? (yaw >= 60 && name === 'far');
   const frontal = yaw < 50;
@@ -505,7 +518,7 @@ export function figure(k, ch, pose, { view = 'side' } = {}) {
   const part = (r) => ({ poly: r.poly, rb: r });
   const drawBehind = () => {
     for (const name of ['far', 'near'])
-      if (behindArm(arms[name], name)) {
+      if (!arms[name].spec.skip && behindArm(arms[name], name)) {
         drawArmSkin(arms[name]);
         drawSleeve(arms[name]);
       }
@@ -594,9 +607,11 @@ export function figure(k, ch, pose, { view = 'side' } = {}) {
     ch,
     kind: ch.kind,
   });
+  // scenes may draw other people or props between the body and the front arms
+  if (pose.mid) pose.mid(J);
   // arms in front
   for (const name of ['far', 'near'])
-    if (!behindArm(arms[name], name)) {
+    if (!arms[name].spec.skip && !behindArm(arms[name], name)) {
       drawArmSkin(arms[name]);
       drawSleeve(arms[name]);
     }
