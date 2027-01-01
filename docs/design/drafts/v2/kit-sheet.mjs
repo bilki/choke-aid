@@ -1,5 +1,5 @@
 // v2 kit test sheets. Writes kit-hands-*.svg, kit-heads-*.svg, kit-figures-*.svg
-// (light and dark). Render with: node docs/design/drafts/render.mjs v2
+// (light and dark). Render with: node art/illustrations/render.mjs kit
 import { writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

@@ -1,3 +1,4 @@
-# SVG sources are regenerated: node docs/design/drafts/v2/build.mjs and kit-sheet.mjs
-frames/*.svg
+# SVG and PNG outputs are regenerated: node art/illustrations/build.mjs, kit-sheet.mjs, render.mjs
+frames/
 kit-*.svg
+kit-*.png

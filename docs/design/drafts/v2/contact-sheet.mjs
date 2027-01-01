@@ -1,6 +1,6 @@
 // Builds v2/contact-sheet.png: the 11 light v2 frames in a 4x3 grid at phone size
-// (240 px wide each, as in style-a/contact-sheet.mjs). Needs the frame PNGs.
-//   node docs/design/drafts/v2/contact-sheet.mjs
+// (240 px wide each). Needs the frame PNGs (node build.mjs, then node render.mjs frames).
+//   node art/illustrations/contact-sheet.mjs
 import sharp from 'sharp';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
