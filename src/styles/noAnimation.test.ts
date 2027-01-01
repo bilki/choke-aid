@@ -30,8 +30,18 @@ describe('styles', () => {
     );
     expect(names.length).toBeGreaterThan(0);
     for (const n of names) expect(n).toMatch(/^guide-/);
-    // Only transform and opacity are animated.
     expect(guide.text).toMatch(/prefers-reduced-motion: reduce/);
+    // Only transform and opacity are animated inside the keyframes.
+    const bodies = [
+      ...guide.text.matchAll(
+        /@keyframes\s+[\w-]+\s*\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g,
+      ),
+    ];
+    expect(bodies.length).toBe(names.length);
+    for (const [, body] of bodies) {
+      const props = [...body.matchAll(/([\w-]+)\s*:/g)].map((m) => m[1]);
+      for (const p of props) expect(['transform', 'opacity']).toContain(p);
+    }
   });
 
   it('have none of the removed art animation classes', () => {

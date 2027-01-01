@@ -114,23 +114,21 @@ export default function ManeuverScreen({
     ? `${node.id}.${loop.cycle}.${loop.actionIndex}.${loop.step}.${loop.setupIndex}`
     : node.id;
 
-  // One note per screen, so the screen never scrolls: the part's own note,
-  // else the caution of the loop. The caution is shown and voiced once per
-  // loop, on the first action screen (not setup) without a note of its own.
+  // The caution of the loop is shown and voiced once per loop, on the first
+  // action screen (not setup). A screen with a note of its own (every UK
+  // action has one) shows the note first, then the caution: two short lines.
   const own = setup ? setup.note : action?.note;
   const [cautionPart, setCautionPart] = useState<string | null>(null);
   const cautionDue =
     !!node.caution &&
     !!action &&
     !setup &&
-    !own &&
     (cautionPart === null || cautionPart === partKey);
   if (cautionDue && cautionPart === null) setCautionPart(partKey);
-  const notes = own
-    ? [own]
-    : cautionDue && node.caution
-      ? [node.caution.text]
-      : [];
+  const notes = [
+    ...(own ? [own] : []),
+    ...(cautionDue && node.caution ? [node.caution.text] : []),
+  ];
   const voiceCaution = cautionDue;
 
   const url = (id: string) => clipUrl(country, group, id);

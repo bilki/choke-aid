@@ -439,6 +439,7 @@ export default function GuideView({ country }: GuideViewProps) {
   };
 
   const number = emergencyNumberFor(country);
+  // guide-static and guide-animated are state markers (tests, devtools), not styled.
   const classes = [
     'guide',
     reduced ? 'guide-static' : 'guide-animated',

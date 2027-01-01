@@ -42,7 +42,7 @@ Steps that have no frame of their own reuse the closest one:
 | `cough-encourage`                                                                                          | `check` (a helper close to the person).                                                 |
 | `help-arrives`                                                                                             | `call`.                                                                                 |
 
-Most of these frames show a related posture, not the exact action (no frame shows a head tilt, a look in the mouth or rescue breaths), so the step text carries the detail.
+All of these mappings are approximate and wait for the illustrator and clinician review. Most frames show a related posture, not the exact action (no frame shows a head tilt, a look in the mouth or rescue breaths), so the step text carries the detail. Two are looser: `cough-encourage` uses `check`, which shows a person who cannot make a sound while the node says a strongly coughing person is left alone, and `help-arrives` uses `call` next to text that says the team takes over. Both are first candidates to redraw or drop.
 
 Other choices: child CPR reuses the adult frame (per the accuracy notes). The infant back blows setup uses the forearm frame and the action uses the back blows frame. The `repeat` frame is built but not shown anywhere yet (the Guide uses the protocol stop rule as text in a badge). The Guide signs cards (mild, severe) have no art. No frame differs by country today, because the art carries no numbers, durations or emergency numbers. The UK and ES technique differences are in [`art/illustrations/ACCURACY-NOTES.md`](../../art/illustrations/ACCURACY-NOTES.md).
 
