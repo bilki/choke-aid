@@ -1,7 +1,8 @@
 /**
- * Ids of the first aid animations a protocol node can show. Each protocol
- * node names one in its `animation` field. The animation component itself is
- * implemented separately; `none` means nothing fits the node.
+ * Art keys a protocol node can show (illustration frame or none). Each protocol
+ * node names one in its `animation` field (name kept from the former
+ * animated scenes). `src/illustrations/frames.ts` maps them to static frames;
+ * `none` means nothing fits the node.
  */
 export const ANIMATION_IDS = [
   'check-response',

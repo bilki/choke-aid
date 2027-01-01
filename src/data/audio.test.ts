@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { ANIMATION_IDS } from '../animation/ids';
+import { ANIMATION_IDS } from '../illustrations/ids';
 import { deriveSpoken, spokenUnits } from '../../scripts/spoken.mjs';
 import voicesConfig from '../../scripts/tts/voices.json';
 import manifest from './audio-manifest.json';

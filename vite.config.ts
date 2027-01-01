@@ -15,7 +15,7 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['icons/apple-touch-icon.png', 'icons/icon.svg'],
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,json,mp3,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,json,mp3,woff2}'],
         // iOS fetches launch images itself, they never need the cache.
         globIgnores: ['splash/**'],
         navigateFallback: `${base}index.html`,

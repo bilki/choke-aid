@@ -1,7 +1,7 @@
 import './animation.css';
 import { useT } from '../i18n/useT';
 import type { TranslationKey } from '../i18n/dictionary';
-import type { AnimationId } from './ids';
+import type { AnimationId } from '../illustrations/ids';
 import { SCENES } from './scenes';
 import { useReducedMotion } from './useReducedMotion';
 

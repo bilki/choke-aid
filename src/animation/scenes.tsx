@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { AnimationId } from './ids';
+import type { AnimationId } from '../illustrations/ids';
 import {
   Arrow,
   CurveArrow,

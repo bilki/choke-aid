@@ -3,7 +3,7 @@ import { StoreProvider } from '../storage/store';
 import { STORAGE_KEY } from '../storage/persist';
 import { dictionaries } from '../i18n/dictionary';
 import { StepAnimation } from './StepAnimation';
-import { ANIMATION_IDS } from './ids';
+import { ANIMATION_IDS } from '../illustrations/ids';
 
 /** Scenes whose cue is a symbol (sound lines, check mark), not a movement arrow. */
 const NO_ARROW = new Set(['check-response', 'call-emergency', 'recovered']);
